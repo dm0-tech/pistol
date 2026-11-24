@@ -465,3 +465,15 @@ objectivity as integration over the space of choices (a third OP-21
 candidate, added there); the pure-spinor 11 flagged verbal. Only part of
 the paper was read; the entry lists which. Not red-legged.
 
+## [2026-11-24] file | Replication plan for Alday et al. (W-0030)
+
+Filed notes/replicating-alday-et-al-2611.29622.md at the owner's request.
+Checked first: the C++ program of App. B is not released; the ancillary
+files are (per-part zero-mode integrals for the two- and three-point
+functions, and the Mathematica assembly notebook), under CC BY 4.0. The
+plan replicates from the published oracles inward: R0 final assembly; R1
+self-contained checks (A.1 multiplicity count, the BRST-exact test,
+zero-mode counting); R2 one part from scratch; R3 the 𝔽ₚ engine; R4
+four-point amplitudes (open). App. B.1's prime was verified. W-0030
+cross-referenced.
+

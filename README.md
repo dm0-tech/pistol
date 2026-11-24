@@ -76,6 +76,9 @@ Bayes' rule; then He drew His pistol."*
   source audit for Lawvere's cohesive hypotheses, Shulman's shape,
   Schreiber/Myers fracture results, and the exact boundary between the
   initial inner-shape unity and a genuine fracture theorem.
+- [`notes/replicating-alday-et-al-2611.29622.md`](notes/replicating-alday-et-al-2611.29622.md) —
+  staged plan for replicating the AdS₅×S⁵ pure-spinor amplitudes of
+  Alday et al. from their released ancillary files (W-0030).
 - [`notes/flat-u1-connections-on-circle.md`](notes/flat-u1-connections-on-circle.md) —
   higher-information pilot: flat U(1) connections on S¹ classified by
   holonomy, the degree-2 differential-cohomology specialization, and the

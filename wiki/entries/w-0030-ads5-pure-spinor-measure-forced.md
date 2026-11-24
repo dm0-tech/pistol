@@ -6,7 +6,7 @@
 - **Grade:** established (what the paper states, at the paper's own standard: a v1 preprint, not yet refereed) / conjectural (every analogy card)
 - **Sources:** L. F. Alday, T. Fleury, T. Hansen, L. N. S. Martins, D. Zavaleta, *Scattering amplitudes in AdS₅×S⁵ from the pure spinor superstring*, arXiv:2611.29622v1 [hep-th], 22 Nov 2026; Berkovits (2000) for the formalism and Berkovits (2009) for the superseded measure, as cited there; Cartan, *Leçons sur la théorie des spineurs* (pure spinors; recalled)
 - **Transcript:** T-2026-11-24-A
-- **Cross-refs:** OP-21 (selection); OP-7 (Wheeler); OP-20 (counts, not amplitudes); W-0012 (collapse); W-0023 (objectivity and orbits); W-0024 (complex structures on S⁶); W-0026 (Weyl-group shadow); W-0028; `notes/epigraphs.md`
+- **Cross-refs:** OP-21 (selection); OP-7 (Wheeler); OP-20 (counts, not amplitudes); W-0012 (collapse); W-0023 (objectivity and orbits); W-0024 (complex structures on S⁶); W-0026 (Weyl-group shadow); W-0028; `notes/epigraphs.md`; `notes/replicating-alday-et-al-2611.29622.md`
 - **Status:** draft
 
 ## Statement
@@ -82,7 +82,12 @@ not a rung.
   collapse of W-0012 as instances of one lemma.
 - **Audit:** read §3.1–3.4, §4, §5.1 and Appendices C, D, F; re-read
   after journal publication, since v1 is unrefereed.
+- **Replication:** staged plan in
+  `notes/replicating-alday-et-al-2611.29622.md`. The C++ program is not
+  released; the per-part zero-mode integrals and the final Mathematica
+  assembly are, as CC BY 4.0 ancillary files.
 
 ## Log
 
 - 2026-11-24 — created (T-2026-11-24-A); portions of the paper read are listed under Verification; not red-legged.
+- 2026-11-24 — replication plan filed (`notes/replicating-alday-et-al-2611.29622.md`). Checked: the C++ code is not released; the ancillary files (`parts2pt.m`, 22 parts; `parts3pt.m`, 25 parts; `integrateXY.nb`) are; App. B.1's prime verified.
