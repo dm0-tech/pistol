@@ -14,6 +14,7 @@ index.*
 | T-2026-08-28-A | 2026-08-28 | owner + cloud agent (originating) | Continuation: S⁶ community responses (W-0008 update — Pingali blow-up, Tosatti framing); owner's Seifert/π₆(S³) observation and the e-invariant sharpening (W-0009) | [digest](T-2026-08-28-A.md); verbatim pending |
 | T-2026-09-23-A | 2026-09-23 | owner + cloud agent (foil; not the originating agent) | Sphere-spectrum guess for a geometric Cox theorem; the owner's "no nothing, no thing" ontology worked as an axiom; I/∂I circle disposed; W-0012–W-0020, OP-18–OP-20. Distilled in `notes/no-nothing-no-thing.md` | [digest](T-2026-09-23-A.md); verbatim pending |
 | T-2026-10-05-A | 2026-10-05 | owner + GPT-5.6 Sol | Exceptional composites with classical systems; positivity versus genericity; BGW obstruction versus associator; Mosseri–Dandoloff/Hypothesis-H S⁴ test (W-0022/23/25/28) | [digest](T-2026-10-05-A.md); verbatim pending |
+| T-2026-11-24-A | 2026-11-24 | owner + foil session (Claude Fable 5.2, inherited context) | Intake of Alday–Fleury–Hansen–Martins–Zavaleta, arXiv:2611.29622: pure-spinor amplitudes on AdS₅×S⁵; analogy cards; W-0030 | [digest](T-2026-11-24-A.md) |
 
 ## Conventions
 

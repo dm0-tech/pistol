@@ -451,3 +451,17 @@ fundamental-groupoid form. That qualification was added. The remaining
 bridge is the actual move into a smooth/cohesive ∞-topos; this pilot is not
 a fracture theorem or a new rung.
 
+## [2026-11-24] ingest | W-0030: Alday et al., pure-spinor amplitudes on AdS₅×S⁵
+
+The owner sent arXiv:2611.29622 ("light years ahead… light years behind…
+Wheeler would hate it"). Filed W-0030 with the sourced facts: a
+BRST-invariant zero-mode measure, unique by a multiplicity-one count;
+the earlier measure BRST-inconsistent and giving vanishing three-point
+amplitudes; the ratio k₁k₂k₃/N² matching planar 𝒩 = 4 SYM; α′-protection
+assumed; a Claude Code C++ implementation validated against a symbolic
+reference. Seven analogy cards, all conjectural: uniqueness from
+consistency (Cox); the unit being exact collapses cohomology (W-0012);
+objectivity as integration over the space of choices (a third OP-21
+candidate, added there); the pure-spinor 11 flagged verbal. Only part of
+the paper was read; the entry lists which. Not red-legged.
+

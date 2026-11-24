@@ -264,6 +264,14 @@ sphere).*
   two precise mathematical settings. The sharpened question is whether
   positivity of plausibility forces either the definite orbit or the
   homogeneous self-dual cone. Flagged as a possible pun until typed.
+  **Third candidate (Nov 24, 2026; W-0030, card 4).** In the pure-spinor
+  superstring nothing is selected: the amplitude integrates over the
+  whole space of pure spinors (complex structures, by Cartan) against a
+  measure that invariance, cone-consistency and scaling fix uniquely
+  (Alday et al., arXiv:2611.29622, App. A.1). So besides "initial" and
+  "generic" there is "averaged": objectivity as the unique invariant
+  measure on the space of choices. Conjectural; not yet typed for this
+  project.
 - **OP-22. Reversible becoming cannot yield actuality.** Stability (A2,
   W-0013) makes coming-to-be and ceasing-to-be mutually inverse. It is
   time-symmetric, so it gives no arrow of time and no irreversible
