@@ -476,4 +476,14 @@ self-contained checks (A.1 multiplicity count, the BRST-exact test,
 zero-mode counting); R2 one part from scratch; R3 the 𝔽ₚ engine; R4
 four-point amplitudes (open). App. B.1's prime was verified. W-0030
 cross-referenced.
+## [2026-11-25] file | Epic 3 brief: the Rosetta table
+
+Drafted `epics/epic-3-rosetta-table.md` at the owner's request. It adds
+the filter the project lacks on analogies: a table whose verified cells
+are theorems and whose blanks are conjectures (seeded from W-0001–W-0030),
+an append-only prediction ledger with a hit rate, and a blind-test
+protocol measuring whether a card helps a fresh model predict a hidden
+verified cell. It includes a kill criterion. Awaiting gate A. The branch is stacked on
+`claude/ads5-pure-spinor-intake`, which holds W-0030 and the replication
+note that the brief cites.
 

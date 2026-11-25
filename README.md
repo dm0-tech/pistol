@@ -119,7 +119,9 @@ Bayes' rule; then He drew His pistol."*
   wiki.
 - [`epics/`](epics/) — gate-A briefs for the standing epics: the daily
   gated-epic loop ([Epic 1](epics/epic-1-daily-gated-epics.md)) and the
-  knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)); ready to
+  knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)), and the Rosetta table
+  with its prediction ledger and blind tests
+  ([Epic 3](epics/epic-3-rosetta-table.md)); ready to
   mirror into GitHub issues on owner approval.
 
 ## Dev shell
