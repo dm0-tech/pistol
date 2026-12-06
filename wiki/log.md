@@ -490,3 +490,28 @@ proof reconstruction, new finite computation, red leg, spec promotion,
 or phase-gate change is claimed. At phase exit the owner should inspect
 the exact smallness and tangential-twist boundaries before using this
 as an input to the higher-rung development.
+
+## [2026-12-06] file | W-0032 and OP-26: Hypothesis H versus the integral Hodge gap
+
+Filed W-0032 (`wiki/entries/w-0032-hypothesis-h-vs-integral-hodge-gap.md`),
+opened OP-26 in `OPEN-PROBLEMS.md`, archived session digest T-2026-12-06-A,
+and added reciprocal cross-refs in W-0021 and W-0028. Assigned W-0032 to
+avoid colliding with W-0030 (PR #7) and W-0031 (PR #8).
+
+Audited Totaro (1997), Soulé–Voisin (2005), Benoist–Ottem (2020),
+Braun–Valandro (2021), Braun–Fortin–Lopez Garcia–Villaflor Loyola (2024),
+and Sati–Schreiber (*Introduction to Hypothesis H*). Recorded the untwisted
+factorization S⁴ → Mfr → MU → Hℤ alongside Totaro's cycle-class
+factorization through MU⁴(X) ⊗_{MU*} ℤ, establishing that untwisted
+4-cohomotopy evades Atiyah–Hirzebruch torsion obstructions, while isolating
+three explicit boundaries: (1) torsion-free CY₄ testbeds like the Fermat
+sextic make MU-torsion vacuous (and non-torsion counterexamples already
+lift to MU); (2) tangentially J-twisted compatibility with MU remains
+unverified; (3) framed cobordism is smooth and does not supply holomorphic
+(2,2) algebraic-cycle rigidity.
+
+Starts draft with scoped-evidence block and explicit OP-26 disposal
+criterion; no spec, text, phase-gate, or core-check changes. At next
+phase-exit review the owner should inspect the twisted-J MU boundary and
+whether OP-26's two-rising-seas split warrants a separate roadmap axis or
+disposal.

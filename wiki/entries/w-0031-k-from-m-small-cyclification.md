@@ -6,7 +6,7 @@
 - **Grade:** claimed
 - **Sources:** Nikita Golub, Hisham Sati and Urs Schreiber, [On the Derivation of Twisted K-Theory from M-Theory, October 6 manuscript](https://ncatlab.org/schreiber/files/KfromM_26-10-06.pdf), especially Proposition 2.4, Definition 3.3, Remarks 3.5-3.6, Theorems 3.8, 3.17 and 3.21, Remark 3.19, Corollary 3.23, and Sections 4.2-4.3; [earlier arXiv:2609.36048v1](https://arxiv.org/abs/2609.36048v1), submitted 2026-09-28, manuscript dated 2026-09-30; Schreiber, [K from M](https://ncatlab.org/schreiber/show/K+from+M), revised 2026-10-06.
 - **Transcript:** [T-2026-09-23-A](../transcripts/T-2026-09-23-A.md) (historical motivation only; not evidence for the paper's theorem).
-- **Cross-refs:** [W-0028](w-0028-s4-born-reading-needs-symmetry-reduction.md); [W-0029](w-0029-flat-u1-circle-holonomy.md); [original discussion](../transcripts/T-2026-09-23-A.md); [roadmap](../../objective-logic-roadmap.md)
+- **Cross-refs:** [W-0028](w-0028-s4-born-reading-needs-symmetry-reduction.md); [W-0029](w-0029-flat-u1-circle-holonomy.md); [W-0032](w-0032-hypothesis-h-vs-integral-hodge-gap.md); [original discussion](../transcripts/T-2026-09-23-A.md); [roadmap](../../objective-logic-roadmap.md)
 - **Status:** draft
 
 ## Statement
