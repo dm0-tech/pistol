@@ -386,6 +386,6 @@ sphere).*
   Hypothesis H does not soften the Hodge conjecture and the cohesive
   and motivic rising seas remain separate. *Grade: open (twisted
   character and CY₄ image) / conjectural (cohesive-motivic bridge).
-  Cross-refs OP-21, OP-22, W-0008, W-0021, W-0024, W-0028, W-0031
-  (PR #8), W-0032.*
+  Cross-refs OP-21, OP-22, W-0008, W-0021, W-0024, W-0028, W-0031,
+  W-0032.*
 
