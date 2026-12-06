@@ -451,6 +451,46 @@ fundamental-groupoid form. That qualification was added. The remaining
 bridge is the actual move into a smooth/cohesive ∞-topos; this pilot is not
 a fracture theorem or a new rung.
 
+## [2026-10-27] ingest | W-0030: Yang-Mills announcement and audit boundary
+
+Added a sourced watch entry prompted by the owner's Woit link. Audited the
+OpenAI announcement, AGMAI release recommendation, official Clay problem,
+Woit/Baez commentary, and the public Alpoge-Sussman experiment README.
+The entry distinguishes established facts about the announcement from
+claimed mathematics, and reported Lean formalization from a reproducible
+artifact check and identification of the intended physical theory.
+
+No proof artifact was inspected or kernel-checked. The entry remains
+draft/claimed; no spec, text, phase gate, or formalization-budget change
+is made. At the next phase-exit review, the owner should inspect whether
+its target-mismatch checklist usefully sharpens existing review attacks
+without importing a proof-assistant requirement.
+
+## [2026-10-27] ingest | W-0031: K from M and the small-cyclification comparison
+
+Added a dedicated source entry for Golub-Sati-Schreiber's October 6
+manuscript, also checking the earlier arXiv:2609.36048v1, prompted by the
+owner's Schreiber K-from-M link.
+Audited the definitions and stated results against the full text rather
+than only the abstract. Recorded the bounded-energy smallness condition,
+the Cauchy-surface setting and lift obstruction, the even-multiple
+comparison, the Bott-normalized DMW case, and the NS1/torsion information
+lost by the K-theory approximation.
+
+The entry explicitly preserves two source limitations: the deferred
+tangential twist in Section 4.3(i), and the proof outlines with substantial
+spectral-sequence computations left to the reader. Rational agreement is
+recorded with the corollary's degree bound and degree-7 exception, not as
+an integral equivalence or a parity restriction on degrees.
+
+Linked W-0028 in both directions and retained the September 23 transcript
+as historical context, not proof provenance. The entry starts
+draft/claimed with scoped source-audit verification; no independent
+proof reconstruction, new finite computation, red leg, spec promotion,
+or phase-gate change is claimed. At phase exit the owner should inspect
+the exact smallness and tangential-twist boundaries before using this
+as an input to the higher-rung development.
+
 ## [2026-12-06] file | W-0032 and OP-26: Hypothesis H versus the integral Hodge gap
 
 Filed W-0032 (`wiki/entries/w-0032-hypothesis-h-vs-integral-hodge-gap.md`),
