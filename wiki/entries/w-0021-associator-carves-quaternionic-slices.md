@@ -6,7 +6,7 @@
 - **Grade:** established (identity; calibrations; G₂ physics facts) / conjectural (the reading)
 - **Sources:** Harvey–Lawson, *Calibrated geometries* (Acta Math. 1982); Becker–Becker–Morrison–Ooguri–Oz–Yin, hep-th/9507158; Harvey–Moore, *Superpotentials and membrane instantons*, hep-th/9907026
 - **Transcript:** T-2026-09-23-A
-- **Cross-refs:** `notes/shadow-of-the-octonions.md` §1–§2; OP-23; W-0015; `examples/run.mjs` [W-0021]
+- **Cross-refs:** `notes/shadow-of-the-octonions.md` §1–§2; OP-23; OP-26; W-0015; W-0032; `examples/run.mjs` [W-0021]
 - **Status:** draft
 
 ## Statement

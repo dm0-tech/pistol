@@ -344,3 +344,48 @@ sphere).*
   classical labels is itself part of this problem. Machine-checked, except
   the 7-dimensional weight statement, which is recalled.
 
+## Cohesive versus holomorphic/motivic boundary (Dec 6, 2026)
+
+- **OP-26. Two rising seas: cohesive flux quantization versus
+  holomorphic/motivic rigidity.** Does the Lawvere–Schreiber cohesive
+  modal ladder (up through Hypothesis H and super-rheonomy) have any
+  functorial mechanism that forces holomorphic/motivic rigidity
+  (complex structures, Kähler/Calabi–Yau holonomy, Hodge \((2,2)\)
+  algebraic cycles), or is complex-algebraic cycle geometry an
+  independent, non-forced choice orthogonal to cohesion?
+
+  The sharp testbed is M-theory compactified on a smooth Calabi–Yau
+  fourfold \(X\) (e.g. the Fermat sextic in \(\mathbb{CP}^5\)), where
+  supersymmetric Minkowski \(G_4\)-fluxes must be primitive \((2,2)\)
+  Hodge classes satisfying shifted integral quantization
+  (Braun–Valandro 2021; Braun–Fortin–Lopez Garcia–Villaflor Loyola
+  2024). Untwisted 4-cohomotopy factors through framed and complex
+  cobordism (\(S^4 \to \Omega^\infty\Sigma^4\mathbb{S} \to
+  \Omega^\infty\Sigma^4 MU \to K(\mathbb{Z}, 4)\)), so by Totaro (1997)
+  its image automatically evades all Atiyah–Hirzebruch torsion
+  obstructions to the integral Hodge conjecture (W-0032). Yet on
+  torsion-free Calabi–Yau fourfolds \(MU^*(X)\otimes_{MU^*}\mathbb{Z}
+  \cong H^*(X,\mathbb{Z})\) filters nothing, non-torsion
+  counterexamples already lift to \(MU\), and framed cobordism deals
+  with smooth submanifolds rather than algebraic subvarieties.
+
+  **Checkable sub-question (before Phase 4):** On a smooth Calabi–Yau
+  fourfold \(X\) with \(c_2(X) \neq 0\), what is the exact image of the
+  tangentially \(J\)-twisted 4-cohomotopy character
+  \(\pi^4_J(X) \to H^4(X, \mathbb{Z}) + \frac{1}{2}c_2(X)\), how does
+  the tangential twist interact with \(MU\)-orientation when torsion is
+  present, and does the unstable Whitehead/Hopf obstruction interact at
+  all with the finite-index gap between algebraic 2-cycles and
+  \(H^{2,2}(X) \cap H^4(X, \mathbb{Z})\)?
+
+  **Disposal criterion:** If the image of \(\pi^4_J(X)\) in
+  \(H^4(X, \mathbb{Z}) + \frac{1}{2}c_2(X)\) is blind to the \((p,q)\)
+  Hodge filtration (acting uniformly across
+  \((4,0)\oplus(2,2)\oplus(0,4)\) classes) and imposes no nontrivial
+  divisibility filter beyond quadratic tadpole integrality, then
+  Hypothesis H does not soften the Hodge conjecture and the cohesive
+  and motivic rising seas remain separate. *Grade: open (twisted
+  character and CY₄ image) / conjectural (cohesive-motivic bridge).
+  Cross-refs OP-21, OP-22, W-0008, W-0021, W-0024, W-0028, W-0031
+  (PR #8), W-0032.*
+
