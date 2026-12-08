@@ -543,3 +543,62 @@ formalization-budget changes. At the next phase-exit review the owner
 should inspect whether the NYUAD cluster result or any independent audit
 of the Dropbox scripts warrants upgrading W-0033 or folding its twisted-
 supergravity boundary into OP-26.
+
+## [2026-12-08] file | Epic 3 Workstream 1: guarded hinge toy model collapses (W-0034; OP-13, OP-21, OP-22)
+
+Completed Epic 3 Workstream 1 (`notes/guarded-hinge-toy-model.md`,
+`examples/src/guarded-hinge.mjs`, 10 exploratory checks wired into
+`examples/run.mjs` under `W-0034`, wiki entry `W-0034`, transcript
+`T-2026-12-08-A`, and `OPEN-PROBLEMS.md` updates on OP-13, OP-21, and
+OP-22).
+
+Two general obstructions plus one semantic boundary settle the toy model
+negatively: (1) in any Heyting algebra, an idempotent map validating weak
+or internal Löb is constant ⊤ (and deflationary idempotents collapse
+⊥ = ⊤), so no non-degenerate Lawvere–Tierney topology and none of ♭, ♯, ʃ
+validates Löb; in `𝒮_n` (`n = 2, 3, 4`), `▷` equals the pointwise join of
+the LT topologies ≤ `▷` (at stage 2, `♯ ∨ ʃ = ▷`) while their LT-lattice
+join collapses to ⊤; (2) in `𝒮_{n,*}` and `PSh(ω)_*`, every causal reduced
+endofunctor `F` forces `X ≅ F(▷X)` to have the unique solution `X ≅ 0`,
+with nontrivial solutions requiring an external seed `F(0) ≇ 0` (e.g.
+`S⁰ ∨ ▷X` recovers `(Ω, ⊤)` with `|Aut(Ω)| = 2` and `|Aut_*(Ω, ⊤)| = 1`);
+(3) stagewise suspension `Σ` is trivial in set-valued truncations, so
+OP-22 is untouched.
+
+Primary-source citations audited against Birkedal–Møgelberg–Schwinghammer–
+Støvring (LMCS 8(4:1), 2012: Theorems 2.4, 2.7(2), 6.8). `core` checks
+remain 34/34; `exploratory` checks now 39/39. W-0034 enters at `draft`
+pending authorship-blind red-leg audit.
+
+## [2026-12-08] audit | Red-leg audit of Workstream 1 (W-0034) — 4 Breaks, 5 Underpriced fixed; promoted to checked
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws1-guarded-hinge-red-leg.md`) against commit `365d7c9`.
+The core algebraic engines (Theorems 1–2) and finite computations passed
+independent verification, while the red leg caught 4 Breaks, 5 Underpriced
+items, and 2 Preferences — all repaired in place:
+
+1. **B-1:** Proved `|Aut_{PSh(ω)}(Ω)| = 1` in full `PSh(ω)`; restricted
+   `|Aut_{𝒮_n}(Ω)| = 2` explicitly as a top-stage boundary artifact of
+   finite `𝒮_n` (verified identity on stages `1..n-1`).
+2. **B-2:** Restated Theorem 2 for mixed-variance causal reduced functors
+   `F : 𝒞^op × 𝒞 → 𝒞` (`X ≅ F(▷X, ▷X)`) so `[−, −]_*` is typed properly;
+   certified `pointedInternalHom` via the smash-hom adjunction.
+3. **B-3:** Fixed BMSS12 citations (Theorem 2.14 and Definition 2.12 for
+   strong locally contractive mixed-variance functors, plus exact wording
+   of Theorems 2.7(2) and 6.8 and unconditional `(j(p) ⇒ p) = p`).
+4. **B-4:** Narrowed OP-13's negative disposal to *individual* idempotent
+   modalities and added Proposition 1 recording the positive non-commuting
+   cohesive factorization `♯ ∘ ʃ ≅ ▷` (while `ʃ ∘ ♯ ≅ ∗`) on objects and
+   `Ω` in `𝒮_2`, and `▷ = j_0 ∘ ··· ∘ j_{n-1}` (`♯_n ∘ ʃ_n = ▷^{n-1}`) in
+   `𝒮_n`.
+5. **U-1–U-5 & P-1–P-2:** Distinguished external `Sub(*)` action (`♭` has
+   no natural extension `Ω → Ω` in `𝒮_2`) from internal `Ω → Ω` maps;
+   closed the Theorem 1(3) elementary-topos gap via `x = ⊥ ∈ Sub_ℰ(1)`;
+   proved the general-`n` `F_{n+2}` (`F_1 = F_2 = 1`) formula; scoped
+   `OPEN-PROBLEMS.md` OP-21 to pointed causal reduced guarded self-reference
+   with a machine-checked non-causal counterexample (`◀`, 4 solutions in
+   `𝒮_{2,*}` cap 4); fixed formal causality and BMSS12 variance wording;
+   enumerated all idempotents (`10, 41, 196`); added the 8-field
+   `## Evidence, scoped` block to `W-0034` and promoted `W-0034` to
+   `Status: checked`. `exploratory` checks now 40/40 (`core` 34/34).
