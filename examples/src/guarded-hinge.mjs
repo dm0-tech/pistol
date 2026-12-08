@@ -4,21 +4,26 @@
 // 1. Heyting algebra structure on Omega(m) = {0,...,m} and internal Lob rule
 //    (later(p) => p) = p at every stage m <= n in finite truncations S_n of
 //    the topos of trees.
-// 2. Exhaustive enumeration of all monotone idempotent operators on Omega(m)
-//    (m = 2, 3, 4) and all natural Lawvere-Tierney topologies on Omega in S_n
-//    (n = 2, 3, 4), confirming that every non-degenerate idempotent operator
-//    refutes Lob's rule, and locating `later` relative to LT topologies.
-// 3. Explicit verification that flat, sharp, and shape in S_2 refute Lob.
-// 4. Pointed finite truncations S_{n,*} (n = 2, 3, 4): exhaustive search
-//    within explicit size caps for solutions X ~= F(later X) for reduced
-//    causal endofunctors (id, wedge, prod, smash, pointed internal hom) vs
-//    non-reduced S^0 v later X ~= (Omega, top), plus |Aut(Omega)| = 2 and
-//    |Aut_*(Omega, top)| = 1.
+// 2. Exhaustive enumeration of all idempotent operators (monotone and arbitrary)
+//    on Omega(m) (m = 2, 3, 4) and all natural Lawvere-Tierney topologies on
+//    Omega in S_n (n = 2, 3, 4), confirming that every non-degenerate idempotent
+//    operator refutes Lob's rule, and locating `later` relative to LT topologies
+//    (including its exact non-commuting atomic-LT factorization j_0 o ... o j_{n-1}).
+// 3. Explicit verification in S_2 that flat, sharp, and shape refute Lob on
+//    Sub(*), that flat admits no internal extension Omega -> Omega, and that the
+//    object-level composite sharp(shape(X)) is naturally isomorphic to later(X)
+//    while shape(sharp(X)) ~= *.
+// 4. Pointed finite truncations S_{n,*} (n = 2, 3, 4): exhaustive search within
+//    explicit size caps for solutions X ~= F(later X, later X) for reduced causal
+//    mixed-variance functors (id, wedge, prod, smash, pointed internal hom),
+//    a smash-hom adjunction check, a non-causal reduced counterexample, non-reduced
+//    S^0 v later X ~= (Omega, top), and |Aut_{S_n}(Omega)| = 2 (identity below
+//    top stage, so |Aut_{PSh(omega)}(Omega)| = 1) vs. |Aut_*(Omega, top)| = 1.
 // 5. Preflight validators and known-bad mutation rejections.
 
 import { omegaValues, restrictTruth, laterTruth } from './guarded.mjs';
 import {
-  obj as sObj, terminal, subobjects, flat as sFlat, sharp as sSharp,
+  obj as sObj, terminal, subobjects, testFamily, flat as sFlat, sharp as sSharp,
   shape as sShape, isomorphic as sIsomorphic,
 } from './sierpinski.mjs';
 
@@ -106,14 +111,21 @@ export const isLTAtStage = (table, stage) =>
   isInflationary(table) &&
   table[stage] === stage;
 
-// Enumerate all monotone idempotents on Omega(m) and check Lob compatibility.
+// Enumerate all idempotents (both arbitrary and monotone) on Omega(m) and check Lob compatibility.
 export function analyzeIdempotentsAtStage(stage) {
   const all = allFunctionsOnOmega(stage);
-  const monotoneIdempotents = all.filter((t) => isMonotone(t) && isIdempotent(t));
+  const allIdempotents = all.filter(isIdempotent);
+  const monotoneIdempotents = allIdempotents.filter(isMonotone);
   const ltOperators = monotoneIdempotents.filter((t) => isLTAtStage(t, stage));
   const inflationaryIdempotents = monotoneIdempotents.filter(isInflationary);
   const deflationaryIdempotents = monotoneIdempotents.filter(isDeflationary);
 
+  const allLobRuleSurvivors = allIdempotents.filter((t) =>
+    validatesLobRule((x) => t[x], stage),
+  );
+  const allInternalLobSurvivors = allIdempotents.filter((t) =>
+    validatesInternalLob((x) => t[x], stage),
+  );
   const lobRuleSurvivors = monotoneIdempotents.filter((t) =>
     validatesLobRule((x) => t[x], stage),
   );
@@ -124,11 +136,20 @@ export function analyzeIdempotentsAtStage(stage) {
   return {
     stage,
     totalFunctions: all.length,
+    allIdempotentCount: allIdempotents.length,
     monotoneIdempotentCount: monotoneIdempotents.length,
     ltCount: ltOperators.length,
     inflationaryIdempotentCount: inflationaryIdempotents.length,
     deflationaryIdempotentCount: deflationaryIdempotents.length,
-    // Every idempotent validating Lob (weak or internal) must be constant top.
+    // Every idempotent (monotone or not) validating Lob (weak or internal) must be constant top.
+    allLobRuleSurvivorsAllConstantTop: allLobRuleSurvivors.every((t) =>
+      isConstantTop(t, stage),
+    ),
+    allInternalLobSurvivorsAllConstantTop: allInternalLobSurvivors.every((t) =>
+      isConstantTop(t, stage),
+    ),
+    allLobRuleSurvivorCount: allLobRuleSurvivors.length,
+    allInternalLobSurvivorCount: allInternalLobSurvivors.length,
     lobRuleSurvivorsAllConstantTop: lobRuleSurvivors.every((t) =>
       isConstantTop(t, stage),
     ),
@@ -325,6 +346,103 @@ export function s2ModalitiesOnGlobalTruth() {
     sharpJoinShapeEqualsLaterAtStage2: [0, 1, 2].every(
       (x) => Math.max(sharpOp[x], shapeOp[x]) === laterTruth(x, 2),
     ),
+    sharpAfterShapeEqualsLaterOnSubTerminal: [0, 1, 2].every(
+      (x) => sharpOp[shapeOp[x]] === laterTruth(x, 2),
+    ),
+    shapeAfterSharpEqualsTopOnSubTerminal: [0, 1, 2].every(
+      (x) => shapeOp[sharpOp[x]] === 2,
+    ),
+    // Exhaustive check: flat = [0, 0, 2] on Sub(*) admits NO natural extension Omega -> Omega in S_2.
+    flatAdmitsNaturalOmegaExtension: allFunctionsOnOmega(1).some((stage1) =>
+      isNaturalOmegaEndo([null, stage1, flatOp], 2),
+    ),
+  };
+}
+
+// Positive cohesive factorization in S_2 on objects (sierpinski.mjs testFamily, 11 objects):
+// Under W-0002's dictionary X_0 = X(2), X_1 = X(1), the later endofunctor is
+// later(X) = (X_1 -> 1). Check that sharp(shape(X)) ~= later(X) and shape(sharp(X)) ~= *.
+export function s2CohesiveFactorizationOnObjects() {
+  const family = testFamily();
+  const laterS2 = (X) => {
+    const xi = {};
+    for (const x of X.X1) xi[x] = '*';
+    return sObj(X.X1, ['*'], xi);
+  };
+  let sharpAfterShapeMatchesLater = true;
+  let shapeAfterSharpMatchesTerminal = true;
+  for (const X of family) {
+    if (!sIsomorphic(sSharp(sShape(X)), laterS2(X))) {
+      sharpAfterShapeMatchesLater = false;
+    }
+    if (!sIsomorphic(sShape(sSharp(X)), terminal)) {
+      shapeAfterSharpMatchesTerminal = false;
+    }
+  }
+  return {
+    objectsChecked: family.length,
+    sharpAfterShapeMatchesLater,
+    shapeAfterSharpMatchesTerminal,
+  };
+}
+
+// Atomic Lawvere-Tierney factorization of `later` in S_n (n >= 2):
+// For each k in {0, ..., n-1}, let j_k be the atomic natural LT topology fixing
+// {0..n} \ {k} (sending k -> k+1 at top stage, truncated to min(m, j_k(x)) at stage m).
+// Then on Omega(m) for all 1 <= m <= n:
+//   (j_0 o j_1 o ... o j_{n-1})(x) = later(x, m),
+// while the two extremal cohesive LT topologies sharp_n (0..n-1 -> n-1, n -> n)
+// and shape_n (0 -> 0, 1..n -> n) satisfy (sharp_n o shape_n)(x) = later^{n-1}(x).
+export function atomicLTCompositeEqualsLater(topStage) {
+  const atomicAtStage = (k, m, x) => {
+    const topVal = x === k ? k + 1 : x;
+    return Math.min(m, topVal);
+  };
+  const atomicTables = [];
+  for (let k = 0; k < topStage; k += 1) {
+    const tables = [null];
+    for (let m = 1; m <= topStage; m += 1) {
+      tables.push(omegaValues(m).map((x) => atomicAtStage(k, m, x)));
+    }
+    atomicTables.push(tables);
+  }
+  const allAtomicAreNaturalLT = atomicTables.every(
+    (tables) =>
+      isNaturalOmegaEndo(tables, topStage) &&
+      tables.slice(1).every((t, idx) => isLTAtStage(t, idx + 1)),
+  );
+  // Ordered composite j_0 o j_1 o ... o j_{n-1} (apply j_{n-1} first, down to j_0).
+  let compositeEqualsLaterAllStages = true;
+  for (let m = 1; m <= topStage; m += 1) {
+    for (let x = 0; x <= m; x += 1) {
+      let cur = x;
+      for (let k = topStage - 1; k >= 0; k -= 1) {
+        cur = atomicTables[k][m][cur];
+      }
+      if (cur !== laterTruth(x, m)) {
+        compositeEqualsLaterAllStages = false;
+      }
+    }
+  }
+  // Extremal cohesive LT topologies on Omega(n):
+  // sharp_n: fixes {n-1, n} (maps 0..n-1 -> n-1, n -> n);
+  // shape_n: fixes {0, n}   (maps 0 -> 0, 1..n -> n).
+  // Then sharp_n(shape_n(x)) = (x === 0 ? n - 1 : n) = later^{n-1}(x, n).
+  const sharpTop = (x) => (x < topStage ? topStage - 1 : topStage);
+  const shapeTop = (x) => (x === 0 ? 0 : topStage);
+  const laterPow = (x, pow, m) => {
+    let cur = x;
+    for (let i = 0; i < pow; i += 1) cur = laterTruth(cur, m);
+    return cur;
+  };
+  const sharpAfterShapeEqualsLaterPower = omegaValues(topStage).every(
+    (x) => sharpTop(shapeTop(x)) === laterPow(x, topStage - 1, topStage),
+  );
+  return {
+    stages: topStage,
+    allAtomicAreNaturalLT,
+    compositeEqualsLaterAllStages,
+    sharpAfterShapeEqualsLaterPower,
   };
 }
 
@@ -424,7 +542,13 @@ export function laterPointedTree(X) {
   return { stages: n, sizes, restrict };
 }
 
-// Causal reduced endofunctors on S_{n,*}:
+// Causal reduced (mixed-variance) functors on S_{n,*}:
+
+function assertSameStages(A, B, name) {
+  if (A.stages !== B.stages) {
+    throw new Error(`${name}: stage mismatch (${A.stages} vs ${B.stages})`);
+  }
+}
 
 export const idFunctor = (Y) => ({
   stages: Y.stages,
@@ -433,6 +557,7 @@ export const idFunctor = (Y) => ({
 });
 
 export function wedgeFunctor(A, B) {
+  assertSameStages(A, B, 'wedgeFunctor');
   const n = A.stages;
   const sizes = [null];
   const restrict = [null, null];
@@ -458,6 +583,7 @@ export function wedgeFunctor(A, B) {
 }
 
 export function prodFunctor(A, B) {
+  assertSameStages(A, B, 'prodFunctor');
   const n = A.stages;
   const sizes = [null];
   const restrict = [null, null];
@@ -477,6 +603,7 @@ export function prodFunctor(A, B) {
 }
 
 export function smashFunctor(A, B) {
+  assertSameStages(A, B, 'smashFunctor');
   const n = A.stages;
   const sizes = [null];
   const restrict = [null, null];
@@ -545,6 +672,7 @@ export function pointedNaturalMaps(A, B, maxStage = A.stages) {
 // [A, B]_*(m) = Hom_{S_{m,*}}(A|_{<=m}, B|_{<=m}), basepoint = constant zero map,
 // restriction = truncation from stage m to stage m-1.
 export function pointedInternalHom(A, B) {
+  assertSameStages(A, B, 'pointedInternalHom');
   const n = A.stages;
   const stageMaps = [null];
   const mapKey = (nat, m) =>
@@ -726,4 +854,86 @@ export function iterateGuardedFromZero(n, functor) {
     cur = functor(laterPointedTree(cur));
   }
   return cur;
+}
+
+// Non-causal reduced counterexample functor (left shift):
+// (leftShift Y)(m) = Y(m + 1) for m < n, (leftShift Y)(n) = {*}.
+// Clearly reduced (leftShift(0) = 0), but peeks at higher step-budget stage m + 1.
+// Consequently leftShift(later(X)) recovers X|_{<= n-1} at stages 1..n-1 and {*} at n,
+// breaking Theorem 2's uniqueness of X ~= 0!
+export function nonCausalLeftShiftFunctor(Y) {
+  const n = Y.stages;
+  const sizes = [null];
+  const restrict = [null, null];
+  for (let m = 1; m < n; m += 1) sizes.push(Y.sizes[m + 1]);
+  sizes.push(1);
+  for (let m = 2; m < n; m += 1) restrict.push([...Y.restrict[m + 1]]);
+  if (n >= 2) restrict.push([0]);
+  return { stages: n, sizes, restrict };
+}
+
+// Verify every unpointed automorphism of Omega in S_n restricts to the identity
+// on all stages 1..n-1 (proving that |Aut_{S_n}(Omega)| = 2 is a top-stage
+// boundary artifact and |Aut_{PSh(omega)}(Omega)| = 1).
+export function omegaAutsRestrictToIdentityBelowTop(n) {
+  const X = omegaPointedAtTop(n);
+  const phi = new Array(n + 1).fill(null);
+  let totalAuts = 0;
+  let allIdentityBelowTop = true;
+
+  function stageSearch(m) {
+    if (m > n) {
+      totalAuts += 1;
+      for (let k = 1; k < n; k += 1) {
+        if (!phi[k].every((val, idx) => val === idx)) {
+          allIdentityBelowTop = false;
+        }
+      }
+      return;
+    }
+    const sz = X.sizes[m];
+    const map = new Array(sz).fill(-1);
+    const used = new Array(sz).fill(false);
+
+    function assign(x) {
+      if (x === sz) {
+        phi[m] = [...map];
+        stageSearch(m + 1);
+        return;
+      }
+      for (let y = 0; y < sz; y += 1) {
+        if (used[y]) continue;
+        if (m >= 2 && X.restrict[m][y] !== phi[m - 1][X.restrict[m][x]]) continue;
+        map[x] = y;
+        used[y] = true;
+        assign(x + 1);
+        used[y] = false;
+      }
+    }
+    assign(0);
+  }
+
+  stageSearch(1);
+  return { stages: n, totalAuts, allIdentityBelowTop };
+}
+
+// Independently certify pointedInternalHom via the smash-hom adjunction:
+// |Hom_{S_{n,*}}(Z ^ A, B)| === |Hom_{S_{n,*}}(Z, [A, B]_*)|.
+export function verifySmashHomAdjunction(n, maxSize) {
+  const objs = enumeratePointedTreesUpToCap(n, maxSize);
+  let pairsChecked = 0;
+  for (const A of objs) {
+    for (const B of objs) {
+      const homAB = pointedInternalHom(A, B);
+      for (const Z of objs) {
+        const lhs = pointedNaturalMaps(smashFunctor(Z, A), B, n).length;
+        const rhs = pointedNaturalMaps(Z, homAB, n).length;
+        if (lhs !== rhs) {
+          return { ok: false, pairsChecked, objsCount: objs.length };
+        }
+        pairsChecked += 1;
+      }
+    }
+  }
+  return { ok: true, pairsChecked, objsCount: objs.length };
 }

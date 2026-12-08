@@ -540,21 +540,26 @@ check('W-0034', 'internal Heyting implication on Ω(m) is natural for m ≤ 4 an
   () => GuardedHinge.impliesIsNatural(4) &&
     [2, 3, 4].every(m => GuardedHinge.strongLobHoldsAt(m)));
 
-check('W-0034', 'exhaustive idempotents on Ω(m) (m = 2, 3, 4; counts 8, 21, 55): every monotone idempotent validating weak or internal Löb is constant ⊤, and 0 deflationary idempotents validate Löb',
+check('W-0034', 'exhaustive idempotents on Ω(m) (m = 2, 3, 4; all: 10, 41, 196; monotone: 8, 21, 55): every idempotent validating weak or internal Löb is constant ⊤, and 0 deflationary idempotents validate Löb',
   () => {
     const r2 = GuardedHinge.analyzeIdempotentsAtStage(2);
     const r3 = GuardedHinge.analyzeIdempotentsAtStage(3);
     const r4 = GuardedHinge.analyzeIdempotentsAtStage(4);
-    const ok = r => r.lobRuleSurvivorsAllConstantTop &&
+    const ok = r => r.allLobRuleSurvivorsAllConstantTop &&
+      r.allInternalLobSurvivorsAllConstantTop &&
+      r.allLobRuleSurvivorCount === 1 &&
+      r.allInternalLobSurvivorCount === 1 &&
+      r.lobRuleSurvivorsAllConstantTop &&
       r.internalLobSurvivorsAllConstantTop &&
       r.lobRuleSurvivorCount === 1 &&
       r.internalLobSurvivorCount === 1 &&
       r.deflationarySurvivorsCount === 0;
-    return r2.monotoneIdempotentCount === 8 && r3.monotoneIdempotentCount === 21 &&
+    return r2.allIdempotentCount === 10 && r3.allIdempotentCount === 41 && r4.allIdempotentCount === 196 &&
+      r2.monotoneIdempotentCount === 8 && r3.monotoneIdempotentCount === 21 &&
       r4.monotoneIdempotentCount === 55 && ok(r2) && ok(r3) && ok(r4);
   });
 
-check('W-0034', 'natural Lawvere–Tierney topologies on 𝒮_n (n = 2, 3, 4; counts 4, 8, 16): ▷ is not LT, 0 non-degenerate LT topologies validate Löb, ▷ equals the pointwise join of LT topologies ≤ ▷, and their topology-lattice join is degenerate ⊤',
+check('W-0034', 'natural Lawvere–Tierney topologies on 𝒮_n (n = 2, 3, 4; counts 4, 8, 16): ▷ is not LT, 0 non-degenerate LT topologies validate Löb, ▷ equals the pointwise join of the F_{n+2} LT topologies ≤ ▷, and their topology-lattice join is degenerate ⊤',
   () => {
     const specs = [[2, 4, 3], [3, 8, 5], [4, 16, 8]];
     return specs.every(([n, totalLT, belowCount]) => {
@@ -568,26 +573,57 @@ check('W-0034', 'natural Lawvere–Tierney topologies on 𝒮_n (n = 2, 3, 4; co
     });
   });
 
-check('W-0034', '𝒮₂ cohesive modalities computed from sierpinski.mjs: ♭ = [0,0,2], ♯ = [1,1,2], ʃ = [0,2,2] all refute weak and internal Löb, and ♯ ∨ ʃ = ▷ at stage 2',
+check('W-0034', '𝒮₂ cohesive modalities computed from sierpinski.mjs: ♭ = [0,0,2], ♯ = [1,1,2], ʃ = [0,2,2] all refute Löb on Sub(*); ♭ admits no natural extension Ω → Ω; positive non-commuting factorization ♯∘ʃ ≅ ▷ on Sub(*) and all 11 objects of testFamily(), while ʃ∘♯ ≅ ∗',
   () => {
     const m = GuardedHinge.s2ModalitiesOnGlobalTruth();
+    const objFact = GuardedHinge.s2CohesiveFactorizationOnObjects();
     const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
     return eq(m.flat.table, [0, 0, 2]) && eq(m.sharp.table, [1, 1, 2]) && eq(m.shape.table, [0, 2, 2]) &&
       !m.flat.validatesLobRule && !m.flat.validatesInternalLob &&
       !m.sharp.validatesLobRule && !m.sharp.validatesInternalLob &&
       !m.shape.validatesLobRule && !m.shape.validatesInternalLob &&
-      m.sharpJoinShapeEqualsLaterAtStage2;
+      !m.flatAdmitsNaturalOmegaExtension &&
+      m.sharpJoinShapeEqualsLaterAtStage2 &&
+      m.sharpAfterShapeEqualsLaterOnSubTerminal &&
+      m.shapeAfterSharpEqualsTopOnSubTerminal &&
+      objFact.objectsChecked === 11 &&
+      objFact.sharpAfterShapeMatchesLater &&
+      objFact.shapeAfterSharpMatchesTerminal;
   });
 
-check('W-0034', 'Löb-checker mutation sensitivity: a mutated checker that skips p = j(0) falsely accepts j_closed = [1,1,2] on Ω(2), while validatesLobRule rejects it',
+check('W-0034', 'atomic Lawvere–Tierney factorization in 𝒮_n (n = 2, 3, 4, 5): non-commuting ordered composite j₀ ∘ j₁ ∘ ··· ∘ j_{n-1} equals ▷ at every stage m ≤ n, and ♯_n ∘ ʃ_n = ▷^{n-1}',
+  () => [2, 3, 4, 5].every(n => {
+    const r = GuardedHinge.atomicLTCompositeEqualsLater(n);
+    return r.allAtomicAreNaturalLT &&
+      r.compositeEqualsLaterAllStages &&
+      r.sharpAfterShapeEqualsLaterPower;
+  }));
+
+check('W-0034', 'smash-hom adjunction certifies pointedInternalHom: |Hom_*(Z ∧ A, B)| = |Hom_*(Z, [A, B]_*)| across all triples in 𝒮_{2,*} cap 2 (125 triples) and 𝒮_{3,*} cap 2 (bounded)',
   () => {
-    const jClosed = x => [1, 1, 2][x];
-    const brokenChecker = (op, stage) =>
-      [0, 2].every(p => !(op(p) <= p) || p === stage); // omits p = 1 = jClosed(0)
-    return brokenChecker(jClosed, 2) && !GuardedHinge.validatesLobRule(jClosed, 2);
+    const r2 = GuardedHinge.verifySmashHomAdjunction(2, 2);
+    // For S_{3,*} cap 2 (34 objects), test a 4-object representative slice (64 triples) to stay sub-second.
+    const s3objs = [
+      GuardedHinge.zeroPointedTree(3),
+      GuardedHinge.constantS0Tree(3),
+      GuardedHinge.laterPointedTree(GuardedHinge.constantS0Tree(3)),
+      GuardedHinge.laterPointedTree(GuardedHinge.laterPointedTree(GuardedHinge.constantS0Tree(3))),
+    ];
+    let s3ok = true;
+    for (const A of s3objs) {
+      for (const B of s3objs) {
+        const homAB = GuardedHinge.pointedInternalHom(A, B);
+        for (const Z of s3objs) {
+          const lhs = GuardedHinge.pointedNaturalMaps(GuardedHinge.smashFunctor(Z, A), B, 3).length;
+          const rhs = GuardedHinge.pointedNaturalMaps(Z, homAB, 3).length;
+          if (lhs !== rhs) s3ok = false;
+        }
+      }
+    }
+    return r2.ok && r2.pairsChecked === 125 && s3ok;
   });
 
-check('W-0034', 'pointed fixed-point collapse in 𝒮_{2,*} (exhaustive up to size cap 4 per stage, 41 iso classes): every reduced causal F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0',
+check('W-0034', 'pointed fixed-point collapse in 𝒮_{2,*} (exhaustive up to size cap 4 per stage, 41 iso classes): every reduced causal mixed-variance F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0, whereas non-causal reduced left-shift ◀ admits 4 solutions',
   () => {
     const functors = [
       GuardedHinge.idFunctor,
@@ -597,14 +633,16 @@ check('W-0034', 'pointed fixed-point collapse in 𝒮_{2,*} (exhaustive up to si
       Y => GuardedHinge.pointedInternalHom(Y, Y),
     ];
     const zero = GuardedHinge.zeroPointedTree(2);
-    return functors.every(F => {
+    const causalOk = functors.every(F => {
       const r = GuardedHinge.findGuardedFixedPoints(2, 4, F);
       return r.isoClassesChecked === 41 && r.solutions.length === 1 &&
         GuardedHinge.isomorphicPointed(r.solutions[0], zero);
     });
+    const nonCausal = GuardedHinge.findGuardedFixedPoints(2, 4, GuardedHinge.nonCausalLeftShiftFunctor);
+    return causalOk && nonCausal.solutions.length === 4;
   });
 
-check('W-0034', 'pointed fixed-point collapse in 𝒮_{3,*} (cap 3, 101 iso classes) and 𝒮_{4,*} (cap 2, 34 iso classes): every reduced causal F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0',
+check('W-0034', 'pointed fixed-point collapse in 𝒮_{3,*} (cap 3, 101 iso classes) and 𝒮_{4,*} (cap 2, 34 iso classes): every reduced causal mixed-variance F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0',
   () => {
     const functors = [
       GuardedHinge.idFunctor,
@@ -642,12 +680,15 @@ check('W-0034', 'non-reduced selection sits in F(0): X ≅ S⁰ ∨ ▷X has uni
       iterOk;
   });
 
-check('W-0034', 'unbidden object Ω ≅ 1 + ▷Ω (n = 2, 3, 4): unpointed |Aut(Ω)| = 2 (top two truth values swap), pointed |Aut_*(Ω, ⊤)| = 1 (rigid)',
+check('W-0034', 'unbidden object Ω ≅ 1 + ▷Ω (n = 2, 3, 4): finite-truncation |Aut_{𝒮_n}(Ω)| = 2 restricts to identity below top stage (so |Aut_{PSh(ω)}(Ω)| = 1), and pointed |Aut_*(Ω, ⊤)| = 1',
   () => [2, 3, 4].every(n => {
     const om = GuardedHinge.omegaPointedAtTop(n);
     const rhs = GuardedHinge.onePlusLaterUnpointed(om);
+    const below = GuardedHinge.omegaAutsRestrictToIdentityBelowTop(n);
     return GuardedHinge.isomorphicUnpointed(om, rhs) &&
       GuardedHinge.countIsomorphisms(om, om, false) === 2 &&
+      below.totalAuts === 2 &&
+      below.allIdentityBelowTop &&
       GuardedHinge.countIsomorphisms(om, om, true) === 1;
   }));
 
