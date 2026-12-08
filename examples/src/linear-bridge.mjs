@@ -694,9 +694,9 @@ export function verifyMassFormulaLandscape() {
   const d8Exact = ratEq(m8, rat(1n, autE8));
   const d16Sum = ratAdd(rat(1n, autE8PlusE8), rat(1n, autD16Plus));
   const d16Exact = ratEq(m16, d16Sum);
-  // Lower bound on number of d = 32 classes: every lattice has |Aut| >= 2 (-id), so # >= 2 * m_32.
+  // Lower bound on number of d = 32 classes: every lattice has |Aut| >= 2 (-id), so # >= ceil(2 * m_32).
   const m32Floor = m32[0] / m32[1];
-  const minClasses32 = (2n * m32[0]) / m32[1];
+  const minClasses32 = (2n * m32[0] + m32[1] - 1n) / m32[1];
 
   return {
     m8,

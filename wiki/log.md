@@ -627,3 +627,24 @@ and verified in `Set_*` and `𝒮_{2,*}`), entering nontrivially only upon
 stabilization (`Sp`), which directly activates `OP-22`'s reversible-becoming
 obstruction. `W-0006` moved to `Status: disposed`, `OP-16` narrowed in
 `OPEN-PROBLEMS.md`, and `exploratory` checks now 47/47 (`core` 34/34).
+
+## [2026-12-08] audit | Red-leg audit of Workstream 2 (W-0006 disposal) — 2 Breaks, 3 Underpriced, 2 Preferences fixed
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws2-linear-bridge-red-leg.md`) against commit `1c00c32`. The
+disposal of `W-0006`, all four core obstructions, and all computations in
+`examples/src/linear-bridge.mjs` passed independent verification, with
+2 localized Breaks, 3 Underpriced items, and 2 Preferences fixed in place:
+(B-1) replaced `Witt index 0` with `signature / Witt class 0, Witt index 8`
+for `H(E₈) ≅ U^{⊕8}`; (B-2) added the explicit `η_1(1)` case split in the
+`𝒮_{n,*}` branch of Theorem 4's proof; (U-1) scoped Section 5.3's `OP-22`
+entry gate to `pistol`'s `Spc → Spc_* → Sp` ladder with an explicit note on
+intermediate `0`-semiadditive `CMon(Spc)`; (U-2) separated Groth Def. 4.24 /
+May *Adv. Math.* 163 (2001) Def. 2.3 (definition of dualizability) from
+Dold–Puppe (1980), Lewis–May–Steinberger (1986 Ch. III §1), and May Example
+2.5(i) (`Sp^{dual} = Sp^ω`); (U-3) fixed the factor of `2` over `ℤ[1/2]`
+(`E₈(1/2) ⊥ E₈(-1/2)`, rescaling by `√2` over `ℝ`); (P-1/P-2) tightened
+hyperbolic-plane wording, Nikulin 1980 [Russian 1979] citation, finite
+fraction phrasing, connected-component wording, and exact ceiling
+`⌈2 m_{32}⌉ = 80,618,466`. `core` 34/34, `exploratory` 47/47, `wiki lint`
+34 entries / 0 errors.

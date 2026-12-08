@@ -718,7 +718,7 @@ check('W-0006', 'exact unimodular even positive-definite Gram matrices for E8, E
       rejectsBad;
   });
 
-check('W-0006', 'hyperbolicization obstruction: H(E8) = E8 ⊕ E8* has signature (8, 8) (Witt index 0), totally isotropic summands, and explicit GL₁₆(ℤ) isometry to U^{⊕8}',
+check('W-0006', 'hyperbolicization obstruction: H(E8) = E8 ⊕ E8* has signature (8, 8) (signature/Witt class 0, Witt index 8), totally isotropic summands, and explicit GL₁₆(ℤ) isometry to U^{⊕8}',
   () => {
     const G8 = LinearBridge.gramE8();
     const H = LinearBridge.hyperbolicPullbackGram(G8);
@@ -764,7 +764,7 @@ check('W-0006', 'Smith–Minkowski–Siegel mass formula for d = 8, 16, 32: exac
   () => {
     const m = LinearBridge.verifyMassFormulaLandscape();
     return m.d8Exact && m.d16Exact &&
-      m.m32Floor === 40309232n && m.minClasses32 === 80618465n;
+      m.m32Floor === 40309232n && m.minClasses32 === 80618466n;
   });
 
 check('W-0006', 'Cartesian base dualizability (W-0019): in the 11-object test family of Cartesian 𝒮₂, only the terminal object ∗ is dualizable for ×',

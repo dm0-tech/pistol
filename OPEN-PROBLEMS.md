@@ -209,8 +209,12 @@ until the destination-phase spec treats them.*
   `> 10⁷` rootless per King 2003), with `d = 16` coming externally from
   `26 - 10` conformal anomaly cancellation; and (3) across `W-0019`'s
   base/fibre split, nontrivial dualizability is absent in Cartesian bases
-  (`*` only) and in `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only), entering
-  only upon stabilization (`Sp`), which imposes `A2` and triggers `OP-22`.
+  (`*` only) and in `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only), along
+  `pistol`'s `Spc → Spc_* → Sp` ladder entering only upon stabilization
+  (`Sp`, imposing `A2` and triggering `OP-22`; intermediate `0`-semiadditive
+  `CMon(Spc)` supplies only self-dual finite biproducts `1^{\oplus r}`
+  without rescuing Pillars 0–2). Red-leg audited in
+  `reviews/ws2-linear-bridge-red-leg.md`.
   OP-16 is therefore narrowed: no hyperbolicization or bare-dualizability
   bridge exists, and any surviving formulation must account for both
   `D₁₆⁺` and `d = 16` externally rather than forcing `E₈ ⊕ E₈`.
