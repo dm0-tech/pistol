@@ -15,6 +15,7 @@ index.*
 | T-2026-09-23-A | 2026-09-23 | owner + cloud agent (foil; not the originating agent) | Sphere-spectrum guess for a geometric Cox theorem; the owner's "no nothing, no thing" ontology worked as an axiom; I/∂I circle disposed; W-0012–W-0020, OP-18–OP-20. Distilled in `notes/no-nothing-no-thing.md` | [digest](T-2026-09-23-A.md); verbatim pending |
 | T-2026-10-05-A | 2026-10-05 | owner + GPT-5.6 Sol | Exceptional composites with classical systems; positivity versus genericity; BGW obstruction versus associator; Mosseri–Dandoloff/Hypothesis-H S⁴ test (W-0022/23/25/28) | [digest](T-2026-10-05-A.md); verbatim pending |
 | T-2026-12-06-A | 2026-12-06 | owner + Perplexity Computer (Gemini 4 Neon) | Hodge conjecture, M-theory CY₄ G₄ fluxes, and Hypothesis H: untwisted S⁴ → Mfr → MU → Hℤ vs. Totaro's MU factorization; torsion-free Fermat sextic and J-twist boundaries; cohesive vs. motivic rising seas (W-0032, OP-26) | [digest](T-2026-12-06-A.md); verbatim pending |
+| T-2026-12-07-A | 2026-12-07 | owner + Perplexity Computer (Gemini 4 Neon) | `hodge.computer` horizontal Lean-gated atlas vs. hypothetical `m.computer` tracks vs. Urs Schreiber's `The I8 Project` as a vertical higher-curvature obstruction probe; verification trade-offs and OP-26 twisted-supergravity contact point (W-0033) | [digest](T-2026-12-07-A.md); verbatim pending |
 
 ## Conventions
 
