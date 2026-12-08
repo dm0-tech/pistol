@@ -602,3 +602,28 @@ items, and 2 Preferences — all repaired in place:
    enumerated all idempotents (`10, 41, 196`); added the 8-field
    `## Evidence, scoped` block to `W-0034` and promoted `W-0034` to
    `Status: checked`. `exploratory` checks now 40/40 (`core` 34/34).
+
+## [2026-12-08] dispose | Workstream 2 refutes and disposes W-0006 (linear bridge / OP-16 × W-0019)
+
+Queued Post-Löb (WS1B) externally as GitHub Issue #14, then executed Epic 3
+Workstream 2 (`T-2026-12-08-B`, `notes/linear-bridge-attack.md`,
+`examples/src/linear-bridge.mjs`, 7 exploratory checks under `[W-0006]` in
+`examples/run.mjs`). `W-0006` fails on four independent grounds:
+(0) hyperbolicization `H(E₈) = E₈ ⊕ E₈*` has signature `(8, 8)` (Witt
+signature `0`), totally isotropic summands, and an explicit `GL₁₆(ℤ)`
+isometry to `U^{⊕8}` forgetting `E₈` completely (never positive-definite
+`E₈ ⊥ E₈`); (1) `D₁₆⁺` refutes doubling necessity in `d = 16` (connected
+480-root `D₁₆` graph, no rank-8 unimodular sublattice, same `E₄(q)²` theta
+series, equally heterotic-consistent) and collapses with `E₈ ⊕ E₈` into
+`II_{17,1}` upon adjoining `U` (explicit `GL₁₈(ℤ)` isometry verified);
+(2) compact closure and hyperbolicization are dimension-blind while the
+exact Smith–Minkowski–Siegel mass formula certifies `1` indecomposable class
+at `d = 8`, `2` at `d = 16`, `24` at `d = 24` (including rootless `\Lambda_{24}`),
+and `m_{32} > 4.03 × 10⁷` (`> 1.16 × 10⁹` classes, `> 10⁷` rootless, King
+2003); and (3) across `W-0019`'s base/fibre split, dualizability is trivial
+in Cartesian bases (`*` only, verified in `𝒮₂`) and in unstable pointed
+spaces `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only, proved in `CGWH_*`
+and verified in `Set_*` and `𝒮_{2,*}`), entering nontrivially only upon
+stabilization (`Sp`), which directly activates `OP-22`'s reversible-becoming
+obstruction. `W-0006` moved to `Status: disposed`, `OP-16` narrowed in
+`OPEN-PROBLEMS.md`, and `exploratory` checks now 47/47 (`core` 34/34).

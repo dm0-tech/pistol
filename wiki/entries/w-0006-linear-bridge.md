@@ -1,79 +1,45 @@
-# The linear bridge: a copy beside a co-copy, and the ⊕-shadow via hyperbolicization
+# Disposed: the linear bridge (copy beside co-copy, and the ⊕-shadow via hyperbolicization)
 
 - **ID:** W-0006
-- **Provenance:** llm-conjecture (the bridge and its ⊕-shadow) + sourced (the compact-closure and lattice facts)
-- **Verification:** llm-checked (component facts are standard literature); unverified (the bridge itself)
-- **Grade:** conjectural
-- **Sources:** Kelly–Laplaza, *Coherence for compact closed categories* (JPAA 1980) — [A, B] ≅ A* ⊗ B for dualizable A; Lawvere, *Diagonal arguments and cartesian closed categories* (1969) — the cartesian diagonal; Witt 1941 and Milnor–Husemoller, *Symmetric Bilinear Forms* (1973) — hyperbolic forms, even unimodular classification in d = 16; Sati–Schreiber, *The Quantum Monadology* (2023–25) — ambidexterity/Frobenius structure at the ladder's linear turn; Gross–Harvey–Martinec–Rohm 1985 — both heterotic lattices
-- **Transcript:** T-2026-08-20-A
-- **Cross-refs:** OP-16; W-0003; S17; S1; OP-11, OP-12; `notes/direction-review-2026-08-20.md` §4; roadmap §1.3 (Thread P)
-- **Status:** draft
+- **Provenance:** llm-conjecture (the original bridge and its ⊕-shadow) + sourced (compact-closure, lattice, and dualizability theorems) + llm-derived (Workstream 2 refutation proofs and finite checks)
+- **Verification:** refuted (Workstream 2: hyperbolicization signature/forgetfulness, `D₁₆⁺` necessity kill, `d = 8..32` dimension-blindness, and base/fibre dualizability vs. `OP-22`); machine-computed (`examples/src/linear-bridge.mjs`, 7 exploratory checks in `examples/run.mjs` [W-0006]); source-audited (Kelly–Laplaza 1980, Witt 1941, Serre Ch. V §2.2, Nikulin 1980 Thm 1.1.1, GHMR 1985, Ginsparg 1987, King 2003, Ando–Blumberg–Gepner 2018 Lemma 4.2)
+- **Grade:** established (the refutation theorems and component lattice/dualizability facts) / conjectural (original bridge proposal, now refuted)
+- **Sources:** Kelly–Laplaza, *Coherence for compact closed categories*, JPAA 19 (1980), 193–213 (`doi:10.1016/0022-4049(80)90101-2`); Witt, *Eine Identität zwischen Modulformen zweiten Grades*, Abh. Math. Sem. Univ. Hamburg 14 (1941), 323–337 (`doi:10.1007/BF02940750`); Serre, *A Course in Arithmetic* (GTM 7, 1973), Ch. V §2.2; Nikulin, *Math. USSR Izv.* 14 (1980), Thm. 1.1.1; Gross–Harvey–Martinec–Rohm, *Phys. Rev. Lett.* 54 (1985), 502–505 (`doi:10.1103/PhysRevLett.54.502`) & *Nucl. Phys. B* 256 (1985), 253–284; Narain–Sarmadi–Witten, *Nucl. Phys. B* 279 (1987), 369–379; Ginsparg, *Phys. Rev. D* 35 (1987), 648–654 (`doi:10.1103/PhysRevD.35.648`); King, *Math. Comp.* 72(242) (2003), 839–863 (`doi:10.1090/S0025-5718-02-01455-2`); Groth, *A Short Course on ∞-Categories*, Def. 4.24; May (2001), Def. 2.3; Ando–Blumberg–Gepner, *Geom. Topol.* 22(7) (2018), 3761–3825 (`doi:10.2140/gt.2018.22.3761`), Lemma 4.2
+- **Transcript:** T-2026-08-20-A; T-2026-12-08-B
+- **Cross-refs:** OP-16 (linear-bridge typing disposed); W-0003; W-0019 (base/fibre dualizability split); OP-22 (stabilization reversibility collision); S17; S1; OP-11, OP-12; `notes/linear-bridge-attack.md`; `notes/direction-review-2026-08-20.md` §4; `epics/epic-3-constraint-intersection-pivot.md` §4 (Workstream 2); `examples/run.mjs` [W-0006]
+- **Status:** disposed
 
 ## Statement
 
-OP-16's honest obstruction is that its analogy is untyped: Lawvere's
-diagonal precondition is about exponentials (A beside Yᴬ, point-surjective
-A → Yᴬ), while the d = 16 doubling is an orthogonal direct sum (E8 ⊕ E8).
-The bridge conjecture, in three steps of decreasing establishment:
+Originally proposed as a three-step typed bridge for `OP-16` ("the room for two") crossing `W-0003`'s exponential-versus-orthogonal-sum gap: (1) compact closure `[A, A] ≅ A* ⊗ A` for dualizable `A`; (2) passing from the rank-64 tensor `E₈* ⊗ E₈` to the rank-16 `⊕`-shadow via hyperbolicization `H(A) = A ⊕ A*`, claiming unimodularity (`E₈ ≅ E₈*`) recovers `E₈ ⊕ E₈`; and (3) locating the bridge after the ladder's linear/quantum turn.
 
-1. **(Established, cited.)** In a compact closed category — more generally
-   for any dualizable object — the internal hom collapses to a tensor:
-   [A, B] ≅ A* ⊗ B, so the object of self-transformations is
-   **[A, A] ≅ A* ⊗ A: a copy beside a co-copy.** The cartesian world holds
-   exponentials and sums apart; the linear world identifies
-   self-transformation-space with "a copy of A alongside its dual."
-2. **(Conjectural — the ⊕-shadow.)** The tensor A* ⊗ A has the wrong rank
-   for the lattice instance (rank 64, not 16, for A = E8). The candidate
-   repair: the ⊕-form of "a copy beside a co-copy with the evaluation
-   between" is **hyperbolicization** — A ⊕ A* with its canonical split
-   bilinear pairing (evaluation as the form; A as a Lagrangian). When A is
-   **self-dual** (A ≅ A*; for lattices: unimodular, exactly E8's property
-   in d = 8), the co-copy collapses to a copy and A ⊕ A* becomes A ⊕ A —
-   the literal double. So the typed shape proposed for OP-16: *linear
-   self-representation requires the pairing of a copy with a co-copy;
-   orthogonal doubling is its shadow at a self-dual object.*
-3. **(Conjectural — the regime claim.)** The room-for-two statement is
-   well-posed only after the ladder's **linear/quantum turn** — in the
-   setting where Thread P's quantum face already lives (LHoTT; ambidextrous
-   adjunctions and Frobenius monads, Sati–Schreiber). This would explain
-   structurally why the doubling appears in the string-theoretic
-   (linear-phase) regime and not before, and why the owner's original
-   cartesian/computational framing of the Wheeler push felt wrong (owner's
-   own report, T-2026-08-20-A): the cartesian diagonal is the wrong
-   ambient for the summit's self-reference.
+**Refutation and disposal (Epic 3, Workstream 2; `notes/linear-bridge-attack.md`):** While Step 1 (`[A, B] ≅ A* ⊗ B`) is standard in rigid categories, the bridge to `E₈ ⊕ E₈` fails on four independent grounds:
+
+1. **Hyperbolicization signature & forgetfulness obstruction (refutes Step 2 directly):** For any unimodular lattice `(A, G)` of rank `r`, the hyperbolicization `H(A) = A ⊕ A*` with its canonical evaluation pairing has signature `(r, r)` (Witt signature `0`), totally isotropic summands `A ⊕ 0` and `0 ⊕ A*`, and — even after pulling back along `g : A ≃ A*` to `[[0, G], [G, 0]]` — an explicit unimodular integer isometry `P = [[I_r, 0], [0, G^{-1}]] ∈ GL_{2r}(ℤ)` transforming it to `U^{⊕r}`. For `A = E₈`, `H(E₈) ≅ U^{⊕8}` has signature `(8, 8)` and forgets `E₈`'s form completely, never yielding positive-definite `E₈ ⊥ E₈` of signature `(16, 0)`.
+2. **`D₁₆⁺` necessity kill and `II_{17,1}` collapse (Attack 1):** `D₁₆⁺` is positive-definite, even, unimodular, isospectral to `E₈ ⊕ E₈` (`Θ = E₄(q)² = 1 + 480q + 61920q² + ···`), and equally heterotic-consistent (GHMR 1985), yet its `480` roots form a single connected `D₁₆` root graph (vs. `240 + 240` for `E₈ ⊕ E₈`), proving `D₁₆⁺` is indecomposable and contains no rank-8 even unimodular sublattice. Adjoining a single hyperbolic plane `U` (`S¹` compactification) erases the distinction entirely: `E₈ ⊕ E₈ ⊕ U ≅ D₁₆⁺ ⊕ U ≅ II_{17,1}` (Milnor–Serre / Nikulin; Ginsparg 1987; explicitly certified by `M ∈ GL₁₈(ℤ)`).
+3. **Dimension-blindness across `d = 8, 16, 24, 32` (Attack 2):** Both `[A, A] ≅ A* ⊗ A` and `H(A) ≅ U^{⊕r}` hold for every rank `r ≥ 0`. Even externally imposing positive-definite even unimodularity (`8 | d`) gives `1` indecomposable class at `d = 8` (`E₈`), `2` at `d = 16` (exact Smith–Minkowski–Siegel mass check), `24` at `d = 24` (including rootless `\Lambda_{24}`), and `> 1.16 × 10⁹` at `d = 32` (`> 10⁷` rootless, King 2003; `m_{32} > 4.03 × 10⁷`). Dimension `16` enters physics externally from `26 - 10` conformal anomaly cancellation.
+4. **Base/fibre dualizability split and `OP-22` collision (Attack 3):** Across `W-0019`'s architecture, dualizable objects are `*` only in any Cartesian base (`\mathbf{H}`, verified exhaustively in `𝒮_2`) and `0, S⁰` only in unstable pointed spaces `(\mathrm{Spc}_*, \wedge, S^0)` (proved in `CGWH_*`, verified exhaustively in `Set_*` and `𝒮_{2,*}`). Nontrivial dualizability enters only upon stabilization (`\mathrm{Sp}` / `\mathrm{Sp}(\mathbf{H}/X)`), which imposes `A2` (invertible `\Sigma`) and directly activates `OP-22`'s reversible-becoming obstruction (though *within* `\mathrm{Sp}^\omega` / `\mathrm{FinVect}_k`, dualizability gives contravariant involution `A ≃ A**` rather than invertibility of all morphisms).
 
 ## Context
 
-Proposed by the originating agent during the 2026-08-20 direction review,
-in answer to W-0003's flagged "exponentials vs orthogonal sums" gap — the
-first task OP-16 sets is typing that analogy or disposing of it. Accepted
-by the owner into the record ("I like your copy-beside-a-co-copy") in the
-same session that produced the ternary sharpening (W-0007): the two entries
-should be attacked together, since triality (if it enters) acts on triples
-of reps while this entry's mechanism is binary (copy/co-copy) plus a
-pairing — the pairing may be the seam where the two meet.
+Proposed during the 2026-08-20 direction review (`T-2026-08-20-A`) to type `W-0003`'s exponential-versus-orthogonal-sum gap for `OP-16`, and designated as Epic 3 Workstream 2's explicit falsification target (`epics/epic-3-constraint-intersection-pivot.md` §4). All four attacks land cleanly and dispose of the bridge; `OP-16` is narrowed accordingly while `W-0006` is retained as a `disposed` archival lesson alongside `W-0020`.
+
+## Evidence, scoped
+
+- **Claim:** `W-0006`'s linear bridge (`[A, A] ≅ A* ⊗ A` → hyperbolicization `A ⊕ A*` → `E₈ ⊕ E₈` at the linear turn) fails on signature/forgetfulness, `D₁₆⁺` necessity, `d = 8..32` dimension-blindness, and base/fibre dualizability vs. `OP-22`; `W-0006` is disposed.
+- **Ambient setting and hypotheses:** Unimodular symmetric bilinear forms over `ℤ`; indefinite signature-`(17, 1)` even unimodular lattices; positive-definite even unimodular lattices of rank `8k`; arbitrary Cartesian monoidal categories; `\mathrm{Ho}(\mathrm{Spc}_*)` (`CGWH_*`), `\mathrm{Set}_*`, `\mathcal{S}_{n,*}` under `\wedge`; `\mathrm{Sp}` and `\mathrm{Sp}(\mathrm{Spc}/B)`.
+- **Conclusion:** Hyperbolicization yields `U^{⊕8}` of signature `(8, 8)` instead of `E₈ ⊥ E₈`; `D₁₆⁺` kills doubling necessity in `d = 16` and merges with `E₈ ⊕ E₈` in `II_{17,1}`; neither compact closure nor hyperbolicization selects `d = 16`; nontrivial dualizability enters only with stabilization (`\mathrm{Sp}`), activating `OP-22`.
+- **Depends on:** Kelly–Laplaza (JPAA 19, 1980); Witt (1941); Serre (*Course in Arithmetic*, Ch. V §2.2); Nikulin (1980, Thm. 1.1.1); GHMR (1985); Narain–Sarmadi–Witten (1987); Ginsparg (1987); King (*Math. Comp.* 72, 2003); Groth (Def. 4.24); May (2001, Def. 2.3); Ando–Blumberg–Gepner (*Geom. Topol.* 22, 2018, Lemma 4.2).
+- **Evidence, with scope:** Self-contained proofs in `notes/linear-bridge-attack.md` (Propositions 1–3, Theorem 4); 7 exact `BigInt` and exhaustive finite machine checks in `examples/src/linear-bridge.mjs` wired under `[W-0006]` in `examples/run.mjs` (Gram matrices, Sylvester signatures, explicit `GL₁₆(ℤ)` isometry `H(E₈) ≅ U^{⊕8}`, root-graph components `[240, 240]` vs. `[480]`, norm-4 count `61920`, explicit `GL₁₈(ℤ)` isometry `E₈ ⊕ E₈ ⊕ U ≅ D₁₆⁺ ⊕ U`, exact mass formula at `d = 8, 16, 32`, exhaustive dualizability in `\mathcal{S}_2`, `\mathrm{Set}_*`, `\mathcal{S}_{2,*}`, and mutation rejections); primary-source audit of all cited results.
+- **Additional bridge or choice:** None required for disposal. Reopening `OP-16` would require a new mechanism outside hyperbolicization and bare dualizability that explains both `d = 16` and the `E₈ ⊕ E₈` / `D₁₆⁺` pair.
+- **What this does not establish:** Does not refute Kelly–Laplaza's compact-closure isomorphism inside rigid categories, does not alter `W-0003`'s historical lattice facts, and does not dispose of `OP-17` or `W-0019`.
+- **Best current counterexample attempt:** Replacing the evaluation pairing on `A ⊕ A*` with `b_A ⊥ b_A^{-1}` requires already fixing a definite form `b_A`, holds at every rank `r`, and still fails to exclude `D₁₆⁺` or select `d = 16`; invoking `\mathrm{FinVect}_k` directly drops the modal-ladder derivation of the linear turn (`W-0012` → `W-0013`) while leaving Steps 1–2 and Attacks 1–2 intact.
 
 ## What would change the labels
 
-- **Cheapest upgrade:** state step 2 precisely in the category of lattices
-  with bilinear forms (or quadratic modules): define "self-representing
-  object," prove or refute that hyperbolicization is forced by it, and
-  check E8 ⊕ E8 against the definition. Machine-checkable in small rank.
-- **Cheapest attacks:** (a) **D16⁺ / Spin(32)/ℤ₂:** the other even
-  unimodular lattice in d = 16 is *not* of the form A ⊕ A, yet its
-  heterotic string is equally consistent — if the double is a
-  *precondition* of self-representation, why does the twisted single
-  exist? Any typed statement must distinguish the two or the necessity
-  claim dies (survivable as sufficiency). (b) The d = 32 genericity
-  (King 2003) still applies: the statement must produce the rank-16
-  specialness (physics answer: central charge 16 / modular invariance)
-  from the mathematics or fail. (c) The step-1 collapse needs *dualizable*
-  A; identifying which ladder rung first provides duals (the linear turn)
-  is itself unfinished — if no rung does, step 3 is empty.
+Nothing is pending for `W-0006` itself (disposed). The refutation would be overturned only by an error in Propositions 1–3, Theorem 4, or `examples/src/linear-bridge.mjs`. Any future attempt on `OP-16` must be filed as a fresh, differently typed entry that answers `D₁₆⁺`, `d = 32`, and `OP-22` directly.
 
 ## Log
 
-- 2026-08-20 — created (llm-conjecture + sourced, originating agent,
-  T-2026-08-20-A); component facts llm-checked against standard
-  references; bridge and ⊕-shadow unverified; filed alongside W-0007 and
-  OP-16's sharpening.
+- 2026-08-20 — created (`llm-conjecture + sourced`, originating agent, T-2026-08-20-A); component facts llm-checked against standard references; bridge and ⊕-shadow unverified; filed alongside W-0007 and OP-16's sharpening.
+- 2026-12-08 — attacked and disposed in Epic 3 Workstream 2 (`T-2026-12-08-B`, `notes/linear-bridge-attack.md`, `examples/src/linear-bridge.mjs`, 7 exploratory checks in `examples/run.mjs` [W-0006]): hyperbolicization signature/forgetfulness obstruction (`H(E₈) ≅ U^{⊕8}`), `D₁₆⁺` necessity kill and explicit `GL₁₈(ℤ)` isometry `E₈ ⊕ E₈ ⊕ U ≅ D₁₆⁺ ⊕ U`, exact mass formula across `d = 8, 16, 24, 32` (`m_{32} > 4.03 × 10⁷`, King 2003), and base/fibre dualizability split vs. `OP-22`; moved to `Status: disposed`.
