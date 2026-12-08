@@ -146,6 +146,17 @@ until the destination-phase spec treats them.*
   with a level modality. The script does not test Löb's rule. The broader
   typed-relation and Löb questions remain open. See
   `notes/internal-language-and-room-for-two.md` §4.
+  **Workstream 1 verdict (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
+  W-0034):** the cohesive-ladder sub-question is disposed negatively. In
+  any Heyting algebra, an idempotent map validating weak or internal Löb
+  must be constant ⊤ (and deflationary idempotents force ⊥ = ⊤), so no
+  non-degenerate Lawvere–Tierney topology and none of ♭, ♯, ʃ can validate
+  Löb. In `𝒮_n` (`n = 2, 3, 4`), `▷` is the pointwise join of the LT
+  topologies `≤ ▷` (at stage 2, `♯ ∨ ʃ = ▷`), whereas their LT-lattice join
+  is degenerate ⊤ (`examples/src/guarded-hinge.mjs`, `examples/run.mjs`
+  [W-0034]). Guardedness `▷` is structurally transverse to idempotent
+  cohesion; only the broader question of adjoining `▷` alongside cohesive
+  HoTT (as a separate axis) and the modal Lawvere sub-question remain open.
 - **OP-14. Wheeler's clue as a theorem.** State Kheyfets–Wheeler's
   "all law from no law" via ∂∂ = 0 as the theorem it wants to be: the
   brane-scan cocycle conditions (Baez–Huerta; Schreiber's L∞ formulation)
@@ -264,6 +275,14 @@ sphere).*
   two precise mathematical settings. The sharpened question is whether
   positivity of plausibility forces either the definite orbit or the
   homogeneous self-dual cone. Flagged as a possible pun until typed.
+  **Workstream 1 verdict (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
+  W-0034):** the guarded-recursion selection hinge collapses in the pointed
+  toy setting. In `𝒮_{n,*}` and `PSh(ω)_*`, every causal reduced functor `F`
+  (`F(0) ≅ 0`) forces `X ≅ F(▷X)` to have the unique solution `X ≅ 0`
+  (proved by stage induction; verified exhaustively in `𝒮_{2,*}`–`𝒮_{4,*}`
+  up to size caps). Nontrivial fixed points require a non-reduced external
+  seed `F(0) ≇ 0` (e.g. `S⁰ ∨ ▷X` recovers `(Ω, ⊤)` with `|Aut_*(Ω, ⊤)| = 1`).
+  Set-valued guarded self-reference does not solve OP-21.
 - **OP-22. Reversible becoming cannot yield actuality.** Stability (A2,
   W-0013) makes coming-to-be and ceasing-to-be mutually inverse. It is
   time-symmetric, so it gives no arrow of time and no irreversible
@@ -287,6 +306,11 @@ sphere).*
   remains open is typing measurement via the non-injectivity of
   stabilization, and whether reversible dynamics is the glitch's inside
   view.
+  **Workstream 1 boundary (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
+  W-0034):** set-valued presheaf truncations `𝒮_{n,*}` and `PSh(ω)_*` do
+  not advance OP-22 because stagewise suspension `Σ` is identically `0` in
+  `Set_*`; testing irreversible becoming via `X → ΩΣX` requires a genuinely
+  homotopical setting.
 - **OP-23. Is the exceptional composition obstruction a shadow of the
   octonion associator?** Octonionic single-system possibility exists as
   the exceptional Jordan algebra 𝔥₃(𝕆). Barnum–Graydon–Wilce show that,

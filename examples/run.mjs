@@ -29,6 +29,7 @@ import {
 } from './src/stable.mjs';
 import * as Oct from './src/octonions.mjs';
 import * as G2 from './src/g2roots.mjs';
+import * as GuardedHinge from './src/guarded-hinge.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -518,6 +519,137 @@ check('W-0027', 'Harder\'s formula ∏ζ(1−dᵢ) on Weyl degrees: SL₂ {2} �
 check('W-0027', 'the dihedral 12 as a number: |W| = ∏dᵢ for rank-2 types is A₂ 6, B₂ 8, G₂ 12; only G₂ hits 1/|ζ(−1)| = 12 — no pattern, so |W(G₂)| = 12 is not (yet) the ζ(−1) twelve',
   () => { const W = { A2: 2 * 3, B2: 2 * 4, G2: 2 * 6 }; const t = Number(zetaNeg(2)[1]);
     return W.A2 === 6 && W.B2 === 8 && W.G2 === 12 && t === 12 && Object.values(W).filter(w => w === t).length === 1; });
+
+section('exploratory', '— Epic 3 Workstream 1: guarded hinge toy model (W-0034; OP-13 / OP-21 / OP-22) —');
+
+check('W-0034', 'preflight & mutation rejection: pointed-tree validator rejects broken basepoint preservation (r[0]≠0), and naturality validator rejects non-natural Ω endomorphism',
+  () => {
+    const good = GuardedHinge.omegaPointedAtTop(3);
+    const badTree = structuredClone(good);
+    badTree.restrict[2][0] = 1;
+    const goodLater = GuardedHinge.laterOmegaTables(3);
+    const badNat = structuredClone(goodLater);
+    badNat[2][0] = 0; // breaks naturality with stage 1 where later(0) = 1
+    return GuardedHinge.isValidPointedTree(good) &&
+      GuardedHinge.validatePointedTree(badTree).some(e => e.includes('basepoint')) &&
+      GuardedHinge.isNaturalOmegaEndo(goodLater, 3) &&
+      !GuardedHinge.isNaturalOmegaEndo(badNat, 3);
+  });
+
+check('W-0034', 'internal Heyting implication on Ω(m) is natural for m ≤ 4 and validates strong internal Löb equality (▷p ⇒ p) = p at every stage m = 2, 3, 4',
+  () => GuardedHinge.impliesIsNatural(4) &&
+    [2, 3, 4].every(m => GuardedHinge.strongLobHoldsAt(m)));
+
+check('W-0034', 'exhaustive idempotents on Ω(m) (m = 2, 3, 4; counts 8, 21, 55): every monotone idempotent validating weak or internal Löb is constant ⊤, and 0 deflationary idempotents validate Löb',
+  () => {
+    const r2 = GuardedHinge.analyzeIdempotentsAtStage(2);
+    const r3 = GuardedHinge.analyzeIdempotentsAtStage(3);
+    const r4 = GuardedHinge.analyzeIdempotentsAtStage(4);
+    const ok = r => r.lobRuleSurvivorsAllConstantTop &&
+      r.internalLobSurvivorsAllConstantTop &&
+      r.lobRuleSurvivorCount === 1 &&
+      r.internalLobSurvivorCount === 1 &&
+      r.deflationarySurvivorsCount === 0;
+    return r2.monotoneIdempotentCount === 8 && r3.monotoneIdempotentCount === 21 &&
+      r4.monotoneIdempotentCount === 55 && ok(r2) && ok(r3) && ok(r4);
+  });
+
+check('W-0034', 'natural Lawvere–Tierney topologies on 𝒮_n (n = 2, 3, 4; counts 4, 8, 16): ▷ is not LT, 0 non-degenerate LT topologies validate Löb, ▷ equals the pointwise join of LT topologies ≤ ▷, and their topology-lattice join is degenerate ⊤',
+  () => {
+    const specs = [[2, 4, 3], [3, 8, 5], [4, 16, 8]];
+    return specs.every(([n, totalLT, belowCount]) => {
+      const r = GuardedHinge.analyzeLaterVsLTTopologies(n);
+      return r.totalNaturalLT === totalLT &&
+        r.laterIsNatural && !r.laterIsLT &&
+        r.belowLaterCount === belowCount &&
+        r.pointwiseJoinEqualsLater &&
+        r.latticeJoinIsDegenerateTop &&
+        r.nonDegenerateLTValidatingLob === 0;
+    });
+  });
+
+check('W-0034', '𝒮₂ cohesive modalities computed from sierpinski.mjs: ♭ = [0,0,2], ♯ = [1,1,2], ʃ = [0,2,2] all refute weak and internal Löb, and ♯ ∨ ʃ = ▷ at stage 2',
+  () => {
+    const m = GuardedHinge.s2ModalitiesOnGlobalTruth();
+    const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    return eq(m.flat.table, [0, 0, 2]) && eq(m.sharp.table, [1, 1, 2]) && eq(m.shape.table, [0, 2, 2]) &&
+      !m.flat.validatesLobRule && !m.flat.validatesInternalLob &&
+      !m.sharp.validatesLobRule && !m.sharp.validatesInternalLob &&
+      !m.shape.validatesLobRule && !m.shape.validatesInternalLob &&
+      m.sharpJoinShapeEqualsLaterAtStage2;
+  });
+
+check('W-0034', 'Löb-checker mutation sensitivity: a mutated checker that skips p = j(0) falsely accepts j_closed = [1,1,2] on Ω(2), while validatesLobRule rejects it',
+  () => {
+    const jClosed = x => [1, 1, 2][x];
+    const brokenChecker = (op, stage) =>
+      [0, 2].every(p => !(op(p) <= p) || p === stage); // omits p = 1 = jClosed(0)
+    return brokenChecker(jClosed, 2) && !GuardedHinge.validatesLobRule(jClosed, 2);
+  });
+
+check('W-0034', 'pointed fixed-point collapse in 𝒮_{2,*} (exhaustive up to size cap 4 per stage, 41 iso classes): every reduced causal F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0',
+  () => {
+    const functors = [
+      GuardedHinge.idFunctor,
+      Y => GuardedHinge.wedgeFunctor(Y, Y),
+      Y => GuardedHinge.prodFunctor(Y, Y),
+      Y => GuardedHinge.smashFunctor(Y, Y),
+      Y => GuardedHinge.pointedInternalHom(Y, Y),
+    ];
+    const zero = GuardedHinge.zeroPointedTree(2);
+    return functors.every(F => {
+      const r = GuardedHinge.findGuardedFixedPoints(2, 4, F);
+      return r.isoClassesChecked === 41 && r.solutions.length === 1 &&
+        GuardedHinge.isomorphicPointed(r.solutions[0], zero);
+    });
+  });
+
+check('W-0034', 'pointed fixed-point collapse in 𝒮_{3,*} (cap 3, 101 iso classes) and 𝒮_{4,*} (cap 2, 34 iso classes): every reduced causal F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0',
+  () => {
+    const functors = [
+      GuardedHinge.idFunctor,
+      Y => GuardedHinge.wedgeFunctor(Y, Y),
+      Y => GuardedHinge.prodFunctor(Y, Y),
+      Y => GuardedHinge.smashFunctor(Y, Y),
+      Y => GuardedHinge.pointedInternalHom(Y, Y),
+    ];
+    return [[3, 3, 101], [4, 2, 34]].every(([n, cap, expectedClasses]) => {
+      const zero = GuardedHinge.zeroPointedTree(n);
+      return functors.every(F => {
+        const r = GuardedHinge.findGuardedFixedPoints(n, cap, F);
+        return r.isoClassesChecked === expectedClasses && r.solutions.length === 1 &&
+          GuardedHinge.isomorphicPointed(r.solutions[0], zero);
+      });
+    });
+  });
+
+check('W-0034', 'non-reduced selection sits in F(0): X ≅ S⁰ ∨ ▷X has unique solution (Ω, ⊤) in 𝒮_{2,*} (cap 4) and 𝒮_{3,*} (per-stage cap [2,3,4]), and iteration matches (Ω, ⊤) for n = 2, 3, 4',
+  () => {
+    const r2 = GuardedHinge.findGuardedFixedPoints(
+      2, 4, Y => GuardedHinge.wedgeFunctor(GuardedHinge.constantS0Tree(2), Y));
+    const r3 = GuardedHinge.findGuardedFixedPoints(
+      3, [null, 2, 3, 4], Y => GuardedHinge.wedgeFunctor(GuardedHinge.constantS0Tree(3), Y));
+    const iterOk = [2, 3, 4].every(n => {
+      const om = GuardedHinge.omegaPointedAtTop(n);
+      const it = GuardedHinge.iterateGuardedFromZero(
+        n, Y => GuardedHinge.wedgeFunctor(GuardedHinge.constantS0Tree(n), Y));
+      return GuardedHinge.isomorphicPointed(it, om);
+    });
+    return r2.solutions.length === 1 &&
+      GuardedHinge.isomorphicPointed(r2.solutions[0], GuardedHinge.omegaPointedAtTop(2)) &&
+      r3.solutions.length === 1 &&
+      GuardedHinge.isomorphicPointed(r3.solutions[0], GuardedHinge.omegaPointedAtTop(3)) &&
+      iterOk;
+  });
+
+check('W-0034', 'unbidden object Ω ≅ 1 + ▷Ω (n = 2, 3, 4): unpointed |Aut(Ω)| = 2 (top two truth values swap), pointed |Aut_*(Ω, ⊤)| = 1 (rigid)',
+  () => [2, 3, 4].every(n => {
+    const om = GuardedHinge.omegaPointedAtTop(n);
+    const rhs = GuardedHinge.onePlusLaterUnpointed(om);
+    return GuardedHinge.isomorphicUnpointed(om, rhs) &&
+      GuardedHinge.countIsomorphisms(om, om, false) === 2 &&
+      GuardedHinge.countIsomorphisms(om, om, true) === 1;
+  }));
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;

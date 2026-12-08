@@ -543,3 +543,29 @@ formalization-budget changes. At the next phase-exit review the owner
 should inspect whether the NYUAD cluster result or any independent audit
 of the Dropbox scripts warrants upgrading W-0033 or folding its twisted-
 supergravity boundary into OP-26.
+
+## [2026-12-08] file | Epic 3 Workstream 1: guarded hinge toy model collapses (W-0034; OP-13, OP-21, OP-22)
+
+Completed Epic 3 Workstream 1 (`notes/guarded-hinge-toy-model.md`,
+`examples/src/guarded-hinge.mjs`, 10 exploratory checks wired into
+`examples/run.mjs` under `W-0034`, wiki entry `W-0034`, transcript
+`T-2026-12-08-A`, and `OPEN-PROBLEMS.md` updates on OP-13, OP-21, and
+OP-22).
+
+Two general obstructions plus one semantic boundary settle the toy model
+negatively: (1) in any Heyting algebra, an idempotent map validating weak
+or internal Löb is constant ⊤ (and deflationary idempotents collapse
+⊥ = ⊤), so no non-degenerate Lawvere–Tierney topology and none of ♭, ♯, ʃ
+validates Löb; in `𝒮_n` (`n = 2, 3, 4`), `▷` equals the pointwise join of
+the LT topologies ≤ `▷` (at stage 2, `♯ ∨ ʃ = ▷`) while their LT-lattice
+join collapses to ⊤; (2) in `𝒮_{n,*}` and `PSh(ω)_*`, every causal reduced
+endofunctor `F` forces `X ≅ F(▷X)` to have the unique solution `X ≅ 0`,
+with nontrivial solutions requiring an external seed `F(0) ≇ 0` (e.g.
+`S⁰ ∨ ▷X` recovers `(Ω, ⊤)` with `|Aut(Ω)| = 2` and `|Aut_*(Ω, ⊤)| = 1`);
+(3) stagewise suspension `Σ` is trivial in set-valued truncations, so
+OP-22 is untouched.
+
+Primary-source citations audited against Birkedal–Møgelberg–Schwinghammer–
+Støvring (LMCS 8(4:1), 2012: Theorems 2.4, 2.7(2), 6.8). `core` checks
+remain 34/34; `exploratory` checks now 39/39. W-0034 enters at `draft`
+pending authorship-blind red-leg audit.
