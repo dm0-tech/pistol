@@ -104,6 +104,13 @@ Bayes' rule; then He drew His pistol."*
   artifact/dependency map for the post-push complexity review: which
   mechanisms are mathematically necessary, epistemically protective,
   pedagogically valuable, or merely procedural.
+- [`notes/computational-m-theory-and-m-computer.md`](notes/computational-m-theory-and-m-computer.md) —
+  sidebar / future research note (Dec 7, 2026; non-canonical): compares
+  Ben Diamond's Lean-gated horizontal atlas (`hodge.computer`), candidate
+  horizontal `m.computer` tracks (CY4 fluxes/cohomotopy, spectral
+  sequences, super-\(L_\infty\) certificates), and Urs Schreiber's vertical
+  obstruction-chasing ladder (`The I8 Project`, W-0033), plus verification
+  trade-offs relative to `pistol` (no change to decision N6).
 - [`AGENTS.md`](AGENTS.md) — the schema layer: standing instructions that
   make any agent a disciplined maintainer of the layers below (read first,
   every session).
