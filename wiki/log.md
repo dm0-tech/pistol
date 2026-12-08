@@ -515,3 +515,31 @@ criterion; no spec, text, phase-gate, or core-check changes. At next
 phase-exit review the owner should inspect the twisted-J MU boundary and
 whether OP-26's two-rising-seas split warrants a separate roadmap axis or
 disposal.
+
+## [2026-12-07] ingest | W-0033: The I8 Project watch entry and vertical-obstruction atlas
+
+Added a scoped watch entry (`wiki/entries/w-0033-i8-project-vertical-obstruction-watch.md`)
+and session digest (`wiki/transcripts/T-2026-12-07-A.md`) prompted by the
+owner's comparison between Ben Diamond's `hodge.computer` and Urs
+Schreiber's `The I8 Project`. Audited the public nLab project page (rev.
+2026-12-03) and the November 18, 2026 X announcement; recorded the
+reported order-β² existence/uniqueness (fixing D⁶R⁴ and classical
+triviality of Souères–Tsimpis's second eight-derivative superinvariant),
+the order-β³ classical BV obstruction, and the semi-topologically twisted
+11D supergravity finite test (31 conditions across 4 primes at 9/512).
+
+None of the Dropbox PDFs or agent computation scripts were inspected,
+re-run, or proof-checked; all mathematical findings remain `claimed /
+unverified` here alongside Schreiber's explicit agent-only provenance
+disclosure. Framed `The I8 Project` as a vertical obstruction-chasing
+probe (distinct from `hodge.computer`'s horizontal Lean-gated instance
+atlas), flagged its verification contrast against W-0030 and
+`hodge.computer`, and linked W-0032 reciprocally around the unexpected
+pivot from local smooth supergravity into a semi-topologically twisted
+sector (OP-26).
+
+Added W-0033 to the watch queue; no spec, text, phase-gate, or
+formalization-budget changes. At the next phase-exit review the owner
+should inspect whether the NYUAD cluster result or any independent audit
+of the Dropbox scripts warrants upgrading W-0033 or folding its twisted-
+supergravity boundary into OP-26.
