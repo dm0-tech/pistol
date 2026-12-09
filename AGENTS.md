@@ -19,6 +19,7 @@ coupled artifact streams plus process:
 | Wiki | `wiki/` | **Atomic labeled claims** — the knowledge base | This file's rules |
 | Examples | `examples/` | Machine-computes every finite-model spec claim | `node examples/run.mjs` must stay green |
 | Epics | `epics/` | Briefs for standing work | Execute when useful; Epic 1 automation still requires three manual trials |
+| Skills | `skills/` | Agent skills (e.g. `pistol-tutor`), symlinked in `.claude/skills/` and `.agents/skills/`; read-only over canon | Lightweight (MIT) |
 
 Frozen and not re-litigated in passing: the notation register
 (`spec/NOTATION.md`, decisions N1–N7), the grade vocabulary

@@ -132,6 +132,12 @@ Bayes' rule; then He drew His pistol."*
   Rosetta table with its prediction ledger and blind tests
   ([Epic 4](epics/epic-4-rosetta-table.md)); ready to mirror into GitHub
   issues on owner approval.
+- [`skills/pistol-tutor/`](skills/pistol-tutor/README.md) — inward-growing
+  dialectical tutor skill (`SKILL.md`, with repo-local symlinks under
+  `.claude/skills/` and `.agents/skills/`): interpolates smoothly along
+  `α ∈ [0, 1]` across Socratic, Socgelian, Hegcratic, and Hegelian modes,
+  grounded in Lawvere's objective/subjective logic and Pistol's grade
+  discipline, for ladder ascent, catch-up diffs, and frontier drills.
 
 ## Dev shell
 
@@ -149,8 +155,8 @@ node wiki/lint-test.mjs
 ## License
 
 Text, specs, and notes (everything except code) are licensed under
-[CC BY 4.0](LICENSE). Code — the explorer and the executable examples — is
-licensed under [MIT](LICENSE-MIT).
+[CC BY 4.0](LICENSE). Code — the explorer, the executable examples, and
+agent skills (`skills/`) — is licensed under [MIT](LICENSE-MIT).
 
 ## Where things stand
 
