@@ -30,6 +30,7 @@ import {
 import * as Oct from './src/octonions.mjs';
 import * as G2 from './src/g2roots.mjs';
 import * as GuardedHinge from './src/guarded-hinge.mjs';
+import * as LinearBridge from './src/linear-bridge.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -691,6 +692,94 @@ check('W-0034', 'unbidden object Ω ≅ 1 + ▷Ω (n = 2, 3, 4): finite-truncati
       below.allIdentityBelowTop &&
       GuardedHinge.countIsomorphisms(om, om, true) === 1;
   }));
+
+section('exploratory', '— Epic 3 Workstream 2: attacking the linear bridge (W-0006; OP-16 × W-0019) —');
+
+check('W-0006', 'exact unimodular even positive-definite Gram matrices for E8, E8⊕E8, and D16+ (with known-bad mutation rejected)',
+  () => {
+    const G8 = LinearBridge.gramE8();
+    const G16 = LinearBridge.gramE8PlusE8();
+    const GD16 = LinearBridge.gramD16Plus();
+    const s8 = LinearBridge.symmetricSignature(G8);
+    const s16 = LinearBridge.symmetricSignature(G16);
+    const sD16 = LinearBridge.symmetricSignature(GD16);
+    const good = [G8, G16, GD16].every(G =>
+      LinearBridge.detBigInt(G) === 1n &&
+      LinearBridge.isEvenLattice(G) &&
+      LinearBridge.isPositiveDefinite(G));
+    // Known-bad mutation: perturb one diagonal entry by +1 (breaks evenness & unimodularity).
+    const mutated = GD16.map(r => r.slice());
+    mutated[0][0] += 1n;
+    const rejectsBad = !LinearBridge.isEvenLattice(mutated) && LinearBridge.detBigInt(mutated) !== 1n;
+    return good &&
+      s8.pos === 8 && s8.neg === 0 &&
+      s16.pos === 16 && s16.neg === 0 &&
+      sD16.pos === 16 && sD16.neg === 0 &&
+      rejectsBad;
+  });
+
+check('W-0006', 'hyperbolicization obstruction: H(E8) = E8 ⊕ E8* has signature (8, 8) (signature/Witt class 0, Witt index 8), totally isotropic summands, and explicit GL₁₆(ℤ) isometry to U^{⊕8}',
+  () => {
+    const G8 = LinearBridge.gramE8();
+    const H = LinearBridge.hyperbolicPullbackGram(G8);
+    const U8 = LinearBridge.splitHyperbolicGram(8);
+    const P = LinearBridge.hyperbolicIsometryToSplitU(G8);
+    const sig = LinearBridge.symmetricSignature(H);
+    const topLeftZero = H.slice(0, 8).every(r => r.slice(0, 8).every(v => v === 0n));
+    const botRightZero = H.slice(8, 16).every(r => r.slice(8, 16).every(v => v === 0n));
+    return LinearBridge.detBigInt(H) === 1n &&
+      LinearBridge.isEvenLattice(H) &&
+      sig.pos === 8 && sig.neg === 8 && sig.index === 0 &&
+      topLeftZero && botRightZero &&
+      LinearBridge.detBigInt(P) === 1n &&
+      LinearBridge.matEqBig(LinearBridge.congruenceBig(P, H), U8);
+  });
+
+check('W-0006', 'D₁₆⁺ necessity kill: E8⊕E8 has 480 roots in 2 orthogonal components (240+240), D₁₆⁺ has 480 roots in 1 connected component (irreducible D16, no rank-8 unimodular sublattice), both match E₄(q)² through q²',
+  () => {
+    const cE8 = LinearBridge.rootGraphComponentSizes(LinearBridge.enumerateE8Roots());
+    const cE8E8 = LinearBridge.rootGraphComponentSizes(LinearBridge.enumerateE8PlusE8Roots());
+    const cD16 = LinearBridge.rootGraphComponentSizes(LinearBridge.enumerateD16PlusRoots());
+    const n4 = LinearBridge.countNorm4Comparison();
+    return JSON.stringify(cE8) === '[240]' &&
+      JSON.stringify(cE8E8) === '[240,240]' &&
+      JSON.stringify(cD16) === '[480]' &&
+      n4.thetaMatchesThroughQ2 &&
+      n4.e8PlusE8Norm2 === 480 && n4.d16Norm2 === 480 &&
+      n4.e8PlusE8Norm4 === 61920 && n4.d16Norm4 === 61920;
+  });
+
+check('W-0006', 'T-duality collapse in II_{17,1}: explicit GL₁₈(ℤ) isometry M verifies E8⊕E8⊕U ≅ D₁₆⁺⊕U exactly (known-bad mutation rejected)',
+  () => {
+    const iso = LinearBridge.explicitIsometryE8E8UtoD16PlusU();
+    const Gsrc = LinearBridge.blockDiag(LinearBridge.gramE8PlusE8(), LinearBridge.gramU());
+    const Gtgt = LinearBridge.blockDiag(LinearBridge.gramD16Plus(), LinearBridge.gramU());
+    const badM = iso.M.map(r => r.slice());
+    badM[0][0] += 1n;
+    const rejectsBad = !LinearBridge.matEqBig(LinearBridge.congruenceBig(badM, Gsrc), Gtgt);
+    return iso.isUnimodular && iso.congruenceExact && rejectsBad;
+  });
+
+check('W-0006', 'Smith–Minkowski–Siegel mass formula for d = 8, 16, 32: exact Witt classification at d = 8 (1 class) and d = 16 (E8⊕E8 + D₁₆⁺ exhaust m₁₆), while m₃₂ > 4.03×10⁷ (≥ 8.06×10⁷ classes)',
+  () => {
+    const m = LinearBridge.verifyMassFormulaLandscape();
+    return m.d8Exact && m.d16Exact &&
+      m.m32Floor === 40309232n && m.minClasses32 === 80618466n;
+  });
+
+check('W-0006', 'Cartesian base dualizability (W-0019): in the 11-object test family of Cartesian 𝒮₂, only the terminal object ∗ is dualizable for ×',
+  () => {
+    const r = LinearBridge.checkCartesianDualizableInS2();
+    return r.objectsChecked === 11 && r.dualizableCount === 1 && r.allDualizableAreTerminal;
+  });
+
+check('W-0006', 'unstable pointed dualizability under smash ∧: only 0 and S⁰ are dualizable in Set_* (cap 4, 4 objects) and 𝒮_{2,*} (cap 3, 16 iso classes)',
+  () => {
+    const r1 = LinearBridge.checkSmashDualizableInPointedTrees(1, 4);
+    const r2 = LinearBridge.checkSmashDualizableInPointedTrees(2, 3);
+    return r1.objectsChecked === 4 && r1.onlyZeroAndS0 &&
+      r2.objectsChecked === 16 && r2.onlyZeroAndS0;
+  });
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;

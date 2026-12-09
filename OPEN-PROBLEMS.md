@@ -193,9 +193,35 @@ until the destination-phase spec treats them.*
   attacks inherited with the typing: the D16⁺/Spin(32)/ℤ₂ necessity
   problem, and the dualizability question (which rung first provides
   duals). A proof that no bridge exists remains an acceptable disposal.
-  *Grade: conjectural. Thread P4; cross-references OP-11, OP-12, OP-17;
-  stone S17, W-0003, W-0006;
-  `notes/internal-language-and-room-for-two.md` §5 and
+  *Workstream 2 update (Dec 8, 2026; `notes/linear-bridge-attack.md`,
+  `W-0006` disposed):* The `W-0006` linear-bridge typing is **refuted and
+  disposed** on four independent grounds (7 exploratory checks in
+  `examples/run.mjs` [W-0006]): (0) hyperbolicization `H(E₈) = E₈ ⊕ E₈*`
+  has signature `(8, 8)` (Witt signature `0`), totally isotropic summands,
+  and an explicit `GL₁₆(ℤ)` isometry to `U^{⊕8}` forgetting `E₈`
+  completely (never positive-definite `E₈ ⊥ E₈`); (1) `D₁₆⁺` refutes
+  doubling necessity in `d = 16` (connected 480-root `D₁₆` graph, no
+  rank-8 unimodular sublattice, identical `E₄(q)²` theta series, equally
+  heterotic-consistent) and becomes isometric to `E₈ ⊕ E₈` upon adjoining
+  `U` (`E₈ ⊕ E₈ ⊕ U ≅ D₁₆⁺ ⊕ U ≅ II_{17,1}`, explicit `GL₁₈(ℤ)` isometry);
+  (2) both compact closure and hyperbolicization are dimension-blind across
+  `d = 8, 16, 24, 32` (`m_{32} > 4.03 × 10⁷`; `> 1.16 × 10⁹` classes and
+  `> 10⁷` rootless per King 2003), with `d = 16` coming externally from
+  `26 - 10` conformal anomaly cancellation; and (3) across `W-0019`'s
+  base/fibre split, nontrivial dualizability is absent in Cartesian bases
+  (`*` only) and in `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only), along
+  `pistol`'s `Spc → Spc_* → Sp` ladder entering only upon stabilization
+  (`Sp`, imposing `A2` and triggering `OP-22`; intermediate `0`-semiadditive
+  `CMon(Spc)` supplies only self-dual finite biproducts `1^{\oplus r}`
+  without rescuing Pillars 0–2). Red-leg audited in
+  `reviews/ws2-linear-bridge-red-leg.md`.
+  OP-16 is therefore narrowed: no hyperbolicization or bare-dualizability
+  bridge exists, and any surviving formulation must account for both
+  `D₁₆⁺` and `d = 16` externally rather than forcing `E₈ ⊕ E₈`.
+  *Grade: conjectural (linear-bridge typing refuted/disposed). Thread P4;
+  cross-references OP-11, OP-12, OP-17, OP-22; stone S17, W-0003, W-0006
+  (disposed), W-0019; `notes/linear-bridge-attack.md`,
+  `notes/internal-language-and-room-for-two.md` §5, and
   `notes/direction-review-2026-08-20.md` §4.*
 - **OP-17. The triple at the summit (the becoming between the referents).**
   The owner's sharpening of OP-16 (Aug 20, 2026, W-0007): the summit's

@@ -602,3 +602,49 @@ items, and 2 Preferences — all repaired in place:
    enumerated all idempotents (`10, 41, 196`); added the 8-field
    `## Evidence, scoped` block to `W-0034` and promoted `W-0034` to
    `Status: checked`. `exploratory` checks now 40/40 (`core` 34/34).
+
+## [2026-12-08] dispose | Workstream 2 refutes and disposes W-0006 (linear bridge / OP-16 × W-0019)
+
+Queued Post-Löb (WS1B) externally as GitHub Issue #14, then executed Epic 3
+Workstream 2 (`T-2026-12-08-B`, `notes/linear-bridge-attack.md`,
+`examples/src/linear-bridge.mjs`, 7 exploratory checks under `[W-0006]` in
+`examples/run.mjs`). `W-0006` fails on four independent grounds:
+(0) hyperbolicization `H(E₈) = E₈ ⊕ E₈*` has signature `(8, 8)` (Witt
+signature `0`), totally isotropic summands, and an explicit `GL₁₆(ℤ)`
+isometry to `U^{⊕8}` forgetting `E₈` completely (never positive-definite
+`E₈ ⊥ E₈`); (1) `D₁₆⁺` refutes doubling necessity in `d = 16` (connected
+480-root `D₁₆` graph, no rank-8 unimodular sublattice, same `E₄(q)²` theta
+series, equally heterotic-consistent) and collapses with `E₈ ⊕ E₈` into
+`II_{17,1}` upon adjoining `U` (explicit `GL₁₈(ℤ)` isometry verified);
+(2) compact closure and hyperbolicization are dimension-blind while the
+exact Smith–Minkowski–Siegel mass formula certifies `1` indecomposable class
+at `d = 8`, `2` at `d = 16`, `24` at `d = 24` (including rootless `\Lambda_{24}`),
+and `m_{32} > 4.03 × 10⁷` (`> 1.16 × 10⁹` classes, `> 10⁷` rootless, King
+2003); and (3) across `W-0019`'s base/fibre split, dualizability is trivial
+in Cartesian bases (`*` only, verified in `𝒮₂`) and in unstable pointed
+spaces `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only, proved in `CGWH_*`
+and verified in `Set_*` and `𝒮_{2,*}`), entering nontrivially only upon
+stabilization (`Sp`), which directly activates `OP-22`'s reversible-becoming
+obstruction. `W-0006` moved to `Status: disposed`, `OP-16` narrowed in
+`OPEN-PROBLEMS.md`, and `exploratory` checks now 47/47 (`core` 34/34).
+
+## [2026-12-08] audit | Red-leg audit of Workstream 2 (W-0006 disposal) — 2 Breaks, 3 Underpriced, 2 Preferences fixed
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws2-linear-bridge-red-leg.md`) against commit `1c00c32`. The
+disposal of `W-0006`, all four core obstructions, and all computations in
+`examples/src/linear-bridge.mjs` passed independent verification, with
+2 localized Breaks, 3 Underpriced items, and 2 Preferences fixed in place:
+(B-1) replaced `Witt index 0` with `signature / Witt class 0, Witt index 8`
+for `H(E₈) ≅ U^{⊕8}`; (B-2) added the explicit `η_1(1)` case split in the
+`𝒮_{n,*}` branch of Theorem 4's proof; (U-1) scoped Section 5.3's `OP-22`
+entry gate to `pistol`'s `Spc → Spc_* → Sp` ladder with an explicit note on
+intermediate `0`-semiadditive `CMon(Spc)`; (U-2) separated Groth Def. 4.24 /
+May *Adv. Math.* 163 (2001) Def. 2.3 (definition of dualizability) from
+Dold–Puppe (1980), Lewis–May–Steinberger (1986 Ch. III §1), and May Example
+2.5(i) (`Sp^{dual} = Sp^ω`); (U-3) fixed the factor of `2` over `ℤ[1/2]`
+(`E₈(1/2) ⊥ E₈(-1/2)`, rescaling by `√2` over `ℝ`); (P-1/P-2) tightened
+hyperbolic-plane wording, Nikulin 1980 [Russian 1979] citation, finite
+fraction phrasing, connected-component wording, and exact ceiling
+`⌈2 m_{32}⌉ = 80,618,466`. `core` 34/34, `exploratory` 47/47, `wiki lint`
+34 entries / 0 errors.
