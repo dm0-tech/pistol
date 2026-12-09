@@ -146,6 +146,42 @@ until the destination-phase spec treats them.*
   with a level modality. The script does not test Löb's rule. The broader
   typed-relation and Löb questions remain open. See
   `notes/internal-language-and-room-for-two.md` §4.
+  **Workstream 1 verdict (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
+  `reviews/ws1-guarded-hinge-red-leg.md`, W-0034):** split result after
+  red-leg audit. *Negative (individual modalities):* in any Heyting
+  algebra, an idempotent map validating weak or internal Löb must be
+  constant ⊤ (and deflationary idempotents force ⊥ = ⊤), so no single
+  non-degenerate Lawvere–Tierney topology and none of ♭, ♯, ʃ individually
+  validates Löb (note also that ♭ on `Sub(*)` in `𝒮_2` admits no internal
+  extension `Ω → Ω`). *Positive (non-commuting composite):* in `𝒮_2`, the
+  object-level composite of the two idempotent cohesive modalities realizes
+  the later endofunctor itself — `♯ ∘ ʃ ≅ ▷` on all objects and `Ω` while
+  `ʃ ∘ ♯ ≅ ∗`; in `𝒮_n` (`n ≥ 2`), `▷ = j_0 ∘ j_1 ∘ ··· ∘ j_{n-1}` is the
+  non-commuting ordered composite of the `n` atomic LT topologies (with
+  `♯_n ∘ ʃ_n = ▷^{n-1}`), `▷` is the pointwise join of the `F_{n+2}` LT
+  topologies `≤ ▷`, and their LT-lattice join is degenerate ⊤
+  (`examples/src/guarded-hinge.mjs`, `examples/run.mjs` [W-0034]). The
+  individual-modality sub-question is disposed negatively; whether
+  non-commuting cohesive composites generate guarded/Löb dynamics in
+  richer cohesive ∞-topoi and the modal Lawvere sub-question remain open.
+  **Workstream 1B verdict (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
+  `reviews/ws1b-post-lob-red-leg.md`, W-0035, closing Issue #14):** the cohesive-composite
+  route to OP-13 is **closed negatively beyond `𝒮_2`**. `W-0034`'s `♯ ∘ ʃ ≅ ▷` in `𝒮_2`
+  depended on `𝒮_2` violating Lawvere's Level-1 primary clause
+  (`♯∅ = y a ≇ ∅`). In any cohesive 1-topos or `∞`-topos satisfying
+  Aufhebung of becoming (`♯∅ ≃ ∅`), `(♯ ∘ ʃ)(∅) ≃ ∅` (and in any
+  differential cohesive `∞`-topos, `&∅ ≃ ∅` follows automatically from
+  `♯∅ ≃ ∅`, so `W(∅) ≃ ∅` for every finite differential-cohesive word),
+  refuting weak and internal Löb at `⊥` and forbidding guarded fixed-point
+  combinators `[W(∅), ∅] → ∅`. In `sSet`, `♯ ∘ ʃ` fails monomorphisms
+  (`∂Δ[1] ↪ Δ[1]`), collapses in 2 steps 1-categorically
+  (`Disc(2) ↦ coDisc(2) ↦ Δ[0]`), and collapses in 1 step homotopically
+  via an explicit extra-degeneracy contracting homotopy on `coDisc(S)`;
+  in any cohesive `∞`-topos whose shape is exhibited by an interval `𝔸¹`
+  with `[0] ≠ [1] ∈ π₀(Γ(𝔸¹))` (e.g. `Smooth∞Grpd`), `coDisc(A)` is
+  `𝔸¹`-contractible for every inhabited `A`, forcing `(♯ ∘ ʃ)²(X) ≃ ∗`
+  (`examples/run.mjs` [W-0035]). Only the modal Lawvere sub-question and
+  non-cohesive guarded additions remain open.
 - **OP-14. Wheeler's clue as a theorem.** State Kheyfets–Wheeler's
   "all law from no law" via ∂∂ = 0 as the theorem it wants to be: the
   brane-scan cocycle conditions (Baez–Huerta; Schreiber's L∞ formulation)
@@ -175,9 +211,35 @@ until the destination-phase spec treats them.*
   attacks inherited with the typing: the D16⁺/Spin(32)/ℤ₂ necessity
   problem, and the dualizability question (which rung first provides
   duals). A proof that no bridge exists remains an acceptable disposal.
-  *Grade: conjectural. Thread P4; cross-references OP-11, OP-12, OP-17;
-  stone S17, W-0003, W-0006;
-  `notes/internal-language-and-room-for-two.md` §5 and
+  *Workstream 2 update (Dec 8, 2026; `notes/linear-bridge-attack.md`,
+  `W-0006` disposed):* The `W-0006` linear-bridge typing is **refuted and
+  disposed** on four independent grounds (7 exploratory checks in
+  `examples/run.mjs` [W-0006]): (0) hyperbolicization `H(E₈) = E₈ ⊕ E₈*`
+  has signature `(8, 8)` (Witt signature `0`), totally isotropic summands,
+  and an explicit `GL₁₆(ℤ)` isometry to `U^{⊕8}` forgetting `E₈`
+  completely (never positive-definite `E₈ ⊥ E₈`); (1) `D₁₆⁺` refutes
+  doubling necessity in `d = 16` (connected 480-root `D₁₆` graph, no
+  rank-8 unimodular sublattice, identical `E₄(q)²` theta series, equally
+  heterotic-consistent) and becomes isometric to `E₈ ⊕ E₈` upon adjoining
+  `U` (`E₈ ⊕ E₈ ⊕ U ≅ D₁₆⁺ ⊕ U ≅ II_{17,1}`, explicit `GL₁₈(ℤ)` isometry);
+  (2) both compact closure and hyperbolicization are dimension-blind across
+  `d = 8, 16, 24, 32` (`m_{32} > 4.03 × 10⁷`; `> 1.16 × 10⁹` classes and
+  `> 10⁷` rootless per King 2003), with `d = 16` coming externally from
+  `26 - 10` conformal anomaly cancellation; and (3) across `W-0019`'s
+  base/fibre split, nontrivial dualizability is absent in Cartesian bases
+  (`*` only) and in `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only), along
+  `pistol`'s `Spc → Spc_* → Sp` ladder entering only upon stabilization
+  (`Sp`, imposing `A2` and triggering `OP-22`; intermediate `0`-semiadditive
+  `CMon(Spc)` supplies only self-dual finite biproducts `1^{\oplus r}`
+  without rescuing Pillars 0–2). Red-leg audited in
+  `reviews/ws2-linear-bridge-red-leg.md`.
+  OP-16 is therefore narrowed: no hyperbolicization or bare-dualizability
+  bridge exists, and any surviving formulation must account for both
+  `D₁₆⁺` and `d = 16` externally rather than forcing `E₈ ⊕ E₈`.
+  *Grade: conjectural (linear-bridge typing refuted/disposed). Thread P4;
+  cross-references OP-11, OP-12, OP-17, OP-22; stone S17, W-0003, W-0006
+  (disposed), W-0019; `notes/linear-bridge-attack.md`,
+  `notes/internal-language-and-room-for-two.md` §5, and
   `notes/direction-review-2026-08-20.md` §4.*
 - **OP-17. The triple at the summit (the becoming between the referents).**
   The owner's sharpening of OP-16 (Aug 20, 2026, W-0007): the summit's
@@ -264,14 +326,36 @@ sphere).*
   two precise mathematical settings. The sharpened question is whether
   positivity of plausibility forces either the definite orbit or the
   homogeneous self-dual cone. Flagged as a possible pun until typed.
-  **Third candidate (Nov 24, 2026; W-0030, card 4).** In the pure-spinor
+  **Third candidate (Nov 24, 2026; W-0036, card 4).** In the pure-spinor
   superstring nothing is selected: the amplitude integrates over the
   whole space of pure spinors (complex structures, by Cartan) against a
   measure that invariance, cone-consistency and scaling fix uniquely
   (Alday et al., arXiv:2611.29622, App. A.1). So besides "initial" and
   "generic" there is "averaged": objectivity as the unique invariant
   measure on the space of choices. Conjectural; not yet typed for this
-  project.
+  project (notably in tension with `W-0035`'s external `u ∈ S⁶`
+  classical-direction choice for `𝔥_3(𝕆)`).
+  **Workstream 1 verdict (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
+  `reviews/ws1-guarded-hinge-red-leg.md`, W-0034):** the pointed, causal,
+  reduced guarded-recursion selection hinge collapses in the set-valued
+  toy setting. In `𝒮_{n,*}` and `PSh(ω)_*`, every causal, reduced
+  mixed-variance functor `F : 𝒞^op × 𝒞 → 𝒞` (`F(0, 0) ≅ 0`) forces
+  `X ≅ F(▷X, ▷X)` to have the unique solution `X ≅ 0` (proved by stage
+  induction; verified exhaustively in `𝒮_{2,*}`–`𝒮_{4,*}` up to size
+  caps). Nontrivial fixed points require breaking reducedness (e.g.
+  `S⁰ ∨ ▷X` recovers `(Ω, ⊤)` from the external seed `S⁰`), breaking
+  causality (the reduced left-shift `◀` has 4 solutions in `𝒮_{2,*}` at
+  cap 4), or leaving pointedness (`Ω ≅ 1 + ▷Ω`, already rigid in full
+  `PSh(ω)`: `|Aut_{PSh(ω)}(Ω)| = 1`). Pointed, causal, reduced set-valued
+  guarded self-reference does not solve OP-21.
+  **Workstream 1B update (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
+  W-0035):** finite-dimensional Tomita–Takesaki modular flow in `M_n(ℂ)`
+  does **not** solve state selection (every faithful `ρ > 0` produces an
+  inner, cocycle-equivalent flow `σ_t^ω(A) = ρ^{it} A ρ^{-it}`), but
+  requiring an `Aut(A_𝕂)_0`-covariant state-generated real-time modular
+  flow across the four rank-3 Euclidean Jordan algebras **uniquely selects
+  `𝔥_3(ℂ)`** (`dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) = (0, 2, 0, 0)` across
+  `ℝ, ℂ, ℍ, 𝕆`, exact rational computation in `examples/run.mjs` [W-0035]).
 - **OP-22. Reversible becoming cannot yield actuality.** Stability (A2,
   W-0013) makes coming-to-be and ceasing-to-be mutually inverse. It is
   time-symmetric, so it gives no arrow of time and no irreversible
@@ -295,6 +379,16 @@ sphere).*
   remains open is typing measurement via the non-injectivity of
   stabilization, and whether reversible dynamics is the glitch's inside
   view.
+  **Workstream 1 boundary (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
+  W-0034):** set-valued presheaf truncations `𝒮_{n,*}` and `PSh(ω)_*` do
+  not advance OP-22 because stagewise suspension `Σ` is identically `0` in
+  `Set_*`; testing irreversible becoming via `X → ΩΣX` requires a genuinely
+  homotopical setting.
+  **Workstream 1B boundary (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
+  W-0035):** Tomita–Takesaki modular flow `σ_t^ω` generates intrinsic
+  non-commutative thermal equilibrium time (`β = 1` KMS), but remains a
+  reversible 1-parameter `*`-automorphism group (`σ_{-t} = σ_t^{-1}`); it
+  does not supply irreversible becoming or measurement collapse.
 - **OP-23. Is the exceptional composition obstruction a shadow of the
   octonion associator?** Octonionic single-system possibility exists as
   the exceptional Jordan algebra 𝔥₃(𝕆). Barnum–Graydon–Wilce show that,
@@ -317,6 +411,14 @@ sphere).*
   failure of special embeddability/composability?* Without such a map,
   “same obstruction” is only a common-cause conjecture. *Grade: open.
   Cross-refs OP-11, OP-12, W-0015, W-0021, W-0022.*
+  **Workstream 1B dynamical boundary (December 8, 2026;
+  `notes/post-lob-cohesion-and-modular-flow.md`, W-0035):** symmetric /
+  imaginary-time cone scaling `P(ρ^{t/2}) ∈ Aut(V⁺)` exists covariantly on
+  all four rank-3 Euclidean Jordan cones `𝔥_3(ℝ, ℂ, ℍ, 𝕆)` (failing only
+  on non-Euclidean split `𝔥_3(𝕆_s)`), whereas covariant real-time modular
+  flow in `Der(𝔥_3(𝕂))` exists **only** on `𝔥_3(ℂ)` (`dim Der^{H_ρ} =
+  (0, 2, 0, 0)` across `ℝ, ℂ, ℍ, 𝕆`, sharpening Connes 1974 /
+  Alfsen–Shultz 1998 dynamical correspondence).
 - **OP-24. The classical system in plain sight.** Barnum–Graydon–Wilce,
   Prop. 4.14: if an exceptional (octonionic) Jordan factor has a
   composite, the partner is a direct sum of ℝ, i.e. finite classical
@@ -351,4 +453,60 @@ sphere).*
   point of S⁶, not a finite BGW partner. Extending BGW to continuous
   classical labels is itself part of this problem. Machine-checked, except
   the 7-dimensional weight statement, which is recalled.
+  **Workstream 1B dynamical lift (December 8, 2026;
+  `notes/post-lob-cohesion-and-modular-flow.md`, W-0035):** fixing
+  `u ∈ S⁶` (an oriented complex slice `ℂ_u ⊂ 𝕆`) breaks `𝔥_ρ = 𝔰𝔬(8)`
+  (dim 28, center 0) inside `Der(𝔥_3(𝕆)) = 𝔣_4` down to
+  `𝔥_{ρ, ℂ_u} ≅ 𝔲(1)² ⊕ 𝔰𝔲(3)` (dim 10, center dim 2, derived `𝔰𝔲(3)`
+  fixing `ℂ_u` pointwise). Its 2-dim center lifts `𝔥_3(ℂ_u)`'s
+  Tomita–Takesaki flow uniquely to a Jordan derivation of all of `𝔥_3(𝕆)`,
+  acting on the three `ℂ_u^⊥ ≅ ℂ³` complements with exact triality-forced
+  frequencies `β_k = h̄ − h_k = (h₁ + h₂ + h₃)/3 − h_k` (violating
+  associative KMS off `𝔥_3(ℂ_u)`), contrasted with `𝔥_3(ℍ)`'s abelian
+  `𝔲(1)³` with a 1-dim kernel on `𝔥_3(ℂ_u)` (`examples/run.mjs` [W-0035]).
+
+## Cohesive versus holomorphic/motivic boundary (Dec 6, 2026)
+
+- **OP-26. Two rising seas: cohesive flux quantization versus
+  holomorphic/motivic rigidity.** Does the Lawvere–Schreiber cohesive
+  modal ladder (up through Hypothesis H and super-rheonomy) have any
+  functorial mechanism that forces holomorphic/motivic rigidity
+  (complex structures, Kähler/Calabi–Yau holonomy, Hodge \((2,2)\)
+  algebraic cycles), or is complex-algebraic cycle geometry an
+  independent, non-forced choice orthogonal to cohesion?
+
+  The sharp testbed is M-theory compactified on a smooth Calabi–Yau
+  fourfold \(X\) (e.g. the Fermat sextic in \(\mathbb{CP}^5\)), where
+  supersymmetric Minkowski \(G_4\)-fluxes must be primitive \((2,2)\)
+  Hodge classes satisfying shifted integral quantization
+  (Braun–Valandro 2021; Braun–Fortin–Lopez Garcia–Villaflor Loyola
+  2024). Untwisted 4-cohomotopy factors through framed and complex
+  cobordism (\(S^4 \to \Omega^\infty\Sigma^4\mathbb{S} \to
+  \Omega^\infty\Sigma^4 MU \to K(\mathbb{Z}, 4)\)), so by Totaro (1997)
+  its image automatically evades all Atiyah–Hirzebruch torsion
+  obstructions to the integral Hodge conjecture (W-0032). Yet on
+  torsion-free Calabi–Yau fourfolds \(MU^*(X)\otimes_{MU^*}\mathbb{Z}
+  \cong H^*(X,\mathbb{Z})\) filters nothing, non-torsion
+  counterexamples already lift to \(MU\), and framed cobordism deals
+  with smooth submanifolds rather than algebraic subvarieties.
+
+  **Checkable sub-question (before Phase 4):** On a smooth Calabi–Yau
+  fourfold \(X\) with \(c_2(X) \neq 0\), what is the exact image of the
+  tangentially \(J\)-twisted 4-cohomotopy character
+  \(\pi^4_J(X) \to H^4(X, \mathbb{Z}) + \frac{1}{2}c_2(X)\), how does
+  the tangential twist interact with \(MU\)-orientation when torsion is
+  present, and does the unstable Whitehead/Hopf obstruction interact at
+  all with the finite-index gap between algebraic 2-cycles and
+  \(H^{2,2}(X) \cap H^4(X, \mathbb{Z})\)?
+
+  **Disposal criterion:** If the image of \(\pi^4_J(X)\) in
+  \(H^4(X, \mathbb{Z}) + \frac{1}{2}c_2(X)\) is blind to the \((p,q)\)
+  Hodge filtration (acting uniformly across
+  \((4,0)\oplus(2,2)\oplus(0,4)\) classes) and imposes no nontrivial
+  divisibility filter beyond quadratic tadpole integrality, then
+  Hypothesis H does not soften the Hodge conjecture and the cohesive
+  and motivic rising seas remain separate. *Grade: open (twisted
+  character and CY₄ image) / conjectural (cohesive-motivic bridge).
+  Cross-refs OP-21, OP-22, W-0008, W-0021, W-0024, W-0028, W-0031,
+  W-0032.*
 

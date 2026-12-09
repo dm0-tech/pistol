@@ -1,10 +1,14 @@
-# Epic 3 — The Rosetta table: analogies scored by what they predict
+# Epic 4 — The Rosetta table: analogies scored by what they predict
 
 *Gate-A brief. Status: awaiting owner approval (`approved-A` or edits).
-Drafted 2026-11-25 from the foil session's advice (transcript
-T-2026-11-24-A) and the owner's reply: "systematizing analogies in
+Originally drafted 2026-11-25 as Epic 3 from the foil session's advice
+(transcript T-2026-11-24-A) and the owner's reply: "systematizing analogies in
 verified rows of a Rosetta table goes beyond mere guess and verify since
-the table indicates dimensions over which new structures may be found."*
+the table indicates dimensions over which new structures may be found."
+Renumbered to Epic 4 and refreshed on 2026-12-08 after
+[`epics/epic-3-constraint-intersection-pivot.md`](epic-3-constraint-intersection-pivot.md)
+occupied Epic 3 on `main` and completed Workstreams 1, 1B, and 2
+(`W-0034`, `W-0006` disposed, `W-0035`).*
 
 ## Objective
 
@@ -17,8 +21,17 @@ free, so fluency is no evidence. This epic adds the missing filter:
    cells are the conjectures;
 2. a **prediction ledger** that scores each analogy by what it predicted
    and whether that held;
-3. a **blind-test protocol** that measures whether a card helps a fresh
-   model predict a checkable cell.
+3. a **blind-test protocol** (optional at Gate A) that measures whether a
+   card helps a fresh model predict a checkable cell.
+
+Note on scope relative to Epic 3:
+[`epics/epic-3-constraint-intersection-pivot.md`](epic-3-constraint-intersection-pivot.md)
+already runs direct mathematical falsification plus authorship-blind
+red-leg audits on active conjectures (`W-0034`, `W-0006` disposal,
+`W-0035`). Epic 4 is complementary rather than duplicative: if approved,
+D1 (the typed Rosetta matrix) and D2 (the append-only prediction ledger)
+summarize which cells are theorems vs. obstructions vs. open questions,
+while D3 (blind card-lift testing) can be accepted or descoped at Gate A.
 
 The precedent is Weil's three-column dictionary (number fields, function
 fields, Riemann surfaces): analogy reached deep mathematics there because
@@ -37,17 +50,18 @@ Every cell is one of:
 A cell may be filled as **T** only by a `sourced` or `machine-computed`
 entry. An **R** never upgrades by being repeated.
 
-### Seed (from W-0001–W-0030; cells to be audited at kickoff)
+### Seed (from W-0001–W-0036; cells to be audited at kickoff)
 
 | Concept | Classical probability | Quantum (ℂ) | Quaternionic (ℍ) | Octonionic (𝕆) | Stable homotopy | M-theory / Hypothesis H |
 |---|---|---|---|---|---|---|
 | **What is conserved at 1** | the sum (ℓ¹). T: Aaronson's island, W-0028 | the magnitude (ℓ²). T: same | the norm. T: Hurwitz | the norm, multiplicative. T: Hurwitz | the unit; ring maps preserve it. T (initiality of 𝕊); R as "certainty": W-0013 | blank |
-| **Composing independents** | product rule. T: Cox | tensor product, plus a classical bit. T: BGW | composites exist. T: BGW | ✗ no non-classical partner. BGW, W-0022 | smash product. T | blank |
+| **Composing independents** | product rule. T: Cox | tensor product, plus a classical bit. T: BGW | composites exist. T: BGW | ✗ no non-classical partner. BGW, W-0022 | smash product (T); ✗ unstable smash/Cartesian dualizability (W-0006 disposed) | blank |
 | **State space of the smallest system** | two points (the bit S⁰). R: W-0012 | S² = ℂP¹, the Bloch sphere. T | S⁴ = ℍP¹. T; also two-qubit base: Mosseri–Dandoloff, W-0028 | S⁸ = 𝕆P¹. T; fibration not principal, machine-checked | the classes 2, η, ν, σ. T: Adams, W-0015 | C-field charge in 4-cohomotopy (maps to S⁴). Sourced hypothesis; mismatch with the Born reading established: W-0028 |
+| **Real-time modular flow / dynamics** | ✗ trivial (commutative `M_n` / diagonal `ρ` gives `σ_t^ω = id`). T: W-0035 | unique `Aut(𝔥₃(ℂ))₀`-covariant state-generated modular flow (`dim Der^{H_ρ} = 2`, Tomita–Takesaki KMS `β = 1`). T: W-0035 | ✗ `dim Der(𝔥₃(ℍ))^{H_ρ} = 0` (no nontrivial covariant modular generator). T: W-0035 | ✗ `dim Der(𝔥₃(𝕆))^{H_ρ} = 0` globally; T: external `u ∈ S⁶` breaks `𝔰𝔬(8) → 𝔲(1)² ⊕ 𝔰𝔲(3)` with unique lift and triality frequencies `β_k = h̄ − h_k`. W-0035 | blank | blank (OP-24: physical meaning of `u ∈ S⁶` / `β_k`) |
 | **Counting a symmetric possibility BG** | 1/\|G\|. T: Baez–Dolan, W-0018 | 1, for p-groups at height 1. T: W-0018 | #conjugacy classes, p-groups at height 2. T: W-0018 (*column mismatch: heights are not division algebras; see Risks*) | blank | \|Hom(ℤ_pⁿ,G)\|/\|G\|. T: BMCSY | n-torus Dijkgraaf–Witten number. R: W-0018, OP-20 |
 | **Updating on evidence** | Bayes' rule. T: Cox | Lüders rule (recalled, unaudited) | blank | blank | blank | blank |
-| **What does the selecting** | invariance under a transformation group. T as method: Jaynes, W-0017 | blank | blank | positivity selects compact 𝕆; genericity does not. T: W-0023 | nothing: 𝕊 is initial. OP-21 | integration over all pure spinors with a forced measure. Sourced: Alday et al., W-0030 (type IIB, not M-theory) |
-| **Irreversibility / actuality** | blank | measurement (no entry) | blank | blank | stabilization forgets (not injective). T; R as "actuality": OP-22 | charges live unstably. Sourced; R: OP-22 |
+| **What does the selecting** | invariance under a transformation group. T as method: Jaynes, W-0017 | covariant modular flow selects `𝔥₃(ℂ)` over `ℝ, ℍ, 𝕆`, but finite-dim Tomita–Takesaki selects no state `ρ`. T: W-0035 | ✗ excluded by covariant modular flow (W-0035) | positivity selects compact 𝕆; genericity does not (T: W-0023); `u ∈ S⁶` needed for modular lift (T: W-0035) | nothing: 𝕊 is initial (OP-21); ✗ pointed causal reduced guarded fixed points collapse to `0` (W-0034); ✗ linear-bridge doubling disposed (W-0006) | integration over all pure spinors with a forced measure. Sourced: Alday et al., W-0036 (type IIB, not M-theory) |
+| **Irreversibility / actuality** | blank | measurement (no entry); ✗ finite-dim Tomita–Takesaki `*`-automorphisms are reversible equilibrium (T: W-0035) | blank | blank | stabilization forgets (not injective). T; R as "actuality": OP-22; ✗ set-valued guarded recursion leaves OP-22 untouched (W-0034) | charges live unstably. Sourced; R: OP-22 |
 
 The "Updating" row is almost empty outside the first column. The
 project is named for Bayes' rule, so that row is the first target.
@@ -106,8 +120,8 @@ Held-out T cells with short answers already in the wiki:
 | 3 | Height-2 cardinality of BG for a p-group | #conjugacy classes | W-0018 |
 | 4 | Does a random 3-form on ℝ⁷ have compact G₂ stabilizer? | No: split, in sampling | W-0023 |
 | 5 | G₂-invariant almost complex structures on S⁶ | exactly ±J_𝕆 | W-0024 |
-| 6 | Is the pure-spinor zero-mode functional unique? | Yes (App. A.1) | W-0030 card 1 |
-| 7 | Does the 2009 AdS measure respect BRST symmetry? | No (App. E) | W-0030 card 1 |
+| 6 | Is the pure-spinor zero-mode functional unique? | Yes (App. A.1) | W-0036 card 1 |
+| 7 | Does the 2009 AdS measure respect BRST symmetry? | No (App. E) | W-0036 card 1 |
 
 Items 1–5 may be in training data, so only the with/without difference
 is informative there. Items 6–7 post-date most models.
@@ -140,7 +154,7 @@ and the table is kept as an index only. A measured null is a result.
   (slow, independent). Recommendation: model grader, with the owner
   spot-checking one item in four.
 - **D-A3. Which families.** Owner's choice and budget.
-- **D-A4. Where the pure-spinor column goes.** W-0030 is type IIB
+- **D-A4. Where the pure-spinor column goes.** W-0036 is type IIB
   worldsheet theory, not M-theory. Recommendation: its own column, or
   out of the table until a second cell can be filled.
 

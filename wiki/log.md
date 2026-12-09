@@ -451,21 +451,63 @@ fundamental-groupoid form. That qualification was added. The remaining
 bridge is the actual move into a smooth/cohesive ∞-topos; this pilot is not
 a fracture theorem or a new rung.
 
-## [2026-11-24] ingest | W-0030: Alday et al., pure-spinor amplitudes on AdS₅×S⁵
+## [2026-10-27] ingest | W-0030: Yang-Mills announcement and audit boundary
+
+Added a sourced watch entry prompted by the owner's Woit link. Audited the
+OpenAI announcement, AGMAI release recommendation, official Clay problem,
+Woit/Baez commentary, and the public Alpoge-Sussman experiment README.
+The entry distinguishes established facts about the announcement from
+claimed mathematics, and reported Lean formalization from a reproducible
+artifact check and identification of the intended physical theory.
+
+No proof artifact was inspected or kernel-checked. The entry remains
+draft/claimed; no spec, text, phase gate, or formalization-budget change
+is made. At the next phase-exit review, the owner should inspect whether
+its target-mismatch checklist usefully sharpens existing review attacks
+without importing a proof-assistant requirement.
+
+## [2026-10-27] ingest | W-0031: K from M and the small-cyclification comparison
+
+Added a dedicated source entry for Golub-Sati-Schreiber's October 6
+manuscript, also checking the earlier arXiv:2609.36048v1, prompted by the
+owner's Schreiber K-from-M link.
+Audited the definitions and stated results against the full text rather
+than only the abstract. Recorded the bounded-energy smallness condition,
+the Cauchy-surface setting and lift obstruction, the even-multiple
+comparison, the Bott-normalized DMW case, and the NS1/torsion information
+lost by the K-theory approximation.
+
+The entry explicitly preserves two source limitations: the deferred
+tangential twist in Section 4.3(i), and the proof outlines with substantial
+spectral-sequence computations left to the reader. Rational agreement is
+recorded with the corollary's degree bound and degree-7 exception, not as
+an integral equivalence or a parity restriction on degrees.
+
+Linked W-0028 in both directions and retained the September 23 transcript
+as historical context, not proof provenance. The entry starts
+draft/claimed with scoped source-audit verification; no independent
+proof reconstruction, new finite computation, red leg, spec promotion,
+or phase-gate change is claimed. At phase exit the owner should inspect
+the exact smallness and tangential-twist boundaries before using this
+as an input to the higher-rung development.
+
+## [2026-11-24] ingest | W-0036: Alday et al., pure-spinor amplitudes on AdS₅×S⁵
 
 The owner sent arXiv:2611.29622 ("light years ahead… light years behind…
-Wheeler would hate it"). Filed W-0030 with the sourced facts: a
-BRST-invariant zero-mode measure, unique by a multiplicity-one count;
-the earlier measure BRST-inconsistent and giving vanishing three-point
-amplitudes; the ratio k₁k₂k₃/N² matching planar 𝒩 = 4 SYM; α′-protection
-assumed; a Claude Code C++ implementation validated against a symbolic
-reference. Seven analogy cards, all conjectural: uniqueness from
-consistency (Cox); the unit being exact collapses cohomology (W-0012);
-objectivity as integration over the space of choices (a third OP-21
-candidate, added there); the pure-spinor 11 flagged verbal. Only part of
-the paper was read; the entry lists which. Not red-legged.
+Wheeler would hate it"). Filed W-0036 (originally drafted as W-0030 on an
+unmerged intake branch and renumbered to W-0036 on 2026-12-08) with the
+sourced facts: a BRST-invariant zero-mode measure, unique by a
+multiplicity-one count; the earlier measure BRST-inconsistent and giving
+vanishing three-point amplitudes; the ratio k₁k₂k₃/N² matching planar
+𝒩 = 4 SYM; α′-protection assumed; a Claude Code C++ implementation
+validated against a symbolic reference. Seven analogy cards, all
+conjectural: uniqueness from consistency (Cox); the unit being exact
+collapses cohomology (W-0012); objectivity as integration over the space
+of choices (a third OP-21 candidate, added there); the pure-spinor 11
+flagged verbal. Only part of the paper was read; the entry lists which.
+Not red-legged.
 
-## [2026-11-24] file | Replication plan for Alday et al. (W-0030)
+## [2026-11-24] file | Replication plan for Alday et al. (W-0036)
 
 Filed notes/replicating-alday-et-al-2611.29622.md at the owner's request.
 Checked first: the C++ program of App. B is not released; the ancillary
@@ -474,16 +516,236 @@ functions, and the Mathematica assembly notebook), under CC BY 4.0. The
 plan replicates from the published oracles inward: R0 final assembly; R1
 self-contained checks (A.1 multiplicity count, the BRST-exact test,
 zero-mode counting); R2 one part from scratch; R3 the 𝔽ₚ engine; R4
-four-point amplitudes (open). App. B.1's prime was verified. W-0030
+four-point amplitudes (open). App. B.1's prime was verified. W-0036
 cross-referenced.
-## [2026-11-25] file | Epic 3 brief: the Rosetta table
 
-Drafted `epics/epic-3-rosetta-table.md` at the owner's request. It adds
-the filter the project lacks on analogies: a table whose verified cells
-are theorems and whose blanks are conjectures (seeded from W-0001–W-0030),
-an append-only prediction ledger with a hit rate, and a blind-test
-protocol measuring whether a card helps a fresh model predict a hidden
-verified cell. It includes a kill criterion. Awaiting gate A. The branch is stacked on
-`claude/ads5-pure-spinor-intake`, which holds W-0030 and the replication
-note that the brief cites.
+## [2026-11-25] file | Epic 4 brief: the Rosetta table
+
+Drafted `epics/epic-4-rosetta-table.md` (originally Epic 3 before
+`epics/epic-3-constraint-intersection-pivot.md` landed on `main`) at the
+owner's request. It adds the filter the project lacks on analogies: a
+table whose verified cells are theorems and whose blanks are conjectures
+(seeded from W-0001–W-0036), an append-only prediction ledger with a hit
+rate, and an optional blind-test protocol measuring whether a card helps a
+fresh model predict a hidden verified cell. It includes a kill criterion.
+Awaiting gate A.
+
+## [2026-12-06] file | W-0032 and OP-26: Hypothesis H versus the integral Hodge gap
+
+Filed W-0032 (`wiki/entries/w-0032-hypothesis-h-vs-integral-hodge-gap.md`),
+opened OP-26 in `OPEN-PROBLEMS.md`, archived session digest T-2026-12-06-A,
+and added reciprocal cross-refs in W-0021 and W-0028. Assigned W-0032 to
+avoid colliding with W-0030 (PR #7) and W-0031 (PR #8).
+
+Audited Totaro (1997), Soulé–Voisin (2005), Benoist–Ottem (2020),
+Braun–Valandro (2021), Braun–Fortin–Lopez Garcia–Villaflor Loyola (2024),
+and Sati–Schreiber (*Introduction to Hypothesis H*). Recorded the untwisted
+factorization S⁴ → Mfr → MU → Hℤ alongside Totaro's cycle-class
+factorization through MU⁴(X) ⊗_{MU*} ℤ, establishing that untwisted
+4-cohomotopy evades Atiyah–Hirzebruch torsion obstructions, while isolating
+three explicit boundaries: (1) torsion-free CY₄ testbeds like the Fermat
+sextic make MU-torsion vacuous (and non-torsion counterexamples already
+lift to MU); (2) tangentially J-twisted compatibility with MU remains
+unverified; (3) framed cobordism is smooth and does not supply holomorphic
+(2,2) algebraic-cycle rigidity.
+
+Starts draft with scoped-evidence block and explicit OP-26 disposal
+criterion; no spec, text, phase-gate, or core-check changes. At next
+phase-exit review the owner should inspect the twisted-J MU boundary and
+whether OP-26's two-rising-seas split warrants a separate roadmap axis or
+disposal.
+
+## [2026-12-07] ingest | W-0033: The I8 Project watch entry and vertical-obstruction atlas
+
+Added a scoped watch entry (`wiki/entries/w-0033-i8-project-vertical-obstruction-watch.md`)
+and session digest (`wiki/transcripts/T-2026-12-07-A.md`) prompted by the
+owner's comparison between Ben Diamond's `hodge.computer` and Urs
+Schreiber's `The I8 Project`. Audited the public nLab project page (rev.
+2026-12-03) and the November 18, 2026 X announcement; recorded the
+reported order-β² existence/uniqueness (fixing D⁶R⁴ and classical
+triviality of Souères–Tsimpis's second eight-derivative superinvariant),
+the order-β³ classical BV obstruction, and the semi-topologically twisted
+11D supergravity finite test (31 conditions across 4 primes at 9/512).
+
+None of the Dropbox PDFs or agent computation scripts were inspected,
+re-run, or proof-checked; all mathematical findings remain `claimed /
+unverified` here alongside Schreiber's explicit agent-only provenance
+disclosure. Framed `The I8 Project` as a vertical obstruction-chasing
+probe (distinct from `hodge.computer`'s horizontal Lean-gated instance
+atlas), flagged its verification contrast against W-0030 and
+`hodge.computer`, and linked W-0032 reciprocally around the unexpected
+pivot from local smooth supergravity into a semi-topologically twisted
+sector (OP-26).
+
+Added W-0033 to the watch queue; no spec, text, phase-gate, or
+formalization-budget changes. At the next phase-exit review the owner
+should inspect whether the NYUAD cluster result or any independent audit
+of the Dropbox scripts warrants upgrading W-0033 or folding its twisted-
+supergravity boundary into OP-26.
+
+## [2026-12-08] file | Epic 3 Workstream 1: guarded hinge toy model collapses (W-0034; OP-13, OP-21, OP-22)
+
+Completed Epic 3 Workstream 1 (`notes/guarded-hinge-toy-model.md`,
+`examples/src/guarded-hinge.mjs`, 10 exploratory checks wired into
+`examples/run.mjs` under `W-0034`, wiki entry `W-0034`, transcript
+`T-2026-12-08-A`, and `OPEN-PROBLEMS.md` updates on OP-13, OP-21, and
+OP-22).
+
+Two general obstructions plus one semantic boundary settle the toy model
+negatively: (1) in any Heyting algebra, an idempotent map validating weak
+or internal Löb is constant ⊤ (and deflationary idempotents collapse
+⊥ = ⊤), so no non-degenerate Lawvere–Tierney topology and none of ♭, ♯, ʃ
+validates Löb; in `𝒮_n` (`n = 2, 3, 4`), `▷` equals the pointwise join of
+the LT topologies ≤ `▷` (at stage 2, `♯ ∨ ʃ = ▷`) while their LT-lattice
+join collapses to ⊤; (2) in `𝒮_{n,*}` and `PSh(ω)_*`, every causal reduced
+endofunctor `F` forces `X ≅ F(▷X)` to have the unique solution `X ≅ 0`,
+with nontrivial solutions requiring an external seed `F(0) ≇ 0` (e.g.
+`S⁰ ∨ ▷X` recovers `(Ω, ⊤)` with `|Aut(Ω)| = 2` and `|Aut_*(Ω, ⊤)| = 1`);
+(3) stagewise suspension `Σ` is trivial in set-valued truncations, so
+OP-22 is untouched.
+
+Primary-source citations audited against Birkedal–Møgelberg–Schwinghammer–
+Støvring (LMCS 8(4:1), 2012: Theorems 2.4, 2.7(2), 6.8). `core` checks
+remain 34/34; `exploratory` checks now 39/39. W-0034 enters at `draft`
+pending authorship-blind red-leg audit.
+
+## [2026-12-08] audit | Red-leg audit of Workstream 1 (W-0034) — 4 Breaks, 5 Underpriced fixed; promoted to checked
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws1-guarded-hinge-red-leg.md`) against commit `365d7c9`.
+The core algebraic engines (Theorems 1–2) and finite computations passed
+independent verification, while the red leg caught 4 Breaks, 5 Underpriced
+items, and 2 Preferences — all repaired in place:
+
+1. **B-1:** Proved `|Aut_{PSh(ω)}(Ω)| = 1` in full `PSh(ω)`; restricted
+   `|Aut_{𝒮_n}(Ω)| = 2` explicitly as a top-stage boundary artifact of
+   finite `𝒮_n` (verified identity on stages `1..n-1`).
+2. **B-2:** Restated Theorem 2 for mixed-variance causal reduced functors
+   `F : 𝒞^op × 𝒞 → 𝒞` (`X ≅ F(▷X, ▷X)`) so `[−, −]_*` is typed properly;
+   certified `pointedInternalHom` via the smash-hom adjunction.
+3. **B-3:** Fixed BMSS12 citations (Theorem 2.14 and Definition 2.12 for
+   strong locally contractive mixed-variance functors, plus exact wording
+   of Theorems 2.7(2) and 6.8 and unconditional `(j(p) ⇒ p) = p`).
+4. **B-4:** Narrowed OP-13's negative disposal to *individual* idempotent
+   modalities and added Proposition 1 recording the positive non-commuting
+   cohesive factorization `♯ ∘ ʃ ≅ ▷` (while `ʃ ∘ ♯ ≅ ∗`) on objects and
+   `Ω` in `𝒮_2`, and `▷ = j_0 ∘ ··· ∘ j_{n-1}` (`♯_n ∘ ʃ_n = ▷^{n-1}`) in
+   `𝒮_n`.
+5. **U-1–U-5 & P-1–P-2:** Distinguished external `Sub(*)` action (`♭` has
+   no natural extension `Ω → Ω` in `𝒮_2`) from internal `Ω → Ω` maps;
+   closed the Theorem 1(3) elementary-topos gap via `x = ⊥ ∈ Sub_ℰ(1)`;
+   proved the general-`n` `F_{n+2}` (`F_1 = F_2 = 1`) formula; scoped
+   `OPEN-PROBLEMS.md` OP-21 to pointed causal reduced guarded self-reference
+   with a machine-checked non-causal counterexample (`◀`, 4 solutions in
+   `𝒮_{2,*}` cap 4); fixed formal causality and BMSS12 variance wording;
+   enumerated all idempotents (`10, 41, 196`); added the 8-field
+   `## Evidence, scoped` block to `W-0034` and promoted `W-0034` to
+   `Status: checked`. `exploratory` checks now 40/40 (`core` 34/34).
+
+## [2026-12-08] dispose | Workstream 2 refutes and disposes W-0006 (linear bridge / OP-16 × W-0019)
+
+Queued Post-Löb (WS1B) externally as GitHub Issue #14, then executed Epic 3
+Workstream 2 (`T-2026-12-08-B`, `notes/linear-bridge-attack.md`,
+`examples/src/linear-bridge.mjs`, 7 exploratory checks under `[W-0006]` in
+`examples/run.mjs`). `W-0006` fails on four independent grounds:
+(0) hyperbolicization `H(E₈) = E₈ ⊕ E₈*` has signature `(8, 8)` (Witt
+signature `0`), totally isotropic summands, and an explicit `GL₁₆(ℤ)`
+isometry to `U^{⊕8}` forgetting `E₈` completely (never positive-definite
+`E₈ ⊥ E₈`); (1) `D₁₆⁺` refutes doubling necessity in `d = 16` (connected
+480-root `D₁₆` graph, no rank-8 unimodular sublattice, same `E₄(q)²` theta
+series, equally heterotic-consistent) and collapses with `E₈ ⊕ E₈` into
+`II_{17,1}` upon adjoining `U` (explicit `GL₁₈(ℤ)` isometry verified);
+(2) compact closure and hyperbolicization are dimension-blind while the
+exact Smith–Minkowski–Siegel mass formula certifies `1` indecomposable class
+at `d = 8`, `2` at `d = 16`, `24` at `d = 24` (including rootless `\Lambda_{24}`),
+and `m_{32} > 4.03 × 10⁷` (`> 1.16 × 10⁹` classes, `> 10⁷` rootless, King
+2003); and (3) across `W-0019`'s base/fibre split, dualizability is trivial
+in Cartesian bases (`*` only, verified in `𝒮₂`) and in unstable pointed
+spaces `(\mathrm{Spc}_*, \wedge, S^0)` (`0, S⁰` only, proved in `CGWH_*`
+and verified in `Set_*` and `𝒮_{2,*}`), entering nontrivially only upon
+stabilization (`Sp`), which directly activates `OP-22`'s reversible-becoming
+obstruction. `W-0006` moved to `Status: disposed`, `OP-16` narrowed in
+`OPEN-PROBLEMS.md`, and `exploratory` checks now 47/47 (`core` 34/34).
+
+## [2026-12-08] audit | Red-leg audit of Workstream 2 (W-0006 disposal) — 2 Breaks, 3 Underpriced, 2 Preferences fixed
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws2-linear-bridge-red-leg.md`) against commit `1c00c32`. The
+disposal of `W-0006`, all four core obstructions, and all computations in
+`examples/src/linear-bridge.mjs` passed independent verification, with
+2 localized Breaks, 3 Underpriced items, and 2 Preferences fixed in place:
+(B-1) replaced `Witt index 0` with `signature / Witt class 0, Witt index 8`
+for `H(E₈) ≅ U^{⊕8}`; (B-2) added the explicit `η_1(1)` case split in the
+`𝒮_{n,*}` branch of Theorem 4's proof; (U-1) scoped Section 5.3's `OP-22`
+entry gate to `pistol`'s `Spc → Spc_* → Sp` ladder with an explicit note on
+intermediate `0`-semiadditive `CMon(Spc)`; (U-2) separated Groth Def. 4.24 /
+May *Adv. Math.* 163 (2001) Def. 2.3 (definition of dualizability) from
+Dold–Puppe (1980), Lewis–May–Steinberger (1986 Ch. III §1), and May Example
+2.5(i) (`Sp^{dual} = Sp^ω`); (U-3) fixed the factor of `2` over `ℤ[1/2]`
+(`E₈(1/2) ⊥ E₈(-1/2)`, rescaling by `√2` over `ℝ`); (P-1/P-2) tightened
+hyperbolic-plane wording, Nikulin 1980 [Russian 1979] citation, finite
+fraction phrasing, connected-component wording, and exact ceiling
+`⌈2 m_{32}⌉ = 80,618,466`. `core` 34/34, `exploratory` 47/47, `wiki lint`
+34 entries / 0 errors.
+
+## [2026-12-08] file | Epic 3 Workstream 1B (Issue #14): Post-Löb cohesion & Tomita–Takesaki / Euclidean Jordan modular flow (W-0035, draft)
+
+Executed Workstream 1B (`notes/post-lob-cohesion-and-modular-flow.md`,
+`examples/src/post-lob.mjs`, 8 new `[W-0035]` checks in `examples/run.mjs`,
+transcript `T-2026-12-08-C`, wiki entry `W-0035` at `Status: draft`, and
+`OPEN-PROBLEMS.md` updates for `OP-13`, `OP-21`, `OP-22`, `OP-23`, `OP-24`).
+Track 1B-1 closes the cohesive-composite route to `OP-13` beyond `𝒮_2`:
+Level-1 Aufhebung (`♯∅ ≃ ∅`) forces `(♯ ∘ ʃ)(∅) ≃ ∅` (and `W(∅) ≃ ∅` for
+all differential-cohesive words when `&∅ ≃ ∅`), refuting Löb at `⊥`, while
+in `sSet` `♯ ∘ ʃ` fails monomorphisms and collapses in 2 steps
+1-categorically / 1 step homotopically (and `(♯ ∘ ʃ)²(X) ≃ ∗` in
+interval-exhibited cohesive `∞`-topoi over discrete-point sites). Track 1B-2
+verifies finite-dim Tomita–Takesaki modular flow in `M_2(ℂ)` and `M_3(ℂ)`
+(reversible equilibrium, not `OP-21` selection or `OP-22` irreversibility),
+proves symmetric-cone scaling `P(ρ^{t/2})` exists across all four rank-3
+EJAs and fails only on split `𝔥_3(𝕆_s)`, proves the exact rational
+stabilizer-center obstruction `dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) =
+(0, 2, 0, 0)` uniquely selecting `𝔥_3(ℂ)` for covariant real-time modular
+flow, and proves that fixing `u ∈ S⁶` breaks `𝔰𝔬(8) → 𝔲(1)² ⊕ 𝔰𝔲(3)`
+(dim 10, center 2) in `𝔥_3(𝕆)` to unlock a unique `SU(3)`-central modular
+lift acting with triality frequencies `β_k = h̄ − h_k` on `ℂ_u^⊥`. Pending
+authorship-blind red-leg audit (`core` 34/34, `exploratory` 55/55).
+
+## [2026-12-08] audit | Red-leg audit of Workstream 1B (W-0035) — 4 Breaks, 8 Underpriced, 4 Preferences fixed; promoted to checked
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws1b-post-lob-red-leg.md`) against commit `bb38a84`. All four
+theorems, exact rational/numerical computations, and primary-source
+citations survived independent verification, with 4 Breaks, 8 Underpriced
+items, and 4 Preferences repaired in place: (B-1) replaced the erroneous
+`(&∅)(U × 𝔻)` formula (which belonged to `ℑ`) with the automatic
+site-free derivation of `&∅ ≃ ∅` from `♯∅ ≃ ∅`; (B-2) replaced the false
+polynomial chain rule `D(p(ρ)) = p'(ρ) ∘ D(ρ)` with the general induction
+`D(ρ) = 0 ⇒ D(p(ρ)) = 0`; (B-3) fixed the `𝔪`-spanning inner derivation
+indices from `[L_{e_i}, L_{ξ_{jk}(v)}]` (identically zero) to
+`[L_{e_j}, L_{ξ_{jk}(v)}]` (`j ≠ k`); (B-4) archived the red-leg report
+matching `T-2026-12-08-C.md`; (U-1–U-8, P-1–P-4) replaced Theorem 2(3)'s
+site-level proof with the 3-line site-free `Γ ⊣ coDisc` adjunction proof
+under `[0] ≠ [1] ∈ π₀(Γ(𝔸¹))`, added the object-to-Heyting bridge in
+Theorem 1, added the 4-line analytic proof of Theorem 4's triality
+frequencies `β_k = h̄ − h_k`, tightened "commuting with `ρ`" and
+`collapses in 2 steps` wording, and upgraded `examples/src/post-lob.mjs`
+(explicit `V₄` matrix conjugation on `𝔰𝔬(3)`, solver-derived Alfsen–Shultz
+dimensions, complex `i E_{rc}` anti-linearity and `Δ` self-adjointness,
+non-Hermitian `*`-automorphism, `splitH3JordanMul` Jordan identity,
+numerical `P(ρ^{1/2}) = exp(L_{log ρ})`, and `ψ_A` Jordan derivation
+identity). Promoted `W-0035` to `Status: checked`. `core` 34/34,
+`exploratory` 55/55, `wiki lint` 35 entries / 0 errors.
+## [2026-12-08] merge | Salvage `claude/epic-3-rosetta-table` onto `main` (`W-0036`, Epic 4)
+
+Merged `origin/main` into `claude/epic-3-rosetta-table` and resolved
+conflicts and ID collisions after Epic 3 Workstreams 1, 1B, and 2 landed:
+renumbered the Alday et al. (`arXiv:2611.29622`) intake from `W-0030` to
+`W-0036` (`wiki/entries/w-0036-ads5-pure-spinor-measure-forced.md`),
+updated `notes/replicating-alday-et-al-2611.29622.md`, `OPEN-PROBLEMS.md`
+(retaining Card 4's "averaged" objectivity candidate for `OP-21` alongside
+`W-0034` and `W-0035`, flagging the tension with `W-0035`'s `u ∈ S⁶`
+choice), and renamed the Rosetta-table brief to
+`epics/epic-4-rosetta-table.md` with its seed table refreshed to include
+`W-0034`, `W-0006` (disposed), `W-0035`, and `W-0036`.
 

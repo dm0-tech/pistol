@@ -78,7 +78,7 @@ Bayes' rule; then He drew His pistol."*
   initial inner-shape unity and a genuine fracture theorem.
 - [`notes/replicating-alday-et-al-2611.29622.md`](notes/replicating-alday-et-al-2611.29622.md) —
   staged plan for replicating the AdS₅×S⁵ pure-spinor amplitudes of
-  Alday et al. from their released ancillary files (W-0030).
+  Alday et al. from their released ancillary files (W-0036).
 - [`notes/flat-u1-connections-on-circle.md`](notes/flat-u1-connections-on-circle.md) —
   higher-information pilot: flat U(1) connections on S¹ classified by
   holonomy, the degree-2 differential-cohomology specialization, and the
@@ -107,6 +107,13 @@ Bayes' rule; then He drew His pistol."*
   artifact/dependency map for the post-push complexity review: which
   mechanisms are mathematically necessary, epistemically protective,
   pedagogically valuable, or merely procedural.
+- [`notes/computational-m-theory-and-m-computer.md`](notes/computational-m-theory-and-m-computer.md) —
+  sidebar / future research note (Dec 7, 2026; non-canonical): compares
+  Ben Diamond's Lean-gated horizontal atlas (`hodge.computer`), candidate
+  horizontal `m.computer` tracks (CY4 fluxes/cohomotopy, spectral
+  sequences, super-\(L_\infty\) certificates), and Urs Schreiber's vertical
+  obstruction-chasing ladder (`The I8 Project`, W-0033), plus verification
+  trade-offs relative to `pistol` (no change to decision N6).
 - [`AGENTS.md`](AGENTS.md) — the schema layer: standing instructions that
   make any agent a disciplined maintainer of the layers below (read first,
   every session).
@@ -117,12 +124,14 @@ Bayes' rule; then He drew His pistol."*
   [index](wiki/INDEX.md), [log](wiki/log.md), transcript registry, and a
   deterministic lint (`node wiki/lint.mjs`). The spec never cites the
   wiki.
-- [`epics/`](epics/) — gate-A briefs for the standing epics: the daily
-  gated-epic loop ([Epic 1](epics/epic-1-daily-gated-epics.md)) and the
-  knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)), and the Rosetta table
-  with its prediction ledger and blind tests
-  ([Epic 3](epics/epic-3-rosetta-table.md)); ready to
-  mirror into GitHub issues on owner approval.
+- [`epics/`](epics/) — gate-A briefs and plans for the standing epics:
+  the daily gated-epic loop ([Epic 1](epics/epic-1-daily-gated-epics.md)),
+  the knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)), the
+  constraint-intersection pivot
+  ([Epic 3](epics/epic-3-constraint-intersection-pivot.md)), and the
+  Rosetta table with its prediction ledger and blind tests
+  ([Epic 4](epics/epic-4-rosetta-table.md)); ready to mirror into GitHub
+  issues on owner approval.
 
 ## Dev shell
 

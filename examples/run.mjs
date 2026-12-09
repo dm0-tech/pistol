@@ -29,6 +29,9 @@ import {
 } from './src/stable.mjs';
 import * as Oct from './src/octonions.mjs';
 import * as G2 from './src/g2roots.mjs';
+import * as GuardedHinge from './src/guarded-hinge.mjs';
+import * as LinearBridge from './src/linear-bridge.mjs';
+import * as PostLob from './src/post-lob.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -518,6 +521,304 @@ check('W-0027', 'Harder\'s formula ∏ζ(1−dᵢ) on Weyl degrees: SL₂ {2} �
 check('W-0027', 'the dihedral 12 as a number: |W| = ∏dᵢ for rank-2 types is A₂ 6, B₂ 8, G₂ 12; only G₂ hits 1/|ζ(−1)| = 12 — no pattern, so |W(G₂)| = 12 is not (yet) the ζ(−1) twelve',
   () => { const W = { A2: 2 * 3, B2: 2 * 4, G2: 2 * 6 }; const t = Number(zetaNeg(2)[1]);
     return W.A2 === 6 && W.B2 === 8 && W.G2 === 12 && t === 12 && Object.values(W).filter(w => w === t).length === 1; });
+
+section('exploratory', '— Epic 3 Workstream 1: guarded hinge toy model (W-0034; OP-13 / OP-21 / OP-22) —');
+
+check('W-0034', 'preflight & mutation rejection: pointed-tree validator rejects broken basepoint preservation (r[0]≠0), and naturality validator rejects non-natural Ω endomorphism',
+  () => {
+    const good = GuardedHinge.omegaPointedAtTop(3);
+    const badTree = structuredClone(good);
+    badTree.restrict[2][0] = 1;
+    const goodLater = GuardedHinge.laterOmegaTables(3);
+    const badNat = structuredClone(goodLater);
+    badNat[2][0] = 0; // breaks naturality with stage 1 where later(0) = 1
+    return GuardedHinge.isValidPointedTree(good) &&
+      GuardedHinge.validatePointedTree(badTree).some(e => e.includes('basepoint')) &&
+      GuardedHinge.isNaturalOmegaEndo(goodLater, 3) &&
+      !GuardedHinge.isNaturalOmegaEndo(badNat, 3);
+  });
+
+check('W-0034', 'internal Heyting implication on Ω(m) is natural for m ≤ 4 and validates strong internal Löb equality (▷p ⇒ p) = p at every stage m = 2, 3, 4',
+  () => GuardedHinge.impliesIsNatural(4) &&
+    [2, 3, 4].every(m => GuardedHinge.strongLobHoldsAt(m)));
+
+check('W-0034', 'exhaustive idempotents on Ω(m) (m = 2, 3, 4; all: 10, 41, 196; monotone: 8, 21, 55): every idempotent validating weak or internal Löb is constant ⊤, and 0 deflationary idempotents validate Löb',
+  () => {
+    const r2 = GuardedHinge.analyzeIdempotentsAtStage(2);
+    const r3 = GuardedHinge.analyzeIdempotentsAtStage(3);
+    const r4 = GuardedHinge.analyzeIdempotentsAtStage(4);
+    const ok = r => r.allLobRuleSurvivorsAllConstantTop &&
+      r.allInternalLobSurvivorsAllConstantTop &&
+      r.allLobRuleSurvivorCount === 1 &&
+      r.allInternalLobSurvivorCount === 1 &&
+      r.lobRuleSurvivorsAllConstantTop &&
+      r.internalLobSurvivorsAllConstantTop &&
+      r.lobRuleSurvivorCount === 1 &&
+      r.internalLobSurvivorCount === 1 &&
+      r.deflationarySurvivorsCount === 0;
+    return r2.allIdempotentCount === 10 && r3.allIdempotentCount === 41 && r4.allIdempotentCount === 196 &&
+      r2.monotoneIdempotentCount === 8 && r3.monotoneIdempotentCount === 21 &&
+      r4.monotoneIdempotentCount === 55 && ok(r2) && ok(r3) && ok(r4);
+  });
+
+check('W-0034', 'natural Lawvere–Tierney topologies on 𝒮_n (n = 2, 3, 4; counts 4, 8, 16): ▷ is not LT, 0 non-degenerate LT topologies validate Löb, ▷ equals the pointwise join of the F_{n+2} LT topologies ≤ ▷, and their topology-lattice join is degenerate ⊤',
+  () => {
+    const specs = [[2, 4, 3], [3, 8, 5], [4, 16, 8]];
+    return specs.every(([n, totalLT, belowCount]) => {
+      const r = GuardedHinge.analyzeLaterVsLTTopologies(n);
+      return r.totalNaturalLT === totalLT &&
+        r.laterIsNatural && !r.laterIsLT &&
+        r.belowLaterCount === belowCount &&
+        r.pointwiseJoinEqualsLater &&
+        r.latticeJoinIsDegenerateTop &&
+        r.nonDegenerateLTValidatingLob === 0;
+    });
+  });
+
+check('W-0034', '𝒮₂ cohesive modalities computed from sierpinski.mjs: ♭ = [0,0,2], ♯ = [1,1,2], ʃ = [0,2,2] all refute Löb on Sub(*); ♭ admits no natural extension Ω → Ω; positive non-commuting factorization ♯∘ʃ ≅ ▷ on Sub(*) and all 11 objects of testFamily(), while ʃ∘♯ ≅ ∗',
+  () => {
+    const m = GuardedHinge.s2ModalitiesOnGlobalTruth();
+    const objFact = GuardedHinge.s2CohesiveFactorizationOnObjects();
+    const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    return eq(m.flat.table, [0, 0, 2]) && eq(m.sharp.table, [1, 1, 2]) && eq(m.shape.table, [0, 2, 2]) &&
+      !m.flat.validatesLobRule && !m.flat.validatesInternalLob &&
+      !m.sharp.validatesLobRule && !m.sharp.validatesInternalLob &&
+      !m.shape.validatesLobRule && !m.shape.validatesInternalLob &&
+      !m.flatAdmitsNaturalOmegaExtension &&
+      m.sharpJoinShapeEqualsLaterAtStage2 &&
+      m.sharpAfterShapeEqualsLaterOnSubTerminal &&
+      m.shapeAfterSharpEqualsTopOnSubTerminal &&
+      objFact.objectsChecked === 11 &&
+      objFact.sharpAfterShapeMatchesLater &&
+      objFact.shapeAfterSharpMatchesTerminal;
+  });
+
+check('W-0034', 'atomic Lawvere–Tierney factorization in 𝒮_n (n = 2, 3, 4, 5): non-commuting ordered composite j₀ ∘ j₁ ∘ ··· ∘ j_{n-1} equals ▷ at every stage m ≤ n, and ♯_n ∘ ʃ_n = ▷^{n-1}',
+  () => [2, 3, 4, 5].every(n => {
+    const r = GuardedHinge.atomicLTCompositeEqualsLater(n);
+    return r.allAtomicAreNaturalLT &&
+      r.compositeEqualsLaterAllStages &&
+      r.sharpAfterShapeEqualsLaterPower;
+  }));
+
+check('W-0034', 'smash-hom adjunction certifies pointedInternalHom: |Hom_*(Z ∧ A, B)| = |Hom_*(Z, [A, B]_*)| across all triples in 𝒮_{2,*} cap 2 (125 triples) and 𝒮_{3,*} cap 2 (bounded)',
+  () => {
+    const r2 = GuardedHinge.verifySmashHomAdjunction(2, 2);
+    // For S_{3,*} cap 2 (34 objects), test a 4-object representative slice (64 triples) to stay sub-second.
+    const s3objs = [
+      GuardedHinge.zeroPointedTree(3),
+      GuardedHinge.constantS0Tree(3),
+      GuardedHinge.laterPointedTree(GuardedHinge.constantS0Tree(3)),
+      GuardedHinge.laterPointedTree(GuardedHinge.laterPointedTree(GuardedHinge.constantS0Tree(3))),
+    ];
+    let s3ok = true;
+    for (const A of s3objs) {
+      for (const B of s3objs) {
+        const homAB = GuardedHinge.pointedInternalHom(A, B);
+        for (const Z of s3objs) {
+          const lhs = GuardedHinge.pointedNaturalMaps(GuardedHinge.smashFunctor(Z, A), B, 3).length;
+          const rhs = GuardedHinge.pointedNaturalMaps(Z, homAB, 3).length;
+          if (lhs !== rhs) s3ok = false;
+        }
+      }
+    }
+    return r2.ok && r2.pairsChecked === 125 && s3ok;
+  });
+
+check('W-0034', 'pointed fixed-point collapse in 𝒮_{2,*} (exhaustive up to size cap 4 per stage, 41 iso classes): every reduced causal mixed-variance F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0, whereas non-causal reduced left-shift ◀ admits 4 solutions',
+  () => {
+    const functors = [
+      GuardedHinge.idFunctor,
+      Y => GuardedHinge.wedgeFunctor(Y, Y),
+      Y => GuardedHinge.prodFunctor(Y, Y),
+      Y => GuardedHinge.smashFunctor(Y, Y),
+      Y => GuardedHinge.pointedInternalHom(Y, Y),
+    ];
+    const zero = GuardedHinge.zeroPointedTree(2);
+    const causalOk = functors.every(F => {
+      const r = GuardedHinge.findGuardedFixedPoints(2, 4, F);
+      return r.isoClassesChecked === 41 && r.solutions.length === 1 &&
+        GuardedHinge.isomorphicPointed(r.solutions[0], zero);
+    });
+    const nonCausal = GuardedHinge.findGuardedFixedPoints(2, 4, GuardedHinge.nonCausalLeftShiftFunctor);
+    return causalOk && nonCausal.solutions.length === 4;
+  });
+
+check('W-0034', 'pointed fixed-point collapse in 𝒮_{3,*} (cap 3, 101 iso classes) and 𝒮_{4,*} (cap 2, 34 iso classes): every reduced causal mixed-variance F ∈ {id, ∨, ×, ∧, [−,−]_*} admits uniquely X ≅ 0',
+  () => {
+    const functors = [
+      GuardedHinge.idFunctor,
+      Y => GuardedHinge.wedgeFunctor(Y, Y),
+      Y => GuardedHinge.prodFunctor(Y, Y),
+      Y => GuardedHinge.smashFunctor(Y, Y),
+      Y => GuardedHinge.pointedInternalHom(Y, Y),
+    ];
+    return [[3, 3, 101], [4, 2, 34]].every(([n, cap, expectedClasses]) => {
+      const zero = GuardedHinge.zeroPointedTree(n);
+      return functors.every(F => {
+        const r = GuardedHinge.findGuardedFixedPoints(n, cap, F);
+        return r.isoClassesChecked === expectedClasses && r.solutions.length === 1 &&
+          GuardedHinge.isomorphicPointed(r.solutions[0], zero);
+      });
+    });
+  });
+
+check('W-0034', 'non-reduced selection sits in F(0): X ≅ S⁰ ∨ ▷X has unique solution (Ω, ⊤) in 𝒮_{2,*} (cap 4) and 𝒮_{3,*} (per-stage cap [2,3,4]), and iteration matches (Ω, ⊤) for n = 2, 3, 4',
+  () => {
+    const r2 = GuardedHinge.findGuardedFixedPoints(
+      2, 4, Y => GuardedHinge.wedgeFunctor(GuardedHinge.constantS0Tree(2), Y));
+    const r3 = GuardedHinge.findGuardedFixedPoints(
+      3, [null, 2, 3, 4], Y => GuardedHinge.wedgeFunctor(GuardedHinge.constantS0Tree(3), Y));
+    const iterOk = [2, 3, 4].every(n => {
+      const om = GuardedHinge.omegaPointedAtTop(n);
+      const it = GuardedHinge.iterateGuardedFromZero(
+        n, Y => GuardedHinge.wedgeFunctor(GuardedHinge.constantS0Tree(n), Y));
+      return GuardedHinge.isomorphicPointed(it, om);
+    });
+    return r2.solutions.length === 1 &&
+      GuardedHinge.isomorphicPointed(r2.solutions[0], GuardedHinge.omegaPointedAtTop(2)) &&
+      r3.solutions.length === 1 &&
+      GuardedHinge.isomorphicPointed(r3.solutions[0], GuardedHinge.omegaPointedAtTop(3)) &&
+      iterOk;
+  });
+
+check('W-0034', 'unbidden object Ω ≅ 1 + ▷Ω (n = 2, 3, 4): finite-truncation |Aut_{𝒮_n}(Ω)| = 2 restricts to identity below top stage (so |Aut_{PSh(ω)}(Ω)| = 1), and pointed |Aut_*(Ω, ⊤)| = 1',
+  () => [2, 3, 4].every(n => {
+    const om = GuardedHinge.omegaPointedAtTop(n);
+    const rhs = GuardedHinge.onePlusLaterUnpointed(om);
+    const below = GuardedHinge.omegaAutsRestrictToIdentityBelowTop(n);
+    return GuardedHinge.isomorphicUnpointed(om, rhs) &&
+      GuardedHinge.countIsomorphisms(om, om, false) === 2 &&
+      below.totalAuts === 2 &&
+      below.allIdentityBelowTop &&
+      GuardedHinge.countIsomorphisms(om, om, true) === 1;
+  }));
+
+section('exploratory', '— Epic 3 Workstream 2: attacking the linear bridge (W-0006; OP-16 × W-0019) —');
+
+check('W-0006', 'exact unimodular even positive-definite Gram matrices for E8, E8⊕E8, and D16+ (with known-bad mutation rejected)',
+  () => {
+    const G8 = LinearBridge.gramE8();
+    const G16 = LinearBridge.gramE8PlusE8();
+    const GD16 = LinearBridge.gramD16Plus();
+    const s8 = LinearBridge.symmetricSignature(G8);
+    const s16 = LinearBridge.symmetricSignature(G16);
+    const sD16 = LinearBridge.symmetricSignature(GD16);
+    const good = [G8, G16, GD16].every(G =>
+      LinearBridge.detBigInt(G) === 1n &&
+      LinearBridge.isEvenLattice(G) &&
+      LinearBridge.isPositiveDefinite(G));
+    // Known-bad mutation: perturb one diagonal entry by +1 (breaks evenness & unimodularity).
+    const mutated = GD16.map(r => r.slice());
+    mutated[0][0] += 1n;
+    const rejectsBad = !LinearBridge.isEvenLattice(mutated) && LinearBridge.detBigInt(mutated) !== 1n;
+    return good &&
+      s8.pos === 8 && s8.neg === 0 &&
+      s16.pos === 16 && s16.neg === 0 &&
+      sD16.pos === 16 && sD16.neg === 0 &&
+      rejectsBad;
+  });
+
+check('W-0006', 'hyperbolicization obstruction: H(E8) = E8 ⊕ E8* has signature (8, 8) (signature/Witt class 0, Witt index 8), totally isotropic summands, and explicit GL₁₆(ℤ) isometry to U^{⊕8}',
+  () => {
+    const G8 = LinearBridge.gramE8();
+    const H = LinearBridge.hyperbolicPullbackGram(G8);
+    const U8 = LinearBridge.splitHyperbolicGram(8);
+    const P = LinearBridge.hyperbolicIsometryToSplitU(G8);
+    const sig = LinearBridge.symmetricSignature(H);
+    const topLeftZero = H.slice(0, 8).every(r => r.slice(0, 8).every(v => v === 0n));
+    const botRightZero = H.slice(8, 16).every(r => r.slice(8, 16).every(v => v === 0n));
+    return LinearBridge.detBigInt(H) === 1n &&
+      LinearBridge.isEvenLattice(H) &&
+      sig.pos === 8 && sig.neg === 8 && sig.index === 0 &&
+      topLeftZero && botRightZero &&
+      LinearBridge.detBigInt(P) === 1n &&
+      LinearBridge.matEqBig(LinearBridge.congruenceBig(P, H), U8);
+  });
+
+check('W-0006', 'D₁₆⁺ necessity kill: E8⊕E8 has 480 roots in 2 orthogonal components (240+240), D₁₆⁺ has 480 roots in 1 connected component (irreducible D16, no rank-8 unimodular sublattice), both match E₄(q)² through q²',
+  () => {
+    const cE8 = LinearBridge.rootGraphComponentSizes(LinearBridge.enumerateE8Roots());
+    const cE8E8 = LinearBridge.rootGraphComponentSizes(LinearBridge.enumerateE8PlusE8Roots());
+    const cD16 = LinearBridge.rootGraphComponentSizes(LinearBridge.enumerateD16PlusRoots());
+    const n4 = LinearBridge.countNorm4Comparison();
+    return JSON.stringify(cE8) === '[240]' &&
+      JSON.stringify(cE8E8) === '[240,240]' &&
+      JSON.stringify(cD16) === '[480]' &&
+      n4.thetaMatchesThroughQ2 &&
+      n4.e8PlusE8Norm2 === 480 && n4.d16Norm2 === 480 &&
+      n4.e8PlusE8Norm4 === 61920 && n4.d16Norm4 === 61920;
+  });
+
+check('W-0006', 'T-duality collapse in II_{17,1}: explicit GL₁₈(ℤ) isometry M verifies E8⊕E8⊕U ≅ D₁₆⁺⊕U exactly (known-bad mutation rejected)',
+  () => {
+    const iso = LinearBridge.explicitIsometryE8E8UtoD16PlusU();
+    const Gsrc = LinearBridge.blockDiag(LinearBridge.gramE8PlusE8(), LinearBridge.gramU());
+    const Gtgt = LinearBridge.blockDiag(LinearBridge.gramD16Plus(), LinearBridge.gramU());
+    const badM = iso.M.map(r => r.slice());
+    badM[0][0] += 1n;
+    const rejectsBad = !LinearBridge.matEqBig(LinearBridge.congruenceBig(badM, Gsrc), Gtgt);
+    return iso.isUnimodular && iso.congruenceExact && rejectsBad;
+  });
+
+check('W-0006', 'Smith–Minkowski–Siegel mass formula for d = 8, 16, 32: exact Witt classification at d = 8 (1 class) and d = 16 (E8⊕E8 + D₁₆⁺ exhaust m₁₆), while m₃₂ > 4.03×10⁷ (≥ 8.06×10⁷ classes)',
+  () => {
+    const m = LinearBridge.verifyMassFormulaLandscape();
+    return m.d8Exact && m.d16Exact &&
+      m.m32Floor === 40309232n && m.minClasses32 === 80618466n;
+  });
+
+check('W-0006', 'Cartesian base dualizability (W-0019): in the 11-object test family of Cartesian 𝒮₂, only the terminal object ∗ is dualizable for ×',
+  () => {
+    const r = LinearBridge.checkCartesianDualizableInS2();
+    return r.objectsChecked === 11 && r.dualizableCount === 1 && r.allDualizableAreTerminal;
+  });
+
+check('W-0006', 'unstable pointed dualizability under smash ∧: only 0 and S⁰ are dualizable in Set_* (cap 4, 4 objects) and 𝒮_{2,*} (cap 3, 16 iso classes)',
+  () => {
+    const r1 = LinearBridge.checkSmashDualizableInPointedTrees(1, 4);
+    const r2 = LinearBridge.checkSmashDualizableInPointedTrees(2, 3);
+    return r1.objectsChecked === 4 && r1.onlyZeroAndS0 &&
+      r2.objectsChecked === 16 && r2.onlyZeroAndS0;
+  });
+
+section('exploratory', '— Epic 3 Workstream 1B: Post-Löb cohesion & Tomita–Takesaki / Euclidean Jordan modular flow (W-0035; Issue #14) —');
+
+check('W-0035', 'Track 1B-1 (truncated sSet): ♯∘ʃ fixes ∅ (killing Löb), fails monomorphisms (∂Δ[1] ↪ Δ[1]), collapses in 2 steps 1-categorically on Disc(2), while ʃ∘♯ collapses in 1 step and coDisc(2) admits an explicit extra-degeneracy contracting homotopy',
+  () => {
+    const r = PostLob.checkTrack1B1InTruncatedSSet();
+    return r.fixesEmpty && r.subPtCount === 2 && r.pointFixed &&
+      r.nonIdempotent1Cat && r.shapeSharpOneStep && r.connectedCollapse &&
+      r.failsMonomorphisms && r.contractibleCoDisc2 && r.rejectsBadHomotopy;
+  });
+
+check('W-0035', 'Track 1B-2 (Tomita–Takesaki in M₂(ℂ), M₃(ℂ)): polar decomposition S = JΔ^{1/2}, anti-unitary involution J(X) = X†, positive Δ(X) = ρXρ⁻¹, and algebra–commutant mirror Jπ_L(A)J = π_R(A†) (mutated J rejected)',
+  () => PostLob.checkTomitaTakesakiPolarAndSwap().ok);
+
+check('W-0035', 'Track 1B-2 (modular flow, KMS, cocycle, classical collapse): σ_t(A) = ρ^{it}Aρ^{-it} satisfies β = 1 KMS ω(Bσ_{t−i}(A)) = ω(σ_t(A)B) (β = 2 rejected), Connes Radon–Nikodym cocycle u_{s+t} = u_s σ_s(u_t), and collapses to id on commutative subalgebras commuting with ρ',
+  () => PostLob.checkTomitaTakesakiFlowKMSAndCocycle().ok);
+
+check('W-0035', 'Track 1B-2 (symmetric-cone scaling vs split Albert): 27-dim 𝔥₃(𝕆) satisfies Jordan identity, P(ρ^{1/2})∘P(ρ^{-1/2}) = id preserves positivity across all four 𝔥₃(ℝ,ℂ,ℍ,𝕆), while split 𝔥₃(𝕆_s) has nonzero nilpotent Hermitian X² = 0',
+  () => PostLob.checkEuclideanConeScalingVsSplitAlbert().ok);
+
+check('W-0035', 'Track 1B-2 (exact rational stabilizer-center obstruction across 𝔥₃(ℝ,ℂ,ℍ,𝕆)): dim h_ρ = (0, 2, 9, 28) and dim Der^{H_ρ} = dim z(h_ρ) = (0, 2, 0, 0) — only 𝔥₃(ℂ) admits a covariant state-generated modular flow',
+  () => {
+    const r = PostLob.checkStabilizerAndCenterAcrossFourAlgebras();
+    return r.ok &&
+      r.results.R.dimH === 0 && r.results.R.totalInvariants === 0 &&
+      r.results.C.dimH === 2 && r.results.C.totalInvariants === 2 &&
+      r.results.H.dimH === 9 && r.results.H.totalInvariants === 0 &&
+      r.results.O.dimH === 28 && r.results.O.totalInvariants === 0;
+  });
+
+check('W-0035', 'Track 1B-2 (classical direction u ∈ S⁶ symmetry breaking): fixing ℂ_u ⊂ 𝕆 breaks h_ρ = so(8) (dim 28, center 0) to u(1)² ⊕ su(3) (dim 10, center 2, derived 8 fixing ℂ_u); in 𝔥₃(ℍ) it yields abelian u(1)³ (dim 3) with a 1-dim kernel on 𝔥₃(ℂ_u)',
+  () => PostLob.checkClassicalDirectionSymmetryBreaking().ok);
+
+check('W-0035', 'Track 1B-2 (octonionic triality frequency law & KMS boundary): unique SU(3)-central lift of 𝔥₃(ℂ_u) modular flow to 𝔥₃(𝕆) acts with α_k = h_j − h_l on ℂ_u and β_k = h̄ − h_k on ℂ_u^⊥ (nonzero even when h₂ = h₃ ≠ h₁)',
+  () => PostLob.checkOctonionicTrialityModularFrequencies().ok);
+
+check('W-0035', 'Track 1B-2 (Alfsen–Shultz dynamical correspondence): dim 𝔥₃(𝕂)₀ = dim Der(𝔥₃(𝕂)) holds uniquely for 𝕂 = ℂ (8 = 8 vs 5≠3, 14≠21, 26≠52), and ±ψ_a(b) = ±(i/2)[a,b] satisfy both axioms [ψ_a,ψ_b] = −[L_a,L_b] and ψ_a(a) = 0 over exact ℚ',
+  () => PostLob.checkAlfsenShultzDynamicalCorrespondence().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;

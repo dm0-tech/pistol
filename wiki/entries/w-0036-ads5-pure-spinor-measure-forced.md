@@ -1,12 +1,12 @@
 # A worked "no other way": the AdS₅×S⁵ pure-spinor zero-mode measure is forced by invariance, cone-consistency and scaling, and BRST-inconsistency gives the wrong answer
 
-- **ID:** W-0030
+- **ID:** W-0036
 - **Provenance:** sourced (Alday–Fleury–Hansen–Martins–Zavaleta 2026) + human-conjecture (the owner: "light years ahead… light years behind… Wheeler would hate it") + llm-conjecture (the analogy cards)
 - **Verification:** source-audited (abstract, §1, §2.1–2.2, §3 opening, §3.5, §5.2, §6, Acknowledgements, App. A.1, App. B opening, App. E opening, read from the arXiv HTML of v1; the rest of the paper was not read); llm-checked (Cartan's description of pure spinors, recalled); not red-legged
 - **Grade:** established (what the paper states, at the paper's own standard: a v1 preprint, not yet refereed) / conjectural (every analogy card)
 - **Sources:** L. F. Alday, T. Fleury, T. Hansen, L. N. S. Martins, D. Zavaleta, *Scattering amplitudes in AdS₅×S⁵ from the pure spinor superstring*, arXiv:2611.29622v1 [hep-th], 22 Nov 2026; Berkovits (2000) for the formalism and Berkovits (2009) for the superseded measure, as cited there; Cartan, *Leçons sur la théorie des spineurs* (pure spinors; recalled)
 - **Transcript:** T-2026-11-24-A
-- **Cross-refs:** OP-21 (selection); OP-7 (Wheeler); OP-20 (counts, not amplitudes); W-0012 (collapse); W-0023 (objectivity and orbits); W-0024 (complex structures on S⁶); W-0026 (Weyl-group shadow); W-0028; `notes/epigraphs.md`; `notes/replicating-alday-et-al-2611.29622.md`
+- **Cross-refs:** OP-21 (selection); OP-7 (Wheeler); OP-20 (counts, not amplitudes); W-0012 (collapse); W-0023 (objectivity and orbits); W-0024 (complex structures on S⁶); W-0026 (Weyl-group shadow); W-0028; W-0035 (u ∈ S⁶ symmetry breaking vs. averaging); `notes/epigraphs.md`; `notes/replicating-alday-et-al-2611.29622.md`
 - **Status:** draft
 
 ## Statement
@@ -91,3 +91,4 @@ not a rung.
 
 - 2026-11-24 — created (T-2026-11-24-A); portions of the paper read are listed under Verification; not red-legged.
 - 2026-11-24 — replication plan filed (`notes/replicating-alday-et-al-2611.29622.md`). Checked: the C++ code is not released; the ancillary files (`parts2pt.m`, 22 parts; `parts3pt.m`, 25 parts; `integrateXY.nb`) are; App. B.1's prime verified.
+- 2026-12-08 — renumbered from `W-0030` to `W-0036` when merging `claude/epic-3-rosetta-table` with `main` (`W-0030`–`W-0035` already assigned); cross-referenced `W-0035` for the direct tension between selecting an external `u ∈ S⁶` direction and Card 4's invariant averaging over choices.

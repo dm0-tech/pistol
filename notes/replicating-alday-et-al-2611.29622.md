@@ -1,7 +1,7 @@
 # Replicating Alday et al. (arXiv:2611.29622): a staged plan for future agents
 
 *Agent-written plan, 2026-11-24 (transcript T-2026-11-24-A). Companion to
-W-0030. Nothing here has been run yet except the two facts marked
+W-0036. Nothing here has been run yet except the two facts marked
 "checked". Read §0 before writing any code.*
 
 ## 0. What is and is not available (checked 2026-11-24)
@@ -59,7 +59,7 @@ someone else's computation.
    files are understood. R1 is cheap and lands in `examples/`. R2
    onwards is a research project in someone else's field, and needs an
    owner decision (§4).
-2. **Read the unread parts first.** W-0030's intake did not read
+2. **Read the unread parts first.** W-0036's intake did not read
    §2.3 beyond its opening, §3.1–3.4, §4, §5.1 or Appendices A.2–A.3,
    C, D, F. R2 needs §3.3–3.5, A.2–A.3 and the vertex operators from
    Fleury et al. (2026). Fetch the TeX source from
@@ -88,7 +88,7 @@ someone else's computation.
   internally consistent (R0), that the uniqueness and BRST checks hold
   (R1), and that the zero-mode prescription reproduces the parts (R2–R3).
 - **Would not show:** the α′-protection the paper assumes, or anything
-  about the project's own claims. The analogy cards of W-0030 stay
+  about the project's own claims. The analogy cards of W-0036 stay
   conjectural whatever this replication finds.
 
 ## 4. Scope note for the owner
@@ -97,7 +97,7 @@ This is the first computation in the project that belongs to another
 field and runs at professional scale. R0 and R1 are cheap, and R1 is
 squarely in the repo's style: a uniqueness theorem proved by a
 Weyl-group count. That one is the direct analogue of the "no other way"
-(W-0030, card 1). R2 onwards would take weeks and mostly teach
+(W-0036, card 1). R2 onwards would take weeks and mostly teach
 pure-spinor technique. It is worth doing only if the owner wants that
 education, or wants to test card 4 (objectivity as integration over the
 space of choices) on a real measure.
