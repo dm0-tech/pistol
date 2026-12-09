@@ -648,3 +648,52 @@ hyperbolic-plane wording, Nikulin 1980 [Russian 1979] citation, finite
 fraction phrasing, connected-component wording, and exact ceiling
 `⌈2 m_{32}⌉ = 80,618,466`. `core` 34/34, `exploratory` 47/47, `wiki lint`
 34 entries / 0 errors.
+
+## [2026-12-08] file | Epic 3 Workstream 1B (Issue #14): Post-Löb cohesion & Tomita–Takesaki / Euclidean Jordan modular flow (W-0035, draft)
+
+Executed Workstream 1B (`notes/post-lob-cohesion-and-modular-flow.md`,
+`examples/src/post-lob.mjs`, 8 new `[W-0035]` checks in `examples/run.mjs`,
+transcript `T-2026-12-08-C`, wiki entry `W-0035` at `Status: draft`, and
+`OPEN-PROBLEMS.md` updates for `OP-13`, `OP-21`, `OP-22`, `OP-23`, `OP-24`).
+Track 1B-1 closes the cohesive-composite route to `OP-13` beyond `𝒮_2`:
+Level-1 Aufhebung (`♯∅ ≃ ∅`) forces `(♯ ∘ ʃ)(∅) ≃ ∅` (and `W(∅) ≃ ∅` for
+all differential-cohesive words when `&∅ ≃ ∅`), refuting Löb at `⊥`, while
+in `sSet` `♯ ∘ ʃ` fails monomorphisms and collapses in 2 steps
+1-categorically / 1 step homotopically (and `(♯ ∘ ʃ)²(X) ≃ ∗` in
+interval-exhibited cohesive `∞`-topoi over discrete-point sites). Track 1B-2
+verifies finite-dim Tomita–Takesaki modular flow in `M_2(ℂ)` and `M_3(ℂ)`
+(reversible equilibrium, not `OP-21` selection or `OP-22` irreversibility),
+proves symmetric-cone scaling `P(ρ^{t/2})` exists across all four rank-3
+EJAs and fails only on split `𝔥_3(𝕆_s)`, proves the exact rational
+stabilizer-center obstruction `dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) =
+(0, 2, 0, 0)` uniquely selecting `𝔥_3(ℂ)` for covariant real-time modular
+flow, and proves that fixing `u ∈ S⁶` breaks `𝔰𝔬(8) → 𝔲(1)² ⊕ 𝔰𝔲(3)`
+(dim 10, center 2) in `𝔥_3(𝕆)` to unlock a unique `SU(3)`-central modular
+lift acting with triality frequencies `β_k = h̄ − h_k` on `ℂ_u^⊥`. Pending
+authorship-blind red-leg audit (`core` 34/34, `exploratory` 55/55).
+
+## [2026-12-08] audit | Red-leg audit of Workstream 1B (W-0035) — 4 Breaks, 8 Underpriced, 4 Preferences fixed; promoted to checked
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws1b-post-lob-red-leg.md`) against commit `bb38a84`. All four
+theorems, exact rational/numerical computations, and primary-source
+citations survived independent verification, with 4 Breaks, 8 Underpriced
+items, and 4 Preferences repaired in place: (B-1) replaced the erroneous
+`(&∅)(U × 𝔻)` formula (which belonged to `ℑ`) with the automatic
+site-free derivation of `&∅ ≃ ∅` from `♯∅ ≃ ∅`; (B-2) replaced the false
+polynomial chain rule `D(p(ρ)) = p'(ρ) ∘ D(ρ)` with the general induction
+`D(ρ) = 0 ⇒ D(p(ρ)) = 0`; (B-3) fixed the `𝔪`-spanning inner derivation
+indices from `[L_{e_i}, L_{ξ_{jk}(v)}]` (identically zero) to
+`[L_{e_j}, L_{ξ_{jk}(v)}]` (`j ≠ k`); (B-4) archived the red-leg report
+matching `T-2026-12-08-C.md`; (U-1–U-8, P-1–P-4) replaced Theorem 2(3)'s
+site-level proof with the 3-line site-free `Γ ⊣ coDisc` adjunction proof
+under `[0] ≠ [1] ∈ π₀(Γ(𝔸¹))`, added the object-to-Heyting bridge in
+Theorem 1, added the 4-line analytic proof of Theorem 4's triality
+frequencies `β_k = h̄ − h_k`, tightened "commuting with `ρ`" and
+`collapses in 2 steps` wording, and upgraded `examples/src/post-lob.mjs`
+(explicit `V₄` matrix conjugation on `𝔰𝔬(3)`, solver-derived Alfsen–Shultz
+dimensions, complex `i E_{rc}` anti-linearity and `Δ` self-adjointness,
+non-Hermitian `*`-automorphism, `splitH3JordanMul` Jordan identity,
+numerical `P(ρ^{1/2}) = exp(L_{log ρ})`, and `ψ_A` Jordan derivation
+identity). Promoted `W-0035` to `Status: checked`. `core` 34/34,
+`exploratory` 55/55, `wiki lint` 35 entries / 0 errors.
