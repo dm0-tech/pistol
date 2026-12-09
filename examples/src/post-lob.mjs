@@ -309,9 +309,14 @@ export function checkTomitaTakesakiPolarAndSwap() {
     const DeltaHalf = X => cMatMul(cMatMul(rhoHalf, X), rhoNegHalf);
 
     // Check S(A Ω) = A^\dagger Ω, S = J Δ^{1/2}, J^2 = id, anti-unitarity of J,
-    // positivity of Δ, and algebra-commutant swap J π_L(A) J(X) = π_R(A^\dagger)(X).
+    // self-adjointness and positivity of Δ, and algebra-commutant swap J π_L(A) J(X) = π_R(A^\dagger)(X).
+    // Include both real E_{rc} and imaginary i·E_{rc} basis elements so anti-linearity of J/S is directly tested.
     const basis = [];
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) basis.push(cMatBasis(n, r, c));
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const E = cMatBasis(n, r, c);
+      basis.push(E);
+      basis.push(E.map(row => row.map(([re, im]) => [-im, re]))); // i * E_{rc}
+    }
 
     for (const A of basis) {
       const lhsS = S(cMatMul(A, rhoHalf));
@@ -323,7 +328,7 @@ export function checkTomitaTakesakiPolarAndSwap() {
 
       if (cMatDiffNorm(J(J(A)), A) > tol) return { ok: false };
 
-      // Positivity: <A, Δ(A)> > 0 for every nonzero basis matrix A
+      // Positivity: <A, Δ(A)> > 0 for every nonzero basis element A
       const posVal = hs(A, Delta(A));
       if (posVal[0] <= 0 || Math.abs(posVal[1]) > tol) return { ok: false };
 
@@ -332,6 +337,10 @@ export function checkTomitaTakesakiPolarAndSwap() {
         const antiDiff = cAbs(cSub(hs(J(X), J(A)), cConj(hs(X, A))));
         if (antiDiff > tol) return { ok: false };
 
+        // Self-adjointness of Δ: <X, Δ(A)> = <Δ(X), A>
+        const saDiff = cAbs(cSub(hs(X, Delta(A)), hs(Delta(X), A)));
+        if (saDiff > tol) return { ok: false };
+
         // Swap: J π_L(A) J(X) = X A^\dagger = π_R(A^\dagger)(X)
         const swapLhs = J(cMatMul(A, J(X)));
         const swapRhs = cMatMul(X, cMatDag(A));
@@ -339,9 +348,17 @@ export function checkTomitaTakesakiPolarAndSwap() {
       }
     }
 
-    // Known-bad mutation: replacing J with identity breaks S = J Δ^{1/2} on non-Hermitian basis
-    const E01 = cMatBasis(n, 0, 1);
-    if (cMatDiffNorm(S(E01), DeltaHalf(E01)) <= 1e-3) return { ok: false };
+    // Positivity on a non-basis complex linear combination
+    const combo = basis[0].map((row, r) => row.map((v, c) =>
+      cAdd(cAdd(v, basis[3][r][c]), basis[basis.length - 1][r][c])));
+    const comboPos = hs(combo, Delta(combo));
+    if (comboPos[0] <= 0 || Math.abs(comboPos[1]) > tol) return { ok: false };
+
+    // Known-bad mutation: replacing J with identity or linear transpose breaks S = J Δ^{1/2}
+    const iE01 = basis[3]; // i * E_{0,1}
+    if (cMatDiffNorm(S(iE01), DeltaHalf(iE01)) <= 1e-3) return { ok: false };
+    const transpose = X => X[0].map((_, j) => X.map(row => row[j]));
+    if (cMatDiffNorm(S(iE01), transpose(DeltaHalf(iE01))) <= 1e-3) return { ok: false };
   }
   return { ok: true };
 }
@@ -372,13 +389,20 @@ export function checkTomitaTakesakiFlowKMSAndCocycle() {
     [[-0.4, -0.2], [0.3, 0.5], [-0.5, 0]],
   ];
 
-  // 1. *-automorphism, state preservation, nontriviality, and group law
+  // 1. *-automorphism (including non-Hermitian N), state preservation, nontriviality, and group law
   const t = 1.37, s = -0.83;
+  const N = [
+    [[0.4, 0.9], [-0.2, 0.5], [0.8, -0.1]],
+    [[0.1, -0.7], [0.3, 0.2], [-0.6, 0.4]],
+    [[-0.5, 0.3], [0.9, -0.2], [0.2, -0.8]],
+  ];
   const sigA = sigma(U1, lam1, [t, 0], A);
   const sigB = sigma(U1, lam1, [t, 0], B);
+  const sigN = sigma(U1, lam1, [t, 0], N);
   const sigAB = sigma(U1, lam1, [t, 0], cMatMul(A, B));
   const autoOk = cMatDiffNorm(sigAB, cMatMul(sigA, sigB)) < tol &&
     cMatDiffNorm(sigma(U1, lam1, [t, 0], cMatDag(A)), cMatDag(sigA)) < tol &&
+    cMatDiffNorm(sigma(U1, lam1, [t, 0], cMatDag(N)), cMatDag(sigN)) < tol &&
     cMatDiffNorm(sigma(U1, lam1, [s, 0], sigA), sigma(U1, lam1, [s + t, 0], A)) < tol;
   const statePreserved = cAbs(cSub(omega1(sigA), omega1(A))) < tol;
   const nontrivial = cMatDiffNorm(sigA, A) > 1e-2;
@@ -589,9 +613,17 @@ export function checkEuclideanConeScalingVsSplitAlbert() {
     }
   }
 
-  // 3. Split Albert algebra 𝔥₃(𝕆_s) formal-reality failure:
+  // 3. Split Albert algebra 𝔥₃(𝕆_s): verify Jordan identity and formal-reality failure:
   //    u = e0 + e4 is a nonzero isotropic split octonion (u * conj(u) = 1 - 1 = 0).
   //    X = ξ_{12}(u) ≠ 0 satisfies X ∘ X = 0 (nonzero nilpotent Hermitian element!).
+  for (let t = 0; t < 6; t++) {
+    const X = randomH3(r, 8);
+    const Y = randomH3(r, 8);
+    const X2 = splitH3JordanMul(X, X);
+    const lhs = splitH3JordanMul(splitH3JordanMul(X, Y), X2);
+    const rhs = splitH3JordanMul(X, splitH3JordanMul(Y, X2));
+    if (!h3Eq(lhs, rhs)) return { ok: false };
+  }
   const uIso = octZeroQ();
   uIso[0] = Q1; uIso[4] = Q1;
   const Xsplit = { a: [Q0, Q0, Q0], x: [octZeroQ(), octZeroQ(), uIso] };
@@ -603,7 +635,27 @@ export function checkEuclideanConeScalingVsSplitAlbert() {
   const XcompactSq = h3JordanMul(Xsplit, Xsplit);
   const compactPositive = qEq(h3Trace(XcompactSq), Q(4));
 
-  return { ok: splitNilpotent && compactPositive };
+  // 4. Verify P(ρ^{1/2})(Y) = exp(L_{log ρ})(Y) numerically on a generic non-diagonal 𝔥₃(𝕆) element
+  //    for diagonal ρ = diag(4, 9, 16) (where L_{log ρ} scales diagonal k by log(λ_k) and slot k by (log λ_j + log λ_l)/2).
+  const Ytest = randomH3(r, 8);
+  const scaledExact = h3QuadRep(rhoHalf, Ytest);
+  const lam = [4, 9, 16];
+  const slotPairs = [[1, 2], [2, 0], [0, 1]];
+  let expMatch = true;
+  for (let k = 0; k < 3; k++) {
+    const exactVal = Number(scaledExact.a[k][0]) / Number(scaledExact.a[k][1]);
+    const expVal = Math.exp(Math.log(lam[k])) * (Number(Ytest.a[k][0]) / Number(Ytest.a[k][1]));
+    if (Math.abs(exactVal - expVal) > 1e-12) expMatch = false;
+    const [j, l] = slotPairs[k];
+    const factor = Math.exp(0.5 * (Math.log(lam[j]) + Math.log(lam[l])));
+    for (let c = 0; c < 8; c++) {
+      const ex = Number(scaledExact.x[k][c][0]) / Number(scaledExact.x[k][c][1]);
+      const ev = factor * (Number(Ytest.x[k][c][0]) / Number(Ytest.x[k][c][1]));
+      if (Math.abs(ex - ev) > 1e-12) expMatch = false;
+    }
+  }
+
+  return { ok: splitNilpotent && compactPositive && expMatch };
 }
 
 // ============================================================================
@@ -796,10 +848,30 @@ export function checkStabilizerAndCenterAcrossFourAlgebras() {
       const mInv = complementInvariantsDim(basisTriples, d);
       if (mInv !== 0) return { ok: false, failedAt: `${name}-mInv` };
     } else {
-      // Explicit V4 action on so(3) basis (x23, x31, x12):
-      // g1 = diag(1,-1,-1) acts as (+1,-1,-1); g2 = diag(-1,1,-1) acts as (-1,+1,-1)
-      const v4Fixed = [0, 1, 2].filter(k =>
-        ([1, -1, -1][k] === 1) && ([-1, 1, -1][k] === 1)).length;
+      // Explicit matrix conjugation by V4 = {diag(±1,±1,±1) ∈ SO(3)} on the 3-dim basis of so(3)
+      const diagMat = (s0, s1, s2) => [
+        [Q(s0), Q0, Q0],
+        [Q0, Q(s1), Q0],
+        [Q0, Q0, Q(s2)],
+      ];
+      const so3Basis = [
+        [[Q0, Q0, Q0], [Q0, Q0, Q(-1)], [Q0, Q1, Q0]],
+        [[Q0, Q0, Q1], [Q0, Q0, Q0], [Q(-1), Q0, Q0]],
+        [[Q0, Q(-1), Q0], [Q1, Q0, Q0], [Q0, Q0, Q0]],
+      ];
+      const v4Gens = [diagMat(1, -1, -1), diagMat(-1, 1, -1)];
+      const eqRows = [];
+      for (const g of v4Gens) {
+        // g is self-inverse (g^{-1} = g); require sum_k c_k (g B_k g - B_k) = 0
+        const diffs = so3Basis.map(B => {
+          const conj = matMulQ(matMulQ(g, B), g);
+          return conj.map((row, i) => row.map((v, j) => qSub(v, B[i][j])));
+        });
+        for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+          eqRows.push(diffs.map(D => D[i][j]));
+        }
+      }
+      const v4Fixed = nullspaceQ(eqRows, 3).length;
       if (v4Fixed !== 0) return { ok: false, failedAt: 'R-V4' };
     }
 
@@ -942,17 +1014,16 @@ export function checkOctonionicTrialityModularFrequencies() {
 // ============================================================================
 
 export function checkAlfsenShultzDynamicalCorrespondence() {
-  // Dimension mismatch across 𝔥₃(𝕂):
-  //   dim 𝔥₃(𝕂)₀ = 3d + 2 = 5, 8, 14, 26
-  //   dim Der(𝔥₃(𝕂)) = dim h_ρ + 3d = 3, 8, 21, 52
-  const table = [
-    { d: 1, dimTraceless: 5, dimDer: 3 },
-    { d: 2, dimTraceless: 8, dimDer: 8 },
-    { d: 4, dimTraceless: 14, dimDer: 21 },
-    { d: 8, dimTraceless: 26, dimDer: 52 },
-  ];
-  const onlyComplexMatches = table.filter(x => x.dimTraceless === x.dimDer).length === 1 &&
-    table[1].dimTraceless === table[1].dimDer;
+  // Derive dim 𝔥₃(𝕂)₀ = 3d + 2 and dim Der(𝔥₃(𝕂)) = dim h_ρ + 3d directly
+  // from the exact rational frame-stabilizer solver across ℝ, ℂ, ℍ, 𝕆.
+  const dims = [1, 2, 4, 8].map(d => {
+    const dimH = solveFrameStabilizerAlgebra(d).basisTriples.length;
+    return { d, dimTraceless: 3 * d + 2, dimDer: dimH + 3 * d };
+  });
+  const matching = dims.filter(x => x.dimTraceless === x.dimDer);
+  const onlyComplexMatches = matching.length === 1 && matching[0].d === 2 &&
+    dims[0].dimDer === 3 && dims[1].dimDer === 8 &&
+    dims[2].dimDer === 21 && dims[3].dimDer === 52;
 
   // Verify the two defining axioms of Alfsen–Shultz (1998) on 𝔥₃(ℂ) over exact Q:
   //   ψ_a(b) = (i/2)(ab − ba),   L_a(b) = (1/2)(ab + ba)
@@ -1000,6 +1071,10 @@ export function checkAlfsenShultzDynamicalCorrespondence() {
       const lhs = mSub(psi(sign, A, psi(sign, B, C)), psi(sign, B, psi(sign, A, C)));
       const rhs = mSub(L(B, L(A, C)), L(A, L(B, C)));
       if (!mEq(lhs, rhs)) return { ok: false };
+      // Jordan derivation identity: ψ_A(B ∘ C) = ψ_A(B) ∘ C + B ∘ ψ_A(C)
+      const derLhs = psi(sign, A, L(B, C));
+      const derRhs = mAdd(L(psi(sign, A, B), C), L(B, psi(sign, A, C)));
+      if (!mEq(derLhs, derRhs)) return { ok: false };
     }
   }
   return { ok: onlyComplexMatches };

@@ -671,3 +671,29 @@ flow, and proves that fixing `u ∈ S⁶` breaks `𝔰𝔬(8) → 𝔲(1)² ⊕ 
 (dim 10, center 2) in `𝔥_3(𝕆)` to unlock a unique `SU(3)`-central modular
 lift acting with triality frequencies `β_k = h̄ − h_k` on `ℂ_u^⊥`. Pending
 authorship-blind red-leg audit (`core` 34/34, `exploratory` 55/55).
+
+## [2026-12-08] audit | Red-leg audit of Workstream 1B (W-0035) — 4 Breaks, 8 Underpriced, 4 Preferences fixed; promoted to checked
+
+Ran an authorship-blind read-only red-leg audit (`gemini_neon`, archived
+at `reviews/ws1b-post-lob-red-leg.md`) against commit `bb38a84`. All four
+theorems, exact rational/numerical computations, and primary-source
+citations survived independent verification, with 4 Breaks, 8 Underpriced
+items, and 4 Preferences repaired in place: (B-1) replaced the erroneous
+`(&∅)(U × 𝔻)` formula (which belonged to `ℑ`) with the automatic
+site-free derivation of `&∅ ≃ ∅` from `♯∅ ≃ ∅`; (B-2) replaced the false
+polynomial chain rule `D(p(ρ)) = p'(ρ) ∘ D(ρ)` with the general induction
+`D(ρ) = 0 ⇒ D(p(ρ)) = 0`; (B-3) fixed the `𝔪`-spanning inner derivation
+indices from `[L_{e_i}, L_{ξ_{jk}(v)}]` (identically zero) to
+`[L_{e_j}, L_{ξ_{jk}(v)}]` (`j ≠ k`); (B-4) archived the red-leg report
+matching `T-2026-12-08-C.md`; (U-1–U-8, P-1–P-4) replaced Theorem 2(3)'s
+site-level proof with the 3-line site-free `Γ ⊣ coDisc` adjunction proof
+under `[0] ≠ [1] ∈ π₀(Γ(𝔸¹))`, added the object-to-Heyting bridge in
+Theorem 1, added the 4-line analytic proof of Theorem 4's triality
+frequencies `β_k = h̄ − h_k`, tightened "commuting with `ρ`" and
+`collapses in 2 steps` wording, and upgraded `examples/src/post-lob.mjs`
+(explicit `V₄` matrix conjugation on `𝔰𝔬(3)`, solver-derived Alfsen–Shultz
+dimensions, complex `i E_{rc}` anti-linearity and `Δ` self-adjointness,
+non-Hermitian `*`-automorphism, `splitH3JordanMul` Jordan identity,
+numerical `P(ρ^{1/2}) = exp(L_{log ρ})`, and `ψ_A` Jordan derivation
+identity). Promoted `W-0035` to `Status: checked`. `core` 34/34,
+`exploratory` 55/55, `wiki lint` 35 entries / 0 errors.

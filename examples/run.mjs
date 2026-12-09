@@ -784,7 +784,7 @@ check('W-0006', 'unstable pointed dualizability under smash ∧: only 0 and S⁰
 
 section('exploratory', '— Epic 3 Workstream 1B: Post-Löb cohesion & Tomita–Takesaki / Euclidean Jordan modular flow (W-0035; Issue #14) —');
 
-check('W-0035', 'Track 1B-1 (truncated sSet): ♯∘ʃ fixes ∅ (killing Löb), fails monomorphisms (∂Δ[1] ↪ Δ[1]), is 2-step nilpotent 1-categorically on Disc(2), while ʃ∘♯ collapses in 1 step and coDisc(2) admits an explicit extra-degeneracy contracting homotopy',
+check('W-0035', 'Track 1B-1 (truncated sSet): ♯∘ʃ fixes ∅ (killing Löb), fails monomorphisms (∂Δ[1] ↪ Δ[1]), collapses in 2 steps 1-categorically on Disc(2), while ʃ∘♯ collapses in 1 step and coDisc(2) admits an explicit extra-degeneracy contracting homotopy',
   () => {
     const r = PostLob.checkTrack1B1InTruncatedSSet();
     return r.fixesEmpty && r.subPtCount === 2 && r.pointFixed &&
@@ -795,7 +795,7 @@ check('W-0035', 'Track 1B-1 (truncated sSet): ♯∘ʃ fixes ∅ (killing Löb),
 check('W-0035', 'Track 1B-2 (Tomita–Takesaki in M₂(ℂ), M₃(ℂ)): polar decomposition S = JΔ^{1/2}, anti-unitary involution J(X) = X†, positive Δ(X) = ρXρ⁻¹, and algebra–commutant mirror Jπ_L(A)J = π_R(A†) (mutated J rejected)',
   () => PostLob.checkTomitaTakesakiPolarAndSwap().ok);
 
-check('W-0035', 'Track 1B-2 (modular flow, KMS, cocycle, classical collapse): σ_t(A) = ρ^{it}Aρ^{-it} satisfies β = 1 KMS ω(Bσ_{t−i}(A)) = ω(σ_t(A)B) (β = 2 rejected), Connes Radon–Nikodym cocycle u_{s+t} = u_s σ_s(u_t), and collapses to id on commutative subalgebras',
+check('W-0035', 'Track 1B-2 (modular flow, KMS, cocycle, classical collapse): σ_t(A) = ρ^{it}Aρ^{-it} satisfies β = 1 KMS ω(Bσ_{t−i}(A)) = ω(σ_t(A)B) (β = 2 rejected), Connes Radon–Nikodym cocycle u_{s+t} = u_s σ_s(u_t), and collapses to id on commutative subalgebras commuting with ρ',
   () => PostLob.checkTomitaTakesakiFlowKMSAndCocycle().ok);
 
 check('W-0035', 'Track 1B-2 (symmetric-cone scaling vs split Albert): 27-dim 𝔥₃(𝕆) satisfies Jordan identity, P(ρ^{1/2})∘P(ρ^{-1/2}) = id preserves positivity across all four 𝔥₃(ℝ,ℂ,ℍ,𝕆), while split 𝔥₃(𝕆_s) has nonzero nilpotent Hermitian X² = 0',

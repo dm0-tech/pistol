@@ -165,21 +165,23 @@ until the destination-phase spec treats them.*
   non-commuting cohesive composites generate guarded/Löb dynamics in
   richer cohesive ∞-topoi and the modal Lawvere sub-question remain open.
   **Workstream 1B verdict (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
-  W-0035, closing Issue #14):** the cohesive-composite route to OP-13 is
-  **closed negatively beyond `𝒮_2`**. `W-0034`'s `♯ ∘ ʃ ≅ ▷` in `𝒮_2`
+  `reviews/ws1b-post-lob-red-leg.md`, W-0035, closing Issue #14):** the cohesive-composite
+  route to OP-13 is **closed negatively beyond `𝒮_2`**. `W-0034`'s `♯ ∘ ʃ ≅ ▷` in `𝒮_2`
   depended on `𝒮_2` violating Lawvere's Level-1 primary clause
   (`♯∅ = y a ≇ ∅`). In any cohesive 1-topos or `∞`-topos satisfying
-  Aufhebung of becoming (`♯∅ ≃ ∅`), `(♯ ∘ ʃ)(∅) ≃ ∅` (and likewise
-  `W(∅) ≃ ∅` for every differential-cohesive word when `&∅ ≃ ∅`),
-  refuting weak and internal Löb at `⊥`. In `sSet`, `♯ ∘ ʃ` fails
-  monomorphisms (`∂Δ[1] ↪ Δ[1]`), collapses in 2 steps 1-categorically
+  Aufhebung of becoming (`♯∅ ≃ ∅`), `(♯ ∘ ʃ)(∅) ≃ ∅` (and in any
+  differential cohesive `∞`-topos, `&∅ ≃ ∅` follows automatically from
+  `♯∅ ≃ ∅`, so `W(∅) ≃ ∅` for every finite differential-cohesive word),
+  refuting weak and internal Löb at `⊥` and forbidding guarded fixed-point
+  combinators `[W(∅), ∅] → ∅`. In `sSet`, `♯ ∘ ʃ` fails monomorphisms
+  (`∂Δ[1] ↪ Δ[1]`), collapses in 2 steps 1-categorically
   (`Disc(2) ↦ coDisc(2) ↦ Δ[0]`), and collapses in 1 step homotopically
   via an explicit extra-degeneracy contracting homotopy on `coDisc(S)`;
-  in interval-exhibited cohesive `∞`-topoi over discrete-point sites
-  (e.g. `Smooth∞Grpd`), `coDisc(A)` is `𝔸¹`-contractible for every
-  inhabited `A`, forcing `(♯ ∘ ʃ)²(X) ≃ ∗` (`examples/run.mjs` [W-0035]).
-  Only the modal Lawvere sub-question and non-cohesive guarded additions
-  remain open.
+  in any cohesive `∞`-topos whose shape is exhibited by an interval `𝔸¹`
+  with `[0] ≠ [1] ∈ π₀(Γ(𝔸¹))` (e.g. `Smooth∞Grpd`), `coDisc(A)` is
+  `𝔸¹`-contractible for every inhabited `A`, forcing `(♯ ∘ ʃ)²(X) ≃ ∗`
+  (`examples/run.mjs` [W-0035]). Only the modal Lawvere sub-question and
+  non-cohesive guarded additions remain open.
 - **OP-14. Wheeler's clue as a theorem.** State Kheyfets–Wheeler's
   "all law from no law" via ∂∂ = 0 as the theorem it wants to be: the
   brane-scan cocycle conditions (Baez–Huerta; Schreiber's L∞ formulation)
