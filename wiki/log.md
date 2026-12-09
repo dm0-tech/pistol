@@ -648,3 +648,26 @@ hyperbolic-plane wording, Nikulin 1980 [Russian 1979] citation, finite
 fraction phrasing, connected-component wording, and exact ceiling
 `⌈2 m_{32}⌉ = 80,618,466`. `core` 34/34, `exploratory` 47/47, `wiki lint`
 34 entries / 0 errors.
+
+## [2026-12-08] file | Epic 3 Workstream 1B (Issue #14): Post-Löb cohesion & Tomita–Takesaki / Euclidean Jordan modular flow (W-0035, draft)
+
+Executed Workstream 1B (`notes/post-lob-cohesion-and-modular-flow.md`,
+`examples/src/post-lob.mjs`, 8 new `[W-0035]` checks in `examples/run.mjs`,
+transcript `T-2026-12-08-C`, wiki entry `W-0035` at `Status: draft`, and
+`OPEN-PROBLEMS.md` updates for `OP-13`, `OP-21`, `OP-22`, `OP-23`, `OP-24`).
+Track 1B-1 closes the cohesive-composite route to `OP-13` beyond `𝒮_2`:
+Level-1 Aufhebung (`♯∅ ≃ ∅`) forces `(♯ ∘ ʃ)(∅) ≃ ∅` (and `W(∅) ≃ ∅` for
+all differential-cohesive words when `&∅ ≃ ∅`), refuting Löb at `⊥`, while
+in `sSet` `♯ ∘ ʃ` fails monomorphisms and collapses in 2 steps
+1-categorically / 1 step homotopically (and `(♯ ∘ ʃ)²(X) ≃ ∗` in
+interval-exhibited cohesive `∞`-topoi over discrete-point sites). Track 1B-2
+verifies finite-dim Tomita–Takesaki modular flow in `M_2(ℂ)` and `M_3(ℂ)`
+(reversible equilibrium, not `OP-21` selection or `OP-22` irreversibility),
+proves symmetric-cone scaling `P(ρ^{t/2})` exists across all four rank-3
+EJAs and fails only on split `𝔥_3(𝕆_s)`, proves the exact rational
+stabilizer-center obstruction `dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) =
+(0, 2, 0, 0)` uniquely selecting `𝔥_3(ℂ)` for covariant real-time modular
+flow, and proves that fixing `u ∈ S⁶` breaks `𝔰𝔬(8) → 𝔲(1)² ⊕ 𝔰𝔲(3)`
+(dim 10, center 2) in `𝔥_3(𝕆)` to unlock a unique `SU(3)`-central modular
+lift acting with triality frequencies `β_k = h̄ − h_k` on `ℂ_u^⊥`. Pending
+authorship-blind red-leg audit (`core` 34/34, `exploratory` 55/55).

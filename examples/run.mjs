@@ -31,6 +31,7 @@ import * as Oct from './src/octonions.mjs';
 import * as G2 from './src/g2roots.mjs';
 import * as GuardedHinge from './src/guarded-hinge.mjs';
 import * as LinearBridge from './src/linear-bridge.mjs';
+import * as PostLob from './src/post-lob.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -780,6 +781,44 @@ check('W-0006', 'unstable pointed dualizability under smash ∧: only 0 and S⁰
     return r1.objectsChecked === 4 && r1.onlyZeroAndS0 &&
       r2.objectsChecked === 16 && r2.onlyZeroAndS0;
   });
+
+section('exploratory', '— Epic 3 Workstream 1B: Post-Löb cohesion & Tomita–Takesaki / Euclidean Jordan modular flow (W-0035; Issue #14) —');
+
+check('W-0035', 'Track 1B-1 (truncated sSet): ♯∘ʃ fixes ∅ (killing Löb), fails monomorphisms (∂Δ[1] ↪ Δ[1]), is 2-step nilpotent 1-categorically on Disc(2), while ʃ∘♯ collapses in 1 step and coDisc(2) admits an explicit extra-degeneracy contracting homotopy',
+  () => {
+    const r = PostLob.checkTrack1B1InTruncatedSSet();
+    return r.fixesEmpty && r.subPtCount === 2 && r.pointFixed &&
+      r.nonIdempotent1Cat && r.shapeSharpOneStep && r.connectedCollapse &&
+      r.failsMonomorphisms && r.contractibleCoDisc2 && r.rejectsBadHomotopy;
+  });
+
+check('W-0035', 'Track 1B-2 (Tomita–Takesaki in M₂(ℂ), M₃(ℂ)): polar decomposition S = JΔ^{1/2}, anti-unitary involution J(X) = X†, positive Δ(X) = ρXρ⁻¹, and algebra–commutant mirror Jπ_L(A)J = π_R(A†) (mutated J rejected)',
+  () => PostLob.checkTomitaTakesakiPolarAndSwap().ok);
+
+check('W-0035', 'Track 1B-2 (modular flow, KMS, cocycle, classical collapse): σ_t(A) = ρ^{it}Aρ^{-it} satisfies β = 1 KMS ω(Bσ_{t−i}(A)) = ω(σ_t(A)B) (β = 2 rejected), Connes Radon–Nikodym cocycle u_{s+t} = u_s σ_s(u_t), and collapses to id on commutative subalgebras',
+  () => PostLob.checkTomitaTakesakiFlowKMSAndCocycle().ok);
+
+check('W-0035', 'Track 1B-2 (symmetric-cone scaling vs split Albert): 27-dim 𝔥₃(𝕆) satisfies Jordan identity, P(ρ^{1/2})∘P(ρ^{-1/2}) = id preserves positivity across all four 𝔥₃(ℝ,ℂ,ℍ,𝕆), while split 𝔥₃(𝕆_s) has nonzero nilpotent Hermitian X² = 0',
+  () => PostLob.checkEuclideanConeScalingVsSplitAlbert().ok);
+
+check('W-0035', 'Track 1B-2 (exact rational stabilizer-center obstruction across 𝔥₃(ℝ,ℂ,ℍ,𝕆)): dim h_ρ = (0, 2, 9, 28) and dim Der^{H_ρ} = dim z(h_ρ) = (0, 2, 0, 0) — only 𝔥₃(ℂ) admits a covariant state-generated modular flow',
+  () => {
+    const r = PostLob.checkStabilizerAndCenterAcrossFourAlgebras();
+    return r.ok &&
+      r.results.R.dimH === 0 && r.results.R.totalInvariants === 0 &&
+      r.results.C.dimH === 2 && r.results.C.totalInvariants === 2 &&
+      r.results.H.dimH === 9 && r.results.H.totalInvariants === 0 &&
+      r.results.O.dimH === 28 && r.results.O.totalInvariants === 0;
+  });
+
+check('W-0035', 'Track 1B-2 (classical direction u ∈ S⁶ symmetry breaking): fixing ℂ_u ⊂ 𝕆 breaks h_ρ = so(8) (dim 28, center 0) to u(1)² ⊕ su(3) (dim 10, center 2, derived 8 fixing ℂ_u); in 𝔥₃(ℍ) it yields abelian u(1)³ (dim 3) with a 1-dim kernel on 𝔥₃(ℂ_u)',
+  () => PostLob.checkClassicalDirectionSymmetryBreaking().ok);
+
+check('W-0035', 'Track 1B-2 (octonionic triality frequency law & KMS boundary): unique SU(3)-central lift of 𝔥₃(ℂ_u) modular flow to 𝔥₃(𝕆) acts with α_k = h_j − h_l on ℂ_u and β_k = h̄ − h_k on ℂ_u^⊥ (nonzero even when h₂ = h₃ ≠ h₁)',
+  () => PostLob.checkOctonionicTrialityModularFrequencies().ok);
+
+check('W-0035', 'Track 1B-2 (Alfsen–Shultz dynamical correspondence): dim 𝔥₃(𝕂)₀ = dim Der(𝔥₃(𝕂)) holds uniquely for 𝕂 = ℂ (8 = 8 vs 5≠3, 14≠21, 26≠52), and ±ψ_a(b) = ±(i/2)[a,b] satisfy both axioms [ψ_a,ψ_b] = −[L_a,L_b] and ψ_a(a) = 0 over exact ℚ',
+  () => PostLob.checkAlfsenShultzDynamicalCorrespondence().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;

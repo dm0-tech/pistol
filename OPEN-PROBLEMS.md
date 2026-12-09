@@ -164,6 +164,22 @@ until the destination-phase spec treats them.*
   individual-modality sub-question is disposed negatively; whether
   non-commuting cohesive composites generate guarded/Löb dynamics in
   richer cohesive ∞-topoi and the modal Lawvere sub-question remain open.
+  **Workstream 1B verdict (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
+  W-0035, closing Issue #14):** the cohesive-composite route to OP-13 is
+  **closed negatively beyond `𝒮_2`**. `W-0034`'s `♯ ∘ ʃ ≅ ▷` in `𝒮_2`
+  depended on `𝒮_2` violating Lawvere's Level-1 primary clause
+  (`♯∅ = y a ≇ ∅`). In any cohesive 1-topos or `∞`-topos satisfying
+  Aufhebung of becoming (`♯∅ ≃ ∅`), `(♯ ∘ ʃ)(∅) ≃ ∅` (and likewise
+  `W(∅) ≃ ∅` for every differential-cohesive word when `&∅ ≃ ∅`),
+  refuting weak and internal Löb at `⊥`. In `sSet`, `♯ ∘ ʃ` fails
+  monomorphisms (`∂Δ[1] ↪ Δ[1]`), collapses in 2 steps 1-categorically
+  (`Disc(2) ↦ coDisc(2) ↦ Δ[0]`), and collapses in 1 step homotopically
+  via an explicit extra-degeneracy contracting homotopy on `coDisc(S)`;
+  in interval-exhibited cohesive `∞`-topoi over discrete-point sites
+  (e.g. `Smooth∞Grpd`), `coDisc(A)` is `𝔸¹`-contractible for every
+  inhabited `A`, forcing `(♯ ∘ ʃ)²(X) ≃ ∗` (`examples/run.mjs` [W-0035]).
+  Only the modal Lawvere sub-question and non-cohesive guarded additions
+  remain open.
 - **OP-14. Wheeler's clue as a theorem.** State Kheyfets–Wheeler's
   "all law from no law" via ∂∂ = 0 as the theorem it wants to be: the
   brane-scan cocycle conditions (Baez–Huerta; Schreiber's L∞ formulation)
@@ -321,6 +337,14 @@ sphere).*
   cap 4), or leaving pointedness (`Ω ≅ 1 + ▷Ω`, already rigid in full
   `PSh(ω)`: `|Aut_{PSh(ω)}(Ω)| = 1`). Pointed, causal, reduced set-valued
   guarded self-reference does not solve OP-21.
+  **Workstream 1B update (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
+  W-0035):** finite-dimensional Tomita–Takesaki modular flow in `M_n(ℂ)`
+  does **not** solve state selection (every faithful `ρ > 0` produces an
+  inner, cocycle-equivalent flow `σ_t^ω(A) = ρ^{it} A ρ^{-it}`), but
+  requiring an `Aut(A_𝕂)_0`-covariant state-generated real-time modular
+  flow across the four rank-3 Euclidean Jordan algebras **uniquely selects
+  `𝔥_3(ℂ)`** (`dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) = (0, 2, 0, 0)` across
+  `ℝ, ℂ, ℍ, 𝕆`, exact rational computation in `examples/run.mjs` [W-0035]).
 - **OP-22. Reversible becoming cannot yield actuality.** Stability (A2,
   W-0013) makes coming-to-be and ceasing-to-be mutually inverse. It is
   time-symmetric, so it gives no arrow of time and no irreversible
@@ -349,6 +373,11 @@ sphere).*
   not advance OP-22 because stagewise suspension `Σ` is identically `0` in
   `Set_*`; testing irreversible becoming via `X → ΩΣX` requires a genuinely
   homotopical setting.
+  **Workstream 1B boundary (December 8, 2026; `notes/post-lob-cohesion-and-modular-flow.md`,
+  W-0035):** Tomita–Takesaki modular flow `σ_t^ω` generates intrinsic
+  non-commutative thermal equilibrium time (`β = 1` KMS), but remains a
+  reversible 1-parameter `*`-automorphism group (`σ_{-t} = σ_t^{-1}`); it
+  does not supply irreversible becoming or measurement collapse.
 - **OP-23. Is the exceptional composition obstruction a shadow of the
   octonion associator?** Octonionic single-system possibility exists as
   the exceptional Jordan algebra 𝔥₃(𝕆). Barnum–Graydon–Wilce show that,
@@ -371,6 +400,14 @@ sphere).*
   failure of special embeddability/composability?* Without such a map,
   “same obstruction” is only a common-cause conjecture. *Grade: open.
   Cross-refs OP-11, OP-12, W-0015, W-0021, W-0022.*
+  **Workstream 1B dynamical boundary (December 8, 2026;
+  `notes/post-lob-cohesion-and-modular-flow.md`, W-0035):** symmetric /
+  imaginary-time cone scaling `P(ρ^{t/2}) ∈ Aut(V⁺)` exists covariantly on
+  all four rank-3 Euclidean Jordan cones `𝔥_3(ℝ, ℂ, ℍ, 𝕆)` (failing only
+  on non-Euclidean split `𝔥_3(𝕆_s)`), whereas covariant real-time modular
+  flow in `Der(𝔥_3(𝕂))` exists **only** on `𝔥_3(ℂ)` (`dim Der^{H_ρ} =
+  (0, 2, 0, 0)` across `ℝ, ℂ, ℍ, 𝕆`, sharpening Connes 1974 /
+  Alfsen–Shultz 1998 dynamical correspondence).
 - **OP-24. The classical system in plain sight.** Barnum–Graydon–Wilce,
   Prop. 4.14: if an exceptional (octonionic) Jordan factor has a
   composite, the partner is a direct sum of ℝ, i.e. finite classical
@@ -405,6 +442,17 @@ sphere).*
   point of S⁶, not a finite BGW partner. Extending BGW to continuous
   classical labels is itself part of this problem. Machine-checked, except
   the 7-dimensional weight statement, which is recalled.
+  **Workstream 1B dynamical lift (December 8, 2026;
+  `notes/post-lob-cohesion-and-modular-flow.md`, W-0035):** fixing
+  `u ∈ S⁶` (an oriented complex slice `ℂ_u ⊂ 𝕆`) breaks `𝔥_ρ = 𝔰𝔬(8)`
+  (dim 28, center 0) inside `Der(𝔥_3(𝕆)) = 𝔣_4` down to
+  `𝔥_{ρ, ℂ_u} ≅ 𝔲(1)² ⊕ 𝔰𝔲(3)` (dim 10, center dim 2, derived `𝔰𝔲(3)`
+  fixing `ℂ_u` pointwise). Its 2-dim center lifts `𝔥_3(ℂ_u)`'s
+  Tomita–Takesaki flow uniquely to a Jordan derivation of all of `𝔥_3(𝕆)`,
+  acting on the three `ℂ_u^⊥ ≅ ℂ³` complements with exact triality-forced
+  frequencies `β_k = h̄ − h_k = (h₁ + h₂ + h₃)/3 − h_k` (violating
+  associative KMS off `𝔥_3(ℂ_u)`), contrasted with `𝔥_3(ℍ)`'s abelian
+  `𝔲(1)³` with a 1-dim kernel on `𝔥_3(ℂ_u)` (`examples/run.mjs` [W-0035]).
 
 ## Cohesive versus holomorphic/motivic boundary (Dec 6, 2026)
 
