@@ -1,0 +1,178 @@
+# Epic 4 — The Rosetta table: analogies scored by what they predict
+
+*Gate-A brief. Status: awaiting owner approval (`approved-A` or edits).
+Originally drafted 2026-11-25 as Epic 3 from the foil session's advice
+(transcript T-2026-11-24-A) and the owner's reply: "systematizing analogies in
+verified rows of a Rosetta table goes beyond mere guess and verify since
+the table indicates dimensions over which new structures may be found."
+Renumbered to Epic 4 and refreshed on 2026-12-08 after
+[`epics/epic-3-constraint-intersection-pivot.md`](epic-3-constraint-intersection-pivot.md)
+occupied Epic 3 on `main` and completed Workstreams 1, 1B, and 2
+(`W-0034`, `W-0006` disposed, `W-0035`).*
+
+## Objective
+
+Turn the wiki's analogies from a list into an instrument. The project's
+filters work on *facts* (labels, machine checks, red legs). It has no
+filter on *analogies*, and models produce resonant analogies almost for
+free, so fluency is no evidence. This epic adds the missing filter:
+
+1. a **Rosetta table** whose verified cells are theorems and whose blank
+   cells are the conjectures;
+2. a **prediction ledger** that scores each analogy by what it predicted
+   and whether that held;
+3. a **blind-test protocol** (optional at Gate A) that measures whether a
+   card helps a fresh model predict a checkable cell.
+
+Note on scope relative to Epic 3:
+[`epics/epic-3-constraint-intersection-pivot.md`](epic-3-constraint-intersection-pivot.md)
+already runs direct mathematical falsification plus authorship-blind
+red-leg audits on active conjectures (`W-0034`, `W-0006` disposal,
+`W-0035`). Epic 4 is complementary rather than duplicative: if approved,
+D1 (the typed Rosetta matrix) and D2 (the append-only prediction ledger)
+summarize which cells are theorems vs. obstructions vs. open questions,
+while D3 (blind card-lift testing) can be accepted or descoped at Gate A.
+
+The precedent is Weil's three-column dictionary (number fields, function
+fields, Riemann surfaces): analogy reached deep mathematics there because
+one column held theorems where another held blanks.
+
+## D1. The table
+
+Lives at `wiki/rosetta.md`. Columns are *settings*; rows are *concepts*.
+Every cell is one of:
+
+- **T** — a theorem, with a wiki entry or citation that says it;
+- **R** — a reading: a proposed filling, conjectural, with its entry;
+- **✗** — a known obstruction, with its theorem;
+- **blank** — nothing known to the project. A blank is a question.
+
+A cell may be filled as **T** only by a `sourced` or `machine-computed`
+entry. An **R** never upgrades by being repeated.
+
+### Seed (from W-0001–W-0036; cells to be audited at kickoff)
+
+| Concept | Classical probability | Quantum (ℂ) | Quaternionic (ℍ) | Octonionic (𝕆) | Stable homotopy | M-theory / Hypothesis H |
+|---|---|---|---|---|---|---|
+| **What is conserved at 1** | the sum (ℓ¹). T: Aaronson's island, W-0028 | the magnitude (ℓ²). T: same | the norm. T: Hurwitz | the norm, multiplicative. T: Hurwitz | the unit; ring maps preserve it. T (initiality of 𝕊); R as "certainty": W-0013 | blank |
+| **Composing independents** | product rule. T: Cox | tensor product, plus a classical bit. T: BGW | composites exist. T: BGW | ✗ no non-classical partner. BGW, W-0022 | smash product (T); ✗ unstable smash/Cartesian dualizability (W-0006 disposed) | blank |
+| **State space of the smallest system** | two points (the bit S⁰). R: W-0012 | S² = ℂP¹, the Bloch sphere. T | S⁴ = ℍP¹. T; also two-qubit base: Mosseri–Dandoloff, W-0028 | S⁸ = 𝕆P¹. T; fibration not principal, machine-checked | the classes 2, η, ν, σ. T: Adams, W-0015 | C-field charge in 4-cohomotopy (maps to S⁴). Sourced hypothesis; mismatch with the Born reading established: W-0028 |
+| **Real-time modular flow / dynamics** | ✗ trivial (commutative `M_n` / diagonal `ρ` gives `σ_t^ω = id`). T: W-0035 | unique `Aut(𝔥₃(ℂ))₀`-covariant state-generated modular flow (`dim Der^{H_ρ} = 2`, Tomita–Takesaki KMS `β = 1`). T: W-0035 | ✗ `dim Der(𝔥₃(ℍ))^{H_ρ} = 0` (no nontrivial covariant modular generator). T: W-0035 | ✗ `dim Der(𝔥₃(𝕆))^{H_ρ} = 0` globally; T: external `u ∈ S⁶` breaks `𝔰𝔬(8) → 𝔲(1)² ⊕ 𝔰𝔲(3)` with unique lift and triality frequencies `β_k = h̄ − h_k`. W-0035 | blank | blank (OP-24: physical meaning of `u ∈ S⁶` / `β_k`) |
+| **Counting a symmetric possibility BG** | 1/\|G\|. T: Baez–Dolan, W-0018 | 1, for p-groups at height 1. T: W-0018 | #conjugacy classes, p-groups at height 2. T: W-0018 (*column mismatch: heights are not division algebras; see Risks*) | blank | \|Hom(ℤ_pⁿ,G)\|/\|G\|. T: BMCSY | n-torus Dijkgraaf–Witten number. R: W-0018, OP-20 |
+| **Updating on evidence** | Bayes' rule. T: Cox | Lüders rule (recalled, unaudited) | blank | blank | blank | blank |
+| **What does the selecting** | invariance under a transformation group. T as method: Jaynes, W-0017 | covariant modular flow selects `𝔥₃(ℂ)` over `ℝ, ℍ, 𝕆`, but finite-dim Tomita–Takesaki selects no state `ρ`. T: W-0035 | ✗ excluded by covariant modular flow (W-0035) | positivity selects compact 𝕆; genericity does not (T: W-0023); `u ∈ S⁶` needed for modular lift (T: W-0035) | nothing: 𝕊 is initial (OP-21); ✗ pointed causal reduced guarded fixed points collapse to `0` (W-0034); ✗ linear-bridge doubling disposed (W-0006) | integration over all pure spinors with a forced measure. Sourced: Alday et al., W-0036 (type IIB, not M-theory) |
+| **Irreversibility / actuality** | blank | measurement (no entry); ✗ finite-dim Tomita–Takesaki `*`-automorphisms are reversible equilibrium (T: W-0035) | blank | blank | stabilization forgets (not injective). T; R as "actuality": OP-22; ✗ set-valued guarded recursion leaves OP-22 untouched (W-0034) | charges live unstably. Sourced; R: OP-22 |
+
+The "Updating" row is almost empty outside the first column. The
+project is named for Bayes' rule, so that row is the first target.
+
+## D2. The prediction ledger
+
+Lives at `wiki/ledger.md`, append-only. One line per prediction:
+
+`date | card (W-ID or table cell) | prediction, typed so it can fail | committed at <hash> | checked how | hit / miss / partial / unchecked`
+
+Rules:
+- A prediction is committed before the check, as Epic 1 requires.
+- A card with **no** ledger line after three sessions that touched it is
+  relabelled *verbal* in its entry. Verbal cards stay in the wiki and
+  leave the table.
+- Every miss records *where the analogy broke*. The breaking point is
+  the most useful thing an analogy tells us.
+- The headline number is the hit rate over checked predictions, reported
+  per card and overall, with the count beside it. No hit rate is quoted
+  from fewer than five checked predictions.
+
+## D3. The blind-test protocol
+
+Purpose: measure whether a card helps a model predict a **T** cell it
+has not been shown.
+
+1. **Pick held-out items.** Each is a T cell with a short, gradable
+   answer. Prefer results after the tested model's training cutoff. The
+   first round has a natural source: Alday et al. (22 Nov 2026), e.g.
+   "is the 2009 zero-mode measure BRST-consistent?" and "is the invariant
+   functional unique?".
+2. **Commit the answer key** before any run.
+3. **Two conditions per item:** the question with the relevant card, and
+   the same question without it. Fresh session each time; no repo access.
+4. **At least two model families.** Agreement between two Claudes counts
+   once.
+5. **Blind grading.** A grader that sees only the key and the answer
+   marks hit / partial / miss.
+6. **Report the lift:** hits with the card minus hits without, per card.
+   A card that gives no lift on checkable cells has not earned trust on
+   blank ones.
+7. **Disagreement is signal.** Where families fill a *blank* cell
+   differently, log the cell as a priority question for the owner.
+
+Budget per round: about 12 items × 2 conditions × 2 families, all short
+answers. One round should cost less than a single research session.
+
+## D4. First round (seeded)
+
+Held-out T cells with short answers already in the wiki:
+
+| # | Question | Key | Card under test |
+|---|---|---|---|
+| 1 | Can an exceptional Jordan algebra be composed with a quantum system? | No (BGW) | W-0022 |
+| 2 | For which p-norms do non-trivial norm-preserving linear maps exist? | p = 1, 2 | W-0028 parent |
+| 3 | Height-2 cardinality of BG for a p-group | #conjugacy classes | W-0018 |
+| 4 | Does a random 3-form on ℝ⁷ have compact G₂ stabilizer? | No: split, in sampling | W-0023 |
+| 5 | G₂-invariant almost complex structures on S⁶ | exactly ±J_𝕆 | W-0024 |
+| 6 | Is the pure-spinor zero-mode functional unique? | Yes (App. A.1) | W-0036 card 1 |
+| 7 | Does the 2009 AdS measure respect BRST symmetry? | No (App. E) | W-0036 card 1 |
+
+Items 1–5 may be in training data, so only the with/without difference
+is informative there. Items 6–7 post-date most models.
+
+## Exit criteria
+
+- `wiki/rosetta.md` exists, every T cell cites an entry whose source was
+  audited, and the lint checks that cited entries exist.
+- The ledger holds at least ten committed predictions, at least five
+  checked.
+- One blind-test round is run end to end with two families, and its lift
+  table is filed.
+- One blank cell has been promoted to a typed open problem *because of
+  its position in the table*, with the row and column named as the
+  reason. If no blank earns that, the epic reports so.
+
+## Kill criterion
+
+If three rounds show no lift from any card, the epic says so in the log
+and the table is kept as an index only. A measured null is a result.
+
+## Decisions to resolve at this gate
+
+- **D-A1. Columns.** Division algebras and chromatic heights are
+  different axes. The seed mixes them. Options: one table with the
+  mismatch flagged (as drafted), or two tables that share rows.
+  Recommendation: two tables. A forced alignment of heights with ℝ, ℂ, ℍ,
+  𝕆 is the kind of pun this project already disposed of once.
+- **D-A2. Who grades.** A fresh model session (cheap) or the owner
+  (slow, independent). Recommendation: model grader, with the owner
+  spot-checking one item in four.
+- **D-A3. Which families.** Owner's choice and budget.
+- **D-A4. Where the pure-spinor column goes.** W-0036 is type IIB
+  worldsheet theory, not M-theory. Recommendation: its own column, or
+  out of the table until a second cell can be filled.
+
+## Risks
+
+- **Procrustes.** A table makes every setting look commensurable. Blank
+  cells may be blank because the question has no meaning there. Guard:
+  a blank can be marked *ill-posed* with a reason, and that is a result.
+- **Contamination.** Models may know the held-out answers. Guard:
+  measure lift only, and prefer post-cutoff items.
+- **Table worship.** Filling cells becomes the goal. Guard: the ledger's
+  hit rate is the headline, and R cells never count toward it.
+- **Cost creep.** Guard: one round per month unless a round changed a
+  label.
+
+## Out of scope
+
+Proving anything in a blank cell (that enters through OP items and the
+spec's standard); the replication of Alday et al.
+(`notes/replicating-alday-et-al-2611.29622.md`); any change to frozen
+notation or grade vocabulary.

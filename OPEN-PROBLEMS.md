@@ -326,6 +326,15 @@ sphere).*
   two precise mathematical settings. The sharpened question is whether
   positivity of plausibility forces either the definite orbit or the
   homogeneous self-dual cone. Flagged as a possible pun until typed.
+  **Third candidate (Nov 24, 2026; W-0036, card 4).** In the pure-spinor
+  superstring nothing is selected: the amplitude integrates over the
+  whole space of pure spinors (complex structures, by Cartan) against a
+  measure that invariance, cone-consistency and scaling fix uniquely
+  (Alday et al., arXiv:2611.29622, App. A.1). So besides "initial" and
+  "generic" there is "averaged": objectivity as the unique invariant
+  measure on the space of choices. Conjectural; not yet typed for this
+  project (notably in tension with `W-0035`'s external `u ∈ S⁶`
+  classical-direction choice for `𝔥_3(𝕆)`).
   **Workstream 1 verdict (December 8, 2026; `notes/guarded-hinge-toy-model.md`,
   `reviews/ws1-guarded-hinge-red-leg.md`, W-0034):** the pointed, causal,
   reduced guarded-recursion selection hinge collapses in the set-valued

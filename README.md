@@ -76,6 +76,9 @@ Bayes' rule; then He drew His pistol."*
   source audit for Lawvere's cohesive hypotheses, Shulman's shape,
   Schreiber/Myers fracture results, and the exact boundary between the
   initial inner-shape unity and a genuine fracture theorem.
+- [`notes/replicating-alday-et-al-2611.29622.md`](notes/replicating-alday-et-al-2611.29622.md) —
+  staged plan for replicating the AdS₅×S⁵ pure-spinor amplitudes of
+  Alday et al. from their released ancillary files (W-0036).
 - [`notes/flat-u1-connections-on-circle.md`](notes/flat-u1-connections-on-circle.md) —
   higher-information pilot: flat U(1) connections on S¹ classified by
   holonomy, the degree-2 differential-cohomology specialization, and the
@@ -121,10 +124,14 @@ Bayes' rule; then He drew His pistol."*
   [index](wiki/INDEX.md), [log](wiki/log.md), transcript registry, and a
   deterministic lint (`node wiki/lint.mjs`). The spec never cites the
   wiki.
-- [`epics/`](epics/) — gate-A briefs for the standing epics: the daily
-  gated-epic loop ([Epic 1](epics/epic-1-daily-gated-epics.md)) and the
-  knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)); ready to
-  mirror into GitHub issues on owner approval.
+- [`epics/`](epics/) — gate-A briefs and plans for the standing epics:
+  the daily gated-epic loop ([Epic 1](epics/epic-1-daily-gated-epics.md)),
+  the knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)), the
+  constraint-intersection pivot
+  ([Epic 3](epics/epic-3-constraint-intersection-pivot.md)), and the
+  Rosetta table with its prediction ledger and blind tests
+  ([Epic 4](epics/epic-4-rosetta-table.md)); ready to mirror into GitHub
+  issues on owner approval.
 
 ## Dev shell
 

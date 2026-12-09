@@ -491,6 +491,45 @@ or phase-gate change is claimed. At phase exit the owner should inspect
 the exact smallness and tangential-twist boundaries before using this
 as an input to the higher-rung development.
 
+## [2026-11-24] ingest | W-0036: Alday et al., pure-spinor amplitudes on AdS₅×S⁵
+
+The owner sent arXiv:2611.29622 ("light years ahead… light years behind…
+Wheeler would hate it"). Filed W-0036 (originally drafted as W-0030 on an
+unmerged intake branch and renumbered to W-0036 on 2026-12-08) with the
+sourced facts: a BRST-invariant zero-mode measure, unique by a
+multiplicity-one count; the earlier measure BRST-inconsistent and giving
+vanishing three-point amplitudes; the ratio k₁k₂k₃/N² matching planar
+𝒩 = 4 SYM; α′-protection assumed; a Claude Code C++ implementation
+validated against a symbolic reference. Seven analogy cards, all
+conjectural: uniqueness from consistency (Cox); the unit being exact
+collapses cohomology (W-0012); objectivity as integration over the space
+of choices (a third OP-21 candidate, added there); the pure-spinor 11
+flagged verbal. Only part of the paper was read; the entry lists which.
+Not red-legged.
+
+## [2026-11-24] file | Replication plan for Alday et al. (W-0036)
+
+Filed notes/replicating-alday-et-al-2611.29622.md at the owner's request.
+Checked first: the C++ program of App. B is not released; the ancillary
+files are (per-part zero-mode integrals for the two- and three-point
+functions, and the Mathematica assembly notebook), under CC BY 4.0. The
+plan replicates from the published oracles inward: R0 final assembly; R1
+self-contained checks (A.1 multiplicity count, the BRST-exact test,
+zero-mode counting); R2 one part from scratch; R3 the 𝔽ₚ engine; R4
+four-point amplitudes (open). App. B.1's prime was verified. W-0036
+cross-referenced.
+
+## [2026-11-25] file | Epic 4 brief: the Rosetta table
+
+Drafted `epics/epic-4-rosetta-table.md` (originally Epic 3 before
+`epics/epic-3-constraint-intersection-pivot.md` landed on `main`) at the
+owner's request. It adds the filter the project lacks on analogies: a
+table whose verified cells are theorems and whose blanks are conjectures
+(seeded from W-0001–W-0036), an append-only prediction ledger with a hit
+rate, and an optional blind-test protocol measuring whether a card helps a
+fresh model predict a hidden verified cell. It includes a kill criterion.
+Awaiting gate A.
+
 ## [2026-12-06] file | W-0032 and OP-26: Hypothesis H versus the integral Hodge gap
 
 Filed W-0032 (`wiki/entries/w-0032-hypothesis-h-vs-integral-hodge-gap.md`),
@@ -697,3 +736,16 @@ non-Hermitian `*`-automorphism, `splitH3JordanMul` Jordan identity,
 numerical `P(ρ^{1/2}) = exp(L_{log ρ})`, and `ψ_A` Jordan derivation
 identity). Promoted `W-0035` to `Status: checked`. `core` 34/34,
 `exploratory` 55/55, `wiki lint` 35 entries / 0 errors.
+## [2026-12-08] merge | Salvage `claude/epic-3-rosetta-table` onto `main` (`W-0036`, Epic 4)
+
+Merged `origin/main` into `claude/epic-3-rosetta-table` and resolved
+conflicts and ID collisions after Epic 3 Workstreams 1, 1B, and 2 landed:
+renumbered the Alday et al. (`arXiv:2611.29622`) intake from `W-0030` to
+`W-0036` (`wiki/entries/w-0036-ads5-pure-spinor-measure-forced.md`),
+updated `notes/replicating-alday-et-al-2611.29622.md`, `OPEN-PROBLEMS.md`
+(retaining Card 4's "averaged" objectivity candidate for `OP-21` alongside
+`W-0034` and `W-0035`, flagging the tension with `W-0035`'s `u ∈ S⁶`
+choice), and renamed the Rosetta-table brief to
+`epics/epic-4-rosetta-table.md` with its seed table refreshed to include
+`W-0034`, `W-0006` (disposed), `W-0035`, and `W-0036`.
+
