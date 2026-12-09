@@ -85,6 +85,24 @@ prior owner approval.
   `unique` does substantive work, record the category in which the
   universal property lives, the allowed morphisms, the chosen inputs, and
   the exact freedom the property removes.
+- **False-control gate:** Every forcing or uniqueness claim must name and
+  test at least two *false-control objects* where the claimed conclusion is
+  known to fail (for example: signed quasi-probabilities, tropical/Boolean
+  semirings, Spekkens/PR-box gbits, split `𝔥₃(𝕆_s)`, or `sSet` versus
+  `𝒮₂`), explicitly identifying the exact hypothesis each control violates.
+  An argument that also passes on a false control secretly proves too much
+  and is rejected on sight.
+- **Clean-room hinge reproof and adversarial fuzzing:** At red-leg gates,
+  reprove at least one load-bearing hinge in a clean room (given only the
+  statement and definitions, with no author proof), and pair fixed fixtures
+  in `examples/` with randomized adversarial counterexample search on
+  continuous or algebraic inequalities.
+- **Failure-mode-split red-legs and loop saturation:** Prefer two narrow
+  hostile reviewers over one generalist (e.g. Track A hunting false-control
+  leaks and adversarial counterexamples; Track B auditing primary-source
+  hypotheses and executing the clean-room hinge reproof). Stop once
+  additional passes stop adding mathematical signal, and record the exact
+  remaining open question for human or formal handoff.
 
 ## Session protocol
 
