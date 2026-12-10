@@ -63,14 +63,46 @@ until the destination-phase spec treats them.*
 ## Thread P (from roadmap §1.3)
 
 - **OP-8. Is Ω → probability monad an Aufhebung?** In any precise sense — or
-  does it attach to the ladder differently, or not at all? *Grade: conjectural.
-  Thread P3.*
+  does it attach to the ladder differently, or not at all? *Grade: resolved
+  (orthogonal Markov enrichment, not an Aufhebung; December 9, 2026;
+  `notes/thread-p-updating-and-controls.md`, W-0037). Thread P3.*
+  On `Set` (relative monad `FinSet -> Set`) and `𝒮₂`, the finite-support
+  probability distribution monad `D` preserves `∅` and `1` and commutes up
+  to natural isomorphism with all five `𝒮₂` modalities (`ʃ, ♭, ♯, □_open, ▷`),
+  **but is not an Aufhebung or modality**: `μ_X : D(D(X)) → D(X)` is
+  non-injective (`|X| ≥ 2`), `D(X × Y) ≇ D(X) × D(Y)` (fiber = classical
+  correlation), and `D(Ω) = [0,1]` exits `Ω`. Standing false controls
+  isolate what forces `[0,1]`: `D_{≤1}` breaks `∅`/`1`/causality; signed
+  quasi-probabilities (`FinStoch_±`) satisfy all Markov-category axioms and
+  break at conditionals (`[[1, −1], [1, 0]]`); Boolean/possibilistic
+  (`FinRel_total`, Fritz's `FinSetMulti`) passes Markov + all conditionals
+  (15/15 on `2×2`) and breaks only at cancellative/non-idempotent addition.
 - **OP-9. Markov-categorical vs quantum-monadic faces.** How do the two
   presentations of forced probability (Fritz/Cho–Jacobs synthetic probability;
-  Sati–Schreiber Quantum Monadology) relate formally? *Grade: open. Thread P3.*
+  Sati–Schreiber Quantum Monadology) relate formally? *Grade: resolved
+  (simplicial sub-doctrine vs. context-indexed Frobenius copy; December 9,
+  2026; `notes/thread-p-updating-and-controls.md`, W-0037). Thread P3.*
+  Universal affine broadcasting `Φ : K → K ⊗_max K` forces `K` to be a
+  finite-dimensional simplex (Barnum–Barrett–Leifer–Wilce 2007; elementary
+  iterated-tensor proof + Choi multiplicative-domain proof; blocked on
+  `𝔥₂(ℝ, ℂ, ℍ, 𝕆)` and the square gbit). Thus Markov categories house the
+  classical simplicial sub-doctrine with global `copy`, while Quantum
+  Monadology restores `copy`/`del` only on a classical measurement context
+  `W` via a Frobenius monad (encoding lifting/collapse, with Born
+  probabilities from the dagger/inner-product structure).
 - **OP-10. Goyal–Knuth–Skilling, categorically.** Does the complex-amplitude
   forcing derivation admit a clean Markov-categorical or dagger-categorical
-  restatement? *Grade: open. Thread P4.*
+  restatement? *Grade: narrowed (audited against 4 false controls; December 9,
+  2026; `notes/thread-p-updating-and-controls.md`, W-0037). Thread P4.*
+  Theorem 2 rules out a global Markov-categorical restatement. Among the
+  three 2D commutative associative real algebras `ℝ[u]/(u² = α)`
+  (`α ∈ {−1, 0, +1}`), multiplicative quadratic norm holds in all three;
+  split-complex fails both positivity of `N_{+1}` and faithfulness/zero-divisor-freeness
+  (`(1+j)(1−j)=0`), dual numbers fail faithfulness, **both `ℝ` and `ℍ`**
+  satisfy GKS's actual axioms (commutativity is assumed only for parallel
+  `⊕`, not series `⊙`) and are excluded only by the explicit `dim = 2` pair
+  postulate (unlike `W-0035`'s dynamic selection), and `𝕆` breaks
+  associativity of `⊙`.
 - **OP-11. One summit or two?** Are the Solèr/Hurwitz terminus of the codomain
   ladder and the Baez–Huerta brane-scan terminus of the geometric ladder
   formally the same fact or merely parallel? *Grade: conjectural — the central
@@ -389,6 +421,18 @@ sphere).*
   non-commutative thermal equilibrium time (`β = 1` KMS), but remains a
   reversible 1-parameter `*`-automorphism group (`σ_{-t} = σ_t^{-1}`); it
   does not supply irreversible becoming or measurement collapse.
+  **Thread P update (December 9, 2026; `notes/thread-p-updating-and-controls.md`,
+  W-0037):** Non-selective Peirce decoherence `Φ_{e_i}(ρ) = ∑ P(e_i)ρ`
+  supplies genuine irreversibility inside all four Euclidean Jordan
+  algebras `𝔥₃(ℝ, ℂ, ℍ, 𝕆)`: it is an idempotent projection with kernel
+  dimensions `(3, 6, 12, 24)` and strictly increases Jordan von Neumann
+  entropy `S(Φ(ρ)) > S(ρ)` whenever `ρ` has nonzero off-diagonal
+  coherence (4-line doubly-stochastic majorization proof + 10,000
+  adversarial trials), while exact Jordan–Petz Bayesian inversion
+  `ℛ_{ρ,ℰ}(Y) = P(ρ^{1/2}) ℰ†(P(σ^{-1/2})Y)` survives across all four
+  algebras (breaking on the non-self-dual square gbit and split `𝔥₃(𝕆_s)`).
+  What remains open for OP-22 is what selects the classical measurement
+  context `W` / frame `{e_i}` internally rather than externally.
 - **OP-23. Is the exceptional composition obstruction a shadow of the
   octonion associator?** Octonionic single-system possibility exists as
   the exceptional Jordan algebra 𝔥₃(𝕆). Barnum–Graydon–Wilce show that,

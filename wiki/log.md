@@ -749,3 +749,41 @@ choice), and renamed the Rosetta-table brief to
 `epics/epic-4-rosetta-table.md` with its seed table refreshed to include
 `W-0034`, `W-0006` (disposed), `W-0035`, and `W-0036`.
 
+## [2026-12-09] file | Epistemic harness upgrade & Thread P workstream (`W-0037`: OP-8, OP-9, OP-10, Updating/Petz)
+
+Codified three standing adversarial controls in `AGENTS.md` (false-control
+gate, statement-only clean-room hinge reproof + adversarial fuzzing,
+failure-mode-split red-legs + loop saturation) and filed `W-0037`
+(`notes/thread-p-updating-and-controls.md`, `examples/src/thread-p-updating.mjs`,
+6 exploratory checks in `examples/run.mjs`, `T-2026-12-09-A`): resolved `OP-8`
+(`D` orthogonal to the modal ladder, separated by `D_{≤1}`, `FinStoch_±`, and
+`FinRel_total` false controls), resolved `OP-9` (universal affine broadcasting
+forces Choquet simplices vs. Quantum Monadology context-indexed Frobenius copy),
+filled the blank "Updating on evidence" and `OP-22` irreversibility rows of
+`epics/epic-4-rosetta-table.md` (Peirce decoherence `ΔS > 0`, Jordan–Lüders
+filters, and exact unrotated Jordan–Petz Bayesian inversion surviving across
+all four `𝔥₃(ℝ, ℂ, ℍ, 𝕆)` vs. split `𝔥₃(𝕆_s)` and square gbit false controls;
+modularly rotated Petz isolating `𝔥₃(ℂ)` via `W-0035`), and audited `OP-10`
+(GKS against 4 false-control algebras). Filed as `draft` pending
+failure-mode-split blind red-leg audit.
+
+## [2026-12-09] promote | Failure-mode-split blind red-leg & promotion of `W-0037` (`reviews/thread-p-updating-red-leg.md`)
+
+Executed the new `AGENTS.md` failure-mode-split blind red-leg gate across two
+parallel reviewers: Track A (false-control/counterexample hunt: 1 Break, 8
+Underpriced) and Track B (statement-only clean-room reproof of Theorems 2 &
+3(b) + primary-source audit: 0 Breaks, 4 Underpriced; both hinges independently
+reproved with zero hidden hypotheses). Fixed all 1 Break (`D : Set -> Set` /
+relative monad `FinSet -> Set`) and 11 distinct Underpriced items in place:
+replaced hardcoded checks in Checks 1–2 with `boxOpen` + `isIso` + explicit
+`D_{≤1}` enumeration + exact rational vector/inner-product computations and
+`3×3` joint matrices; mixed non-CP transposition/conjugation into all 10,000
+Check 5 channels; added intrinsic non-self-duality check for `C_□` (Barker–Foran
+1976) and invoked split `𝔥₃(𝕆_s)` directly; added the 3-line non-associative
+Peirce equality lemma and fixed projection invertibility quantifiers; fixed the
+Rosetta-table "Stable homotopy" column mismatch; corrected Barnum–Hilgert →
+Alfsen–Shultz/Wilce, Petz/Wilde/JRSWW attributions, and GKS's `ℍ` exclusion
+(dimension-2 pair postulate rather than commutativity of `⊙`). Promoted
+`W-0037` to `Status: checked`. `core` 34/34, `exploratory` 61/61, `wiki lint`
+37 entries / 0 errors.
+

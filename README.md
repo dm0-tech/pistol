@@ -114,6 +114,14 @@ Bayes' rule; then He drew His pistol."*
   sequences, super-\(L_\infty\) certificates), and Urs Schreiber's vertical
   obstruction-chasing ladder (`The I8 Project`, W-0033), plus verification
   trade-offs relative to `pistol` (no change to decision N6).
+- [`notes/thread-p-updating-and-controls.md`](notes/thread-p-updating-and-controls.md) —
+  Thread P workstream (Dec 9, 2026; W-0037): `OP-8` orthogonality of the
+  distribution monad `D` to the modal ladder (with `D_{≤1}`, `FinStoch_±`,
+  and `FinRel_total` false controls), `OP-9` universal broadcasting forcing
+  Choquet simplices vs. Quantum Monadology, Peirce irreversibility and
+  exact Jordan–Lüders / Jordan–Petz Bayesian inversion across all four
+  `𝔥₃(ℝ, ℂ, ℍ, 𝕆)` vs. the non-self-dual square gbit, and `OP-10` GKS
+  audited against 4 false-control algebras.
 - [`AGENTS.md`](AGENTS.md) — the schema layer: standing instructions that
   make any agent a disciplined maintainer of the layers below (read first,
   every session).

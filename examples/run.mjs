@@ -28,6 +28,7 @@ import {
   quaternion8, compose, inverse, pAdicHeightCardinality,
 } from './src/stable.mjs';
 import * as Oct from './src/octonions.mjs';
+import * as ThreadP from './src/thread-p-updating.mjs';
 import * as G2 from './src/g2roots.mjs';
 import * as GuardedHinge from './src/guarded-hinge.mjs';
 import * as LinearBridge from './src/linear-bridge.mjs';
@@ -819,6 +820,26 @@ check('W-0035', 'Track 1B-2 (octonionic triality frequency law & KMS boundary): 
 
 check('W-0035', 'Track 1B-2 (Alfsen–Shultz dynamical correspondence): dim 𝔥₃(𝕂)₀ = dim Der(𝔥₃(𝕂)) holds uniquely for 𝕂 = ℂ (8 = 8 vs 5≠3, 14≠21, 26≠52), and ±ψ_a(b) = ±(i/2)[a,b] satisfy both axioms [ψ_a,ψ_b] = −[L_a,L_b] and ψ_a(a) = 0 over exact ℚ',
   () => PostLob.checkAlfsenShultzDynamicalCorrespondence().ok);
+
+section('exploratory', '— Thread P workstream: OP-8/OP-9/OP-10, Jordan–Lüders & Petz updating, and standing false controls (W-0037) —');
+
+check('W-0037', 'OP-8 (distribution monad D vs modal ladder + 3 false controls): D preserves ∅, 1 and commutes with ʃ, ♭, ♯, □_open, ▷ on 𝒮₂ (exact isIso), fails idempotency and binary products (correlation), copy-natural iff Dirac; D_{≤1} breaks ∅/1/del, FinStoch_± breaks conditionals, and FinRel_total has all 15 conditionals on 2×2 with idempotent +',
+  () => ThreadP.checkOP8DistributionMonadAndFalseControls().ok);
+
+check('W-0037', 'OP-9 (universal affine broadcasting forces finite-dim simplex): non-unique pure-state decompositions block affine broadcasting on h₂(ℝ, ℂ, ℍ, 𝕆) (1/2 ≠ 1/4) and the square gbit (1/2 ≠ 0) via exact rational inner products, while simplex Δ₂ broadcasts uniquely via 3×3 diagonal joint',
+  () => ThreadP.checkOP9NoBroadcastingForcesSimplex().ok);
+
+check('W-0037', 'Freudenthal cubic & Cayley–Hamilton in 27-dim 𝔥₃(𝕆) over exact ℚ: closed-form det(X) matches Newton identity and X³ − Tr(X)X² + S₂(X)X − det(X)I = 0 vanishes identically on 20 random octonionic matrices',
+  () => ThreadP.checkFreudenthalCubicAndCayleyHamilton().ok);
+
+check('W-0037', 'Updating row & OP-22 (Peirce irreversibility + Jordan–Lüders filters across 𝔥₃(ℝ, ℂ, ℍ, 𝕆)): exact Peirce kernel dims (3, 6, 12, 24), strict entropy increase ΔS > 0 across 10,000 random states via P(e_i), and 10,000 adversarial Lüders filter trials preserve positivity/trace with non-vacuous repeatability and non-commutativity witnesses',
+  () => ThreadP.checkJordanLudersAndPeirceIrreversibility().ok);
+
+check('W-0037', 'Updating row & false controls (Jordan–Petz Bayesian inversion across 𝔥₃(ℝ, ℂ, ℍ, 𝕆) vs square gbit & split 𝔥₃(𝕆_s)): exact prior recovery R_{ρ,E}(E(ρ)) = ρ, positivity, and trace preservation across 10,000 random non-self-adjoint & non-CP channels (mutation rejected); square gbit intrinsically non-self-dual (E†(1,1,1) = (2,0,1) ∉ C_□) and split 𝔥₃(𝕆_s) nilpotent',
+  () => ThreadP.checkJordanPetzRecoveryAndFalseControls().ok);
+
+check('W-0037', 'OP-10 (Goyal–Knuth–Skilling pair-amplitude forcing vs 4 false controls): multiplicative norm holds on all three 2D commutative algebras (ℂ, split-complex, dual); split-complex fails positivity & zero-divisor-freeness, dual fails faithfulness, ℝ & ℍ satisfy S1–S5 and are excluded only by dim=2, and 𝕆 breaks associativity',
+  () => ThreadP.checkOP10GKSAndFalseControls().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;
