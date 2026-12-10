@@ -817,3 +817,22 @@ returned 0 Breaks / 0 Underpriced. Closed A-U8 and promoted `W-0038` to
 `checked`; no unresolved assumption remains beyond the numerical scope stated
 in the artifacts.
 
+## [2026-12-09] audit | Close the `W-0038` component-mutation gap
+
+The prior exact counterexample was not coupled tightly enough to Check 5:
+restoring entrywise conjugation in both the forward map and implemented
+adjoint still left the full check green. Commit `11bb29a` now constructs the
+channel from one shared component array and certifies every admitted
+component separately on the exact rank-one quaternionic boundary witness
+before averaging. The gate checks positivity, trace preservation via the
+adjoint, and the adjoint identity; the legacy conjugation entry fails.
+
+An authorship-blind Cursor general-purpose reviewer
+(`8d25c722-e09c-49b2-a1cb-ecacc1306d53`) ran the focused 10,000-trial check,
+the `61/61` exploratory suite, and an actual mutation inserting conjugation
+as both fields of the shared component entry. Check 5 failed with
+`channel component failed boundary certification:
+legacy-entrywise-conjugation`; the worktree was restored clean. Result:
+0 Breaks, 0 Underpriced, 1 wording Preference fixed. The remaining
+faithful-interior randomized scope is unchanged and explicit.
+

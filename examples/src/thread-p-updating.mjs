@@ -861,8 +861,8 @@ export function checkJordanPetzRecoveryAndFalseControls() {
             boundaryComponentCertifications++;
           }
 
-          // Mutation control: restoring entrywise conjugation in BOTH the
-          // forward map and adjoint must fail the same component gate.
+          // Mutation control: restoring entrywise conjugation in BOTH fields
+          // of a component entry (forward map and adjoint) must fail the gate.
           const legacyConjugationComponent = {
             name: 'legacy-entrywise-conjugation',
             apply: applyConjT,

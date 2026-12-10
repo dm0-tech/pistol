@@ -2,7 +2,7 @@
 
 - **ID:** W-0038
 - **Provenance:** llm-derived
-- **Verification:** machine-computed (exact rational quaternionic witness in `examples/src/thread-p-updating.mjs`); red-legged (`reviews/thread-p-updating-red-leg.md`: statement-only coordinate rederivation and independent boundary/channel attack; reviewed commits `ee7ce4f`, `67afac6`; 0 Breaks, 2 Underpriced fixed, re-review 0 Breaks / 0 Underpriced)
+- **Verification:** machine-computed (exact rational quaternionic witness and component-wise mutation gate in `examples/src/thread-p-updating.mjs`); red-legged (`reviews/thread-p-updating-red-leg.md`: statement-only coordinate rederivation, independent boundary/channel attack, and actual-component mutation experiment; reviewed commits `ee7ce4f`, `67afac6`, `11bb29a`; 0 Breaks, 2 Underpriced fixed, re-review and mutation follow-up 0 Breaks / 0 Underpriced)
 - **Grade:** established
 - **Sources:** none
 - **Transcript:** T-2026-12-09-B
@@ -36,7 +36,10 @@ in order to claim non-completely-positive coverage.  The random full-rank
 inputs did not expose this boundary failure.  The corrected check keeps this
 rank-one witness as a deterministic regression, uses certified positive
 channels uniformly across all four algebras, and tests the positive non-CP
-case separately with complex matrix transposition.
+case separately with complex matrix transposition. The regression gate now
+certifies every admitted channel component separately on this boundary
+witness before averaging; inserting conjugation into the actual component
+array with conjugation as both forward and adjoint fields fails the check.
 
 ## Evidence, scoped
 
@@ -48,8 +51,13 @@ case separately with complex matrix transposition.
   columns of W-0037.
 - **Depends on:** Self-duality of finite-dimensional Euclidean Jordan cones.
 - **Evidence, with scope:** Exact rational code checks \(X^2=3X\) and
-  \(\langle X,\overline X\rangle=-3\).  An independent integer-quaternion
-  calculation checks \(\overline Xv=-v\).
+  \(\langle X,\overline X\rangle=-3\). An independent integer-quaternion
+  calculation checks \(\overline Xv=-v\). Check 5 converts this
+  \(0,\pm1\)-valued witness losslessly to floating point, certifies each
+  admitted component's positivity, trace preservation, and implemented
+  adjoint on it, and rejects the legacy component; an independent reviewer
+  also inserted that component into the actual shared array and observed
+  the gate fail.
 - **Additional bridge or choice:** None for the counterexample; embedding
   \(\mathbb H\subset\mathbb O\) transports the same matrix to the Albert
   algebra.
@@ -72,3 +80,7 @@ repository coordinates would upgrade this correction to red-legged.
 - 2026-12-09 — targeted correction review independently rederived the
   quaternionic coordinates and octonionic embedding; promoted to `checked`
   after both reviewers reported 0 Breaks / 0 Underpriced on re-review.
+- 2026-12-09 — mutation follow-up closed the regression gap: component-wise
+  boundary certification rejects conjugation restored as both forward and
+  adjoint fields; independent insertion into the actual component array
+  failed as intended (0 Breaks, 0 Underpriced).

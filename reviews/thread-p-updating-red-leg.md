@@ -107,3 +107,28 @@ general-purpose agent `d3ba895c-fe5d-4ca2-ba70-2f77b2987c1d`
 positivity hypothesis; the false computational component remains filed as
 W-0038.  No unresolved assumption remains beyond the numerical trials'
 explicit faithful-interior scope.
+
+### Mutation-gap follow-up — 2026-12-09
+
+*Reviewed commit:* `11bb29a` (component-wise boundary gate).
+*Reviewer/tool identity:* Cursor general-purpose reviewer
+`8d25c722-e09c-49b2-a1cb-ecacc1306d53`.
+
+The prior correction proved that entrywise conjugation was not positive, but
+its Check 5 mutation still passed when the old component was restored in
+both the forward and adjoint implementations. The repair makes the actual
+channel from one shared array of component entries and certifies every
+admitted component separately on W-0038's rank-one quaternionic boundary
+witness. The gate checks positivity, trace preservation through the
+implemented adjoint, and the adjoint identity before averaging, so an
+interior-state mixture cannot hide a bad summand.
+
+The authorship-blind reviewer ran the focused 10,000-trial check and the full
+exploratory suite (`61/61`), then temporarily inserted the legacy
+conjugation entry into the actual shared component array with conjugation as
+both its forward and adjoint fields. Check 5 failed with
+`channel component failed boundary certification:
+legacy-entrywise-conjugation`; the reviewer restored a clean worktree.
+Result: **0 Breaks, 0 Underpriced, 1 wording Preference**, repaired by
+describing one component array with forward/adjoint fields rather than two
+literal lists. The remaining numerical scope is unchanged and explicit.
