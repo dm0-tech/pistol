@@ -957,10 +957,19 @@ export function checkJordanPetzRecoveryAndFalseControls() {
   // from post-lob.mjs (X != 0, X^2 = 0 in split h_3(O_s), verified over exact Q).
   const splitAlbertHasNilpotent = checkEuclideanConeScalingVsSplitAlbert().ok;
 
-  // The Choi matrix of complex transposition is the swap operator F.
-  // On the unnormalised antisymmetric vector |01>-|10>, <psi|F|psi>=-2,
-  // so this separately tested positive channel is not completely positive.
-  const complexTransposeChoiAntisymmetricValue = -2;
+  // Construct the Choi matrix of complex transposition: the swap F with
+  // F|ab> = |ba>.  Its expectation on the unnormalised antisymmetric
+  // vector |01>-|10> is negative, certifying that the separately tested
+  // positive channel is not completely positive.
+  const transposeChoi = Array.from({ length: 4 }, () => Array(4).fill(0));
+  for (let a = 0; a < 2; a++) {
+    for (let b = 0; b < 2; b++) transposeChoi[2 * b + a][2 * a + b] = 1;
+  }
+  const antisymmetric = [0, 1, -1, 0];
+  const choiOnAntisymmetric = transposeChoi.map(row =>
+    row.reduce((sum, value, j) => sum + value * antisymmetric[j], 0));
+  const complexTransposeChoiAntisymmetricValue =
+    antisymmetric.reduce((sum, value, i) => sum + value * choiOnAntisymmetric[i], 0);
   const complexTransposeIsNonCP = complexTransposeChoiAntisymmetricValue < 0;
 
   return {
