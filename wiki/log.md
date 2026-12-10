@@ -787,6 +787,55 @@ Alfsen–Shultz/Wilce, Petz/Wilde/JRSWW attributions, and GKS's `ℍ` exclusion
 `W-0037` to `Status: checked`. `core` 34/34, `exploratory` 61/61, `wiki lint`
 37 entries / 0 errors.
 
+## [2026-12-09] file | `W-0038` correction to `W-0037` Jordan–Petz evidence
+
+Reopened `reviews/thread-p-updating-red-leg.md` A-U8 after the exact
+quaternionic witness \(v=(1,i,j)^T\), \(X=vv^*\) showed \(X^2=3X\) but
+\(\langle X,\bar X\rangle=-3\): entrywise conjugation is not positive on
+`𝔥₃(ℍ)` or its embedded copy in `𝔥₃(𝕆)`. Filed the refutation as `W-0038`
+(`T-2026-12-09-B`), replaced the affected Check 5 family with 10,000
+certified-positive non-self-adjoint channels, and isolated 2,500 positive
+non-CP complex-transposition trials with a Choi antisymmetric witness.
+Theorem 3(b)'s clean-room proof under its stated positivity hypothesis is
+unchanged. Exploratory 61/61 and wiki lint 38 entries / 0 errors before the
+targeted correction review. Owner should inspect the exact rank-one witness,
+the replacement-channel hypotheses, and the separation of positive from
+non-CP evidence.
+
+## [2026-12-09] audit | Close `W-0038` correction and `W-0037` A-U8
+
+Ran two independent targeted reviewers against commits `ee7ce4f` and
+`67afac6`: boundary/channel attack (0 Breaks, 1 Underpriced) and statement-only
+witness rederivation + Choi audit (0 Breaks, 1 Underpriced). Both independently
+confirmed \(X^2=3X\), \(\bar Xv=-v\), the `𝔥₃(𝕆)` embedding, positivity/TP and
+adjoints of the replacement channels, and complex transposition's positive
+non-CP boundary. Fixed both evidence-scope findings: labels now distinguish
+the theorem from 10,000 faithful-interior numerical trials with one
+non-self-adjoint witness per algebra, and Check 5 constructs the swap Choi
+matrix rather than hardcoding \(-2\). Both reviewers re-ran their attacks and
+returned 0 Breaks / 0 Underpriced. Closed A-U8 and promoted `W-0038` to
+`checked`; no unresolved assumption remains beyond the numerical scope stated
+in the artifacts.
+
+## [2026-12-09] audit | Close the `W-0038` component-mutation gap
+
+The prior exact counterexample was not coupled tightly enough to Check 5:
+restoring entrywise conjugation in both the forward map and implemented
+adjoint still left the full check green. Commit `11bb29a` now constructs the
+channel from one shared component array and certifies every admitted
+component separately on the exact rank-one quaternionic boundary witness
+before averaging. The gate checks positivity, trace preservation via the
+adjoint, and the adjoint identity; the legacy conjugation entry fails.
+
+An authorship-blind Cursor general-purpose reviewer
+(`8d25c722-e09c-49b2-a1cb-ecacc1306d53`) ran the focused 10,000-trial check,
+the `61/61` exploratory suite, and an actual mutation inserting conjugation
+as both fields of the shared component entry. Check 5 failed with
+`channel component failed boundary certification:
+legacy-entrywise-conjugation`; the worktree was restored clean. Result:
+0 Breaks, 0 Underpriced, 1 wording Preference fixed. The remaining
+faithful-interior randomized scope is unchanged and explicit.
+
 ## [2026-12-09] file | Clarify the wager and test intrinsic direction at the real rung (`W-0007`, `OP-17`, `OP-22`)
 
 Recorded the owner's clarified wager in `T-2026-12-09-C`: a minimal
