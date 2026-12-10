@@ -9,6 +9,7 @@ const det2 = A => A[0][0] * A[1][1] - A[0][1] * A[1][0];
 const trace2 = A => A[0][0] + A[1][1];
 const neg2 = A => A.map(row => row.map(x => -x));
 const add2 = (A, B) => A.map((row, i) => row.map((x, j) => x + B[i][j]));
+const eq2 = (A, B) => A.every((row, i) => row.every((x, j) => x === B[i][j]));
 
 const spinorSquare = ([a, b]) => [[a * a, a * b], [a * b, b * b]];
 
@@ -42,12 +43,20 @@ export function checkRealSpinorSquareAndControls() {
 
   // Q_-(s)=-Q_+(s) selects the opposite trace sheet.  Negation on V
   // preserves det in dimension 2 and intertwines the two presentations.
-  // They differ only after time-orientation-preserving maps are required.
+  // Even a proper Lorentz map can do this if it reverses time: for
+  // R=diag(1,-1), beta(A)=-R A R^T has determinant +1 as a map on V and
+  // beta Q(s)=Q_-(Rs).  SO_0(2,1)/cone-preserving maps exclude it.
   const signControlIntertwinedByNegation = spinors.every(s => {
     const Q = spinorSquare(s);
     const minusQ = neg2(Q);
     return det2(minusQ) === det2(Q) && trace2(minusQ) < 0;
   });
+  const properTimeReversingControl = spinors.every(([a, b]) => {
+    const Q = spinorSquare([a, b]);
+    const betaQ = [[-Q[0][0], Q[0][1]], [Q[1][0], -Q[1][1]]];
+    return eq2(betaQ, neg2(spinorSquare([a, -b])));
+  });
+  const properVectorMapDeterminant = (-1) * 1 * (-1);
 
   // Merely reading one ternary relation in three directions does not
   // select a structure: a+b=c iff c-a=b iff c-b=a in both Z/2 and Z/3.
@@ -66,6 +75,8 @@ export function checkRealSpinorSquareAndControls() {
       sumsAreCausal &&
       mixedBracketDetTimesFour === -1 &&
       signControlIntertwinedByNegation &&
+      properTimeReversingControl &&
+      properVectorMapDeterminant === 1 &&
       ternaryReadingsDoNotSelect,
     spinorFixtures: spinors.length,
     mixedBracketDetTimesFour,

@@ -2,11 +2,11 @@
 
 - **ID:** W-0007
 - **Provenance:** human-conjecture (the ternary form and the triality hope) + llm-derived (the three candidate typings)
-- **Verification:** machine-computed (the rung-0 shadow, `examples/run.mjs` [0.10], and exact real-rung spinor-square fixtures, `examples/run.mjs` [W-0007]); source-audited (the real-rung matrix model and spinor bracket against Baez–Huerta §3; compact Spin(8) control against Baez 2002 §4.1); unverified (the summit typing and intrinsic-time interpretation)
+- **Verification:** machine-computed (the rung-0 shadow, `examples/run.mjs` [0.10], and exact real-rung spinor-square fixtures, `examples/run.mjs` [W-0007]); source-audited (the real-rung matrix model and spinor bracket against Baez–Huerta §3; compact Spin(8) control against Baez 2002 §2.4); red-legged (`reviews/intrinsic-becoming-real-rung-red-leg.md`: two Breaks and four Underpriced findings repaired); unverified (the summit typing and intrinsic-time interpretation)
 - **Grade:** conjectural
-- **Sources:** Baez–Huerta, *Division Algebras and Supersymmetry I–II* (arXiv:0909.0551, 1003.3436) — the spinor–spinor–vector trilinears in d = 3, 4, 6, 10 and the 3-ψ identity; Baez, *The Octonions* (arXiv:math/0105155), §4.1 — the three 8-dimensional Spin(8) representations and triality; Adams, *Lectures on Exceptional Lie Groups* — Spin(8) triality, E8's trivial outer automorphism group; Barton–Sudbery (math/0203010) — magic square via triality; spec Prop 0.10 (Ω_𝒮), Cor 1.2 (unity of opposites)
+- **Sources:** Baez–Huerta, *Division Algebras and Supersymmetry I–II* (arXiv:0909.0551, 1003.3436) — the Lorentzian same-chirality spinor brackets in d = 3, 4, 6, 10 and the 3-ψ identity; Baez, *The Octonions* (arXiv:math/0105155), §2.4 — the compact Spin(8) invariant trilinear, three 8-dimensional representations, and triality; Adams, *Lectures on Exceptional Lie Groups* — Spin(8) triality, E8's trivial outer automorphism group; Barton–Sudbery (math/0203010) — magic square via triality; spec Prop 0.10 (Ω_𝒮), Cor 1.2 (unity of opposites)
 - **Transcript:** T-2026-08-20-A; T-2026-12-09-C
-- **Cross-refs:** OP-17 (this entry's promotable core); OP-13, OP-14, OP-16, OP-22; S7, S9, S15, S17; W-0002, W-0003, W-0006; spec `00-level-0.md` Prop 0.10, `01-level-1.md` Cor 1.2; `notes/direction-review-2026-08-20.md` §5; `notes/intrinsic-becoming-real-rung.md`; `examples/src/intrinsic-becoming.mjs`
+- **Cross-refs:** OP-17 (this entry's promotable core); OP-13, OP-14, OP-16, OP-22; S7, S9, S15, S17; W-0002, W-0003, W-0006; spec `00-level-0.md` Prop 0.10, `01-level-1.md` Cor 1.2; `notes/direction-review-2026-08-20.md` §5; `notes/intrinsic-becoming-real-rung.md`; `reviews/intrinsic-becoming-real-rung-red-leg.md`; `examples/src/intrinsic-becoming.mjs`
 - **Status:** draft
 
 ## Statement
@@ -44,16 +44,20 @@ owned):**
    fully faithful functor in the middle and is not thereby an outer level.
    The owner's "mirror the ascent" is a candidate pattern across these
    distinct triples, not a theorem that they are instances of one form.
-3. **The summit typing (the promotable core).** In d = 3, 4, 6, 10 the
-   division-algebra trilinear pairs two spinor representations into the
-   vector: at the octonionic rung, 8ₛ ⊗ 8꜀ → 8ᵥ, with the 3-ψ identity
-   making the super-bracket {Q, Q} = P consistent (Baez–Huerta) and
-   generating the brane-scan cocycles (OP-14, S15). Read against the
-   proposal: **two spinorial inputs whose bracket is a translation
-   vector.** Calling that vector “the becoming” is an interpretation; the
-   bracket supplies neither an event that happens nor a time orientation.
-   Spin(8) triality (S7) is the stronger S₃ candidate making the three
-   representation roles exchangeable — distinct from merely reading one
+3. **The summit typing (the promotable core).** In Lorentzian d = 3, 4, 6,
+   10, the division-algebra construction gives same-chirality brackets
+   \(S_\pm\otimes S_\pm\to V\); at d = 10 these are
+   16-dimensional real spinors and a 10-dimensional vector module. The
+   3-ψ identity makes the super-bracket {Q, Q} = P consistent
+   (Baez–Huerta) and generates the brane-scan cocycles (OP-14, S15). Read
+   against the proposal: **two spinorial inputs whose bracket is a
+   translation vector.** Calling that vector “the becoming” is an
+   interpretation; the bracket supplies neither an event that happens nor
+   a time orientation. Separately, compact Spin(8) has the invariant
+   trilinear \(8_v\otimes8_s\otimes8_c\to\mathbb R\), whose outer \(S_3\)
+   permutes the three representation classes. That triality (S7) is the
+   stronger S₃ candidate making three roles exchangeable; it is not the
+   d = 10 Lorentzian bracket and is distinct from merely reading one
    relation as source, operation, and target. Sub-conjecture (the
    symmetrization ladder): outer-shape triple (F, H distinct, rungs 0–1) →
    ambidexterity (F ≅ H, the linear turn, W-0006's regime) → triality
@@ -70,16 +74,19 @@ half-polarized bracket, the diagonal square is
 Q(s)=ss^T.
 \]
 Every nonzero square is a positive-trace null vector, and finite sums fill
-the positive-semidefinite causal cone. The calculation therefore supplies a
-candidate *direction*. It does not supply execution, duration, an event, or
-an initial condition.
+the positive-semidefinite cone. The sourced Lorentzian structure plus this
+calculation therefore supplies a candidate causal cone, not a derivation of
+temporal direction. It does not supply execution, duration, an event, or an
+initial condition.
 
 The sign control is decisive: \(Q_-(s)=-ss^T\) selects the opposite sheet,
 and \(A\mapsto-A\) is an isometry of the unoriented quadratic space
-intertwining the two. They differ only after cone-preserving morphisms are
-required, which already supplies a time orientation. The compact Spin(8)
-control also fails to reproduce this result without extra identifications
-and Lorentzian signature. Finally, the three readings of \(a+b=c\) occur
+intertwining the two. They remain equivalent under proper but
+time-reversing Lorentz maps; they differ only after \(SO_0(2,1)\), or
+equivalently cone-preserving Spin-induced morphisms, are required, which
+already supplies a time orientation. The compact Spin(8) control narrowly
+shows that triality alone does not reproduce this result without extra
+identifications and Lorentzian signature. Finally, the three readings of \(a+b=c\) occur
 over both \(\mathbb Z/2\) and \(\mathbb Z/3\), so ternary readability alone
 cannot select a structure. These controls narrow, rather than establish,
 the intrinsic-time interpretation.
@@ -154,3 +161,11 @@ strength (machine-computed / established-but-unspliced / conjectural).
   determinant-preserving sign flip shows that naming the sheet “future”
   still borrows a time orientation; added compact Spin(8) and
   \(\mathbb Z/2\) versus \(\mathbb Z/3\) false controls and exact fixtures.
+- 2026-12-09 — authorship-blind red-leg review of commit `95d6fc5`
+  (`reviews/intrinsic-becoming-real-rung-red-leg.md`) independently
+  rederived the real-rung algebra and found two Breaks and four Underpriced
+  items: separated the Lorentzian d = 10 bracket from compact Spin(8)
+  triality, corrected Baez §4.1 to §2.4, typed the sign equivalence through
+  the proper time-reversing component versus \(SO_0(2,1)\), narrowed the
+  fixture and Spin(8) claims, and separated sourced inputs from derived
+  cone facts.

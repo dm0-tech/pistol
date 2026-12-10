@@ -30,6 +30,8 @@ extra structure.
 Source: Baez and Huerta, “Division Algebras and Supersymmetry I,”
 [arXiv:0909.0551v3](https://arxiv.org/abs/0909.0551), §3, especially the
 matrix model, \(g(A,A)=-\det A\), and Proposition 9's two spinor brackets.
+The Lorentzian brackets here are not the compact Spin(8) triality
+trilinear discussed in §4 below.
 
 ## 2. What the square actually proves
 
@@ -67,13 +69,31 @@ It selects the negative-trace null sheet.  The map \(A\mapsto-A\) preserves
 \(\det A\), hence is an isometry of the underlying unoriented quadratic
 space, and it intertwines \(Q\) with \(Q_-\).
 
+More precisely, take objects to be triples \((S,V,Q)\) with the stated
+quadratic form on \(V\), and an isomorphism to be a pair
+\((\alpha,\beta)\) satisfying \(\beta Q=Q'\alpha\), with \(\beta\) an
+isometry.  Then \((\mathrm{id}_S,-\mathrm{id}_V)\) identifies \(Q\) with
+\(Q_-\) when all of \(O(2,1)\) is allowed.  The vector map
+\(-\mathrm{id}_V\) is time-reversing and has determinant \(-1\).  Even
+restricting to proper Lorentz maps is insufficient: for
+\(R=\operatorname{diag}(1,-1)\) on \(S\),
+\[
+\alpha(s)=Rs,\qquad \beta(A)=-RAR^T
+\]
+has \(\det(\beta)=+1\), reverses the trace sheet, and obeys
+\(\beta Q=Q_-\alpha\).  It lies outside the orthochronous identity
+component.
+
 Therefore:
 
 - with quadratic spaces and all \(O(2,1)\)-isometries as the allowed
   morphisms, the two squares are equivalent;
-- with time-oriented Minkowski spaces and cone-preserving morphisms, they
-  are inequivalent—but that category has already supplied the orientation
-  that calls one sheet future.
+- they remain equivalent if one fixes spatial orientation but permits the
+  time-reversing component of \(SO(2,1)\);
+- with \(SO_0(2,1)\), equivalently proper orthochronous/cone-preserving
+  vector morphisms and their Spin lifts, they are inequivalent—but that
+  category has already supplied the orientation that calls one sheet
+  future.
 
 The real square canonically supplies a *pair of opposite cone choices up to
 unoriented equivalence*.  It does not by itself name one “future.”  This is
@@ -90,14 +110,17 @@ it earns.
    fixed group; the outer \(S_3\) permutes their isomorphism classes.  An
    identification of a spinor module with the vector module is additional
    data, and the Euclidean vector norm has no nonzero null vectors.  Triality
-   is therefore not, by itself, the real-rung causal-square result.  See
+   is therefore not, by itself, the real-rung causal-square result.  This is
+   a control only against the claim “three triality roles produce causality,”
+   not a like-for-like replacement for the Lorentzian same-chirality bracket.
+   See
    Baez, “The Octonions,”
-   [arXiv:math/0105155](https://arxiv.org/abs/math/0105155), §4.1.
+   [arXiv:math/0105155](https://arxiv.org/abs/math/0105155), §2.4.
 2. **Three readable slots.**  The relation \(a+b=c\) can be read as
    \(a+b=c\), \(c-a=b\), or \(c-b=a\) in both \(\mathbb Z/2\) and
-   \(\mathbb Z/3\).  The machine fixture exhausts both finite relations.
-   Three mutually recoverable roles do not select a unique ambient
-   structure.
+   \(\mathbb Z/3\).  In fact these rearrangements agree in every group; the
+   machine fixture merely exhausts two inequivalent finite examples.  Three
+   mutually recoverable roles do not select a unique ambient structure.
 
 The first control violates Lorentzian signature and a chosen identification
 of the three modules.  The second violates almost every geometric hypothesis:
@@ -106,20 +129,23 @@ also “proves” either control is the desired geometry, it has proved too much
 
 ## 5. Scoped outcome
 
-**Supplied by the calculation:** a Lorentzian quadratic space; a
-\(\operatorname{Spin}(2,1)\)-equivariant diagonal square; a rank-one null
-sheet; and, after finite positive summation, one of two opposite causal
-cones.
+**Input from the sourced construction:** the Lorentzian quadratic space,
+the spinor representation, and its equivariant bracket.
+
+**Derived by the calculation:** the diagonal square's rank-one null-sheet
+image and, after finite positive summation, the corresponding
+positive-semidefinite cone.  Calling this cone temporal is not part of the
+derivation.
 
 **Borrowed by an interpretation:** which sheet is future; a duration
 parameter; an event or transition; an executor; an initial condition; and
 the claim that the cone is actuality rather than a representation of
 allowed vectors.
 
-So the real rung is a useful candidate mechanism for *direction once an
-orientation policy is fixed*.  It is not yet a mechanism of execution,
+So the real rung is a useful candidate for a distinguished causal cone
+*once an orientation policy is fixed*.  It is not yet a mechanism of execution,
 duration, or event, and it does not select a unique geometry.  Its strongest
 result for the repo's wager is negative but informative: the spinor square
-exhibits how a causal direction can arise algebraically while the sign
+exhibits how a causal cone can arise algebraically while the sign
 control pinpoints the residual choice that a genuine intrinsic-time argument
 must remove without putting it into the allowed morphisms.

@@ -809,3 +809,20 @@ The result tests direction, not execution, duration, or event. Owner should
 inspect the equivalence policy and this scoped negative conclusion at the
 next phase-exit review.
 
+## [2026-12-09] audit | Authorship-blind red-leg of the real-rung intrinsic-becoming pilot (`W-0007`)
+
+A Cursor general-purpose reviewer independently rederived the real-rung
+hinge from commit `95d6fc5` and attacked sign equivalence, compact Spin(8),
+source accuracy, fixture scope, and interpretive overclaim. The report
+`reviews/intrinsic-becoming-real-rung-red-leg.md` returned 2 Breaks, 4
+Underpriced findings, and 1 Preference. Repaired all findings: separated
+the d = 10 Lorentzian same-chirality bracket from the compact Spin(8)
+trilinear; corrected Baez, *The Octonions* §4.1 to §2.4; typed the sign
+control through \(O(2,1)\), the proper time-reversing component, and
+\(SO_0(2,1)\); added an exact proper time-reversing intertwiner fixture;
+narrowed finite checks to sampled identities; separated sourced Lorentzian
+inputs from derived cone facts; and scoped the two false controls to the
+hypotheses they violate. Remaining assumptions: the wager does not yet
+select an equivalence policy, temporal interpretation, or execution
+mechanism.
+
