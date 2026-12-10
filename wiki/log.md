@@ -802,3 +802,18 @@ targeted correction review. Owner should inspect the exact rank-one witness,
 the replacement-channel hypotheses, and the separation of positive from
 non-CP evidence.
 
+## [2026-12-09] audit | Close `W-0038` correction and `W-0037` A-U8
+
+Ran two independent targeted reviewers against commits `ee7ce4f` and
+`67afac6`: boundary/channel attack (0 Breaks, 1 Underpriced) and statement-only
+witness rederivation + Choi audit (0 Breaks, 1 Underpriced). Both independently
+confirmed \(X^2=3X\), \(\bar Xv=-v\), the `𝔥₃(𝕆)` embedding, positivity/TP and
+adjoints of the replacement channels, and complex transposition's positive
+non-CP boundary. Fixed both evidence-scope findings: labels now distinguish
+the theorem from 10,000 faithful-interior numerical trials with one
+non-self-adjoint witness per algebra, and Check 5 constructs the swap Choi
+matrix rather than hardcoding \(-2\). Both reviewers re-ran their attacks and
+returned 0 Breaks / 0 Underpriced. Closed A-U8 and promoted `W-0038` to
+`checked`; no unresolved assumption remains beyond the numerical scope stated
+in the artifacts.
+

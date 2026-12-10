@@ -77,5 +77,33 @@ Positive non-complete-positivity is tested separately by complex matrix
 transposition, whose Choi swap operator has value \(-2\) on the
 unnormalized antisymmetric vector \(|01\rangle-|10\rangle\).
 
-**Status:** replacement code and evidence labels implemented; A-U8 remains
-open until two targeted independent correction reviews are recorded below.
+### Targeted correction reviews
+
+*Reviewed commits:* `ee7ce4f` (replacement implementation) and `67afac6`
+(review dispositions).
+*Reviewer/tool identities:* Cursor general-purpose agent
+`6ad0b4b5-2d41-4fca-af43-c94751d8da1b` (boundary/channel attack) and Cursor
+general-purpose agent `d3ba895c-fe5d-4ca2-ba70-2f77b2987c1d`
+(statement-only witness rederivation and Choi audit).
+
+- **Track C — boundary/channel attack:** 0 Breaks, 1 Underpriced.  Confirmed
+  positivity, trace preservation, implemented adjoints, and faithful outputs
+  for the replacement family, and confirmed the quaternionic witness embeds
+  in the Albert algebra.  Found that the labels called all 10,000 channels
+  non-self-adjoint and the numerical recovery exact, although the code checked
+  one non-self-adjoint witness per algebra at tolerance \(10^{-7}\).
+- **Track D — clean-room witness and Choi audit:** 0 Breaks, 1 Underpriced.
+  Independently recovered repository coordinates
+  \(x_1=-k,x_2=j,x_3=-i\), derived \(X^2=3X\) and
+  \(\bar Xv=-v\), verified the octonionic embedding and the transpose Petz
+  formula, but found the Choi value \(-2\) hardcoded rather than computed.
+- **Dispositions:** Evidence labels now say “faithful-interior numerical
+  trials” and record one non-self-adjoint witness per algebra.  Check 5 now
+  constructs the swap Choi matrix and computes its expectation on
+  \(|01\rangle-|10\rangle\).  Both reviewers re-ran their assigned attack
+  against the dispositions and reported **0 Breaks, 0 Underpriced**.
+
+**Status:** A-U8 closed by correction.  The theorem survives under its stated
+positivity hypothesis; the false computational component remains filed as
+W-0038.  No unresolved assumption remains beyond the numerical trials'
+explicit faithful-interior scope.

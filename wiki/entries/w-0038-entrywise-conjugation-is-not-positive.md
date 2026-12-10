@@ -2,12 +2,12 @@
 
 - **ID:** W-0038
 - **Provenance:** llm-derived
-- **Verification:** machine-computed (exact rational quaternionic witness in `examples/src/thread-p-updating.mjs`); llm-checked (independent direct quaternion calculation); correction red-leg pending
+- **Verification:** machine-computed (exact rational quaternionic witness in `examples/src/thread-p-updating.mjs`); red-legged (`reviews/thread-p-updating-red-leg.md`: statement-only coordinate rederivation and independent boundary/channel attack; reviewed commits `ee7ce4f`, `67afac6`; 0 Breaks, 2 Underpriced fixed, re-review 0 Breaks / 0 Underpriced)
 - **Grade:** established
 - **Sources:** none
 - **Transcript:** T-2026-12-09-B
 - **Cross-refs:** W-0037 Theorem 3(b); `examples/run.mjs` [W-0037]; `reviews/thread-p-updating-red-leg.md` A-U8
-- **Status:** draft
+- **Status:** checked
 
 ## Statement
 
@@ -69,3 +69,6 @@ repository coordinates would upgrade this correction to red-legged.
 
 - 2026-12-09 — created from the exact counterexample and W-0037 repair
   (T-2026-12-09-B).
+- 2026-12-09 — targeted correction review independently rederived the
+  quaternionic coordinates and octonionic embedding; promoted to `checked`
+  after both reviewers reported 0 Breaks / 0 Underpriced on re-review.
