@@ -58,3 +58,77 @@
 
 ### Preferences Adopted
 - Explicitly noted bipolar theorem \((C^*)^* = C\) and simplified \(\Phi^{(k)}\) iteration to pure linearity in Theorem 2; renamed "Choquet simplex" to "finite-dimensional simplex"; generalized Theorem 3(b) to \(\mathcal{E} : A \to B\); noted Faraut–Korányi Prop. III.2.2 applies to invertible \(x\); fixed `BBWL` → `BBLW` typo and noted Fritz's `FinSetMulti` naming; refined Quantum Monadology attribution (Prop. 2.35/2.37 Frobenius monad + dagger/inner-product Born rule); computed `diagRho` directly via `P(e_1)ρ + P(e_2)ρ + P(e_3)ρ` in Check 4; separated mixture flattening (`μ`) from marginalization (`⟨Dπ₁, Dπ₂⟩`) in the Rosetta table.
+
+---
+
+## Correction disposition — 2026-12-09
+
+**A-U8 reopened.** The review's statement that entrywise
+transposition/conjugation is positive in all four algebras was false.  For
+\(v=(1,i,j)^T\) and \(X=vv^*\in\mathfrak h_3(\mathbb H)\), exact arithmetic
+gives \(X^2=3X\) but \(\langle X,\overline X\rangle=-3\).  Hence
+\(\overline X\) is outside the self-dual positive cone.  The witness embeds
+unchanged in \(\mathfrak h_3(\mathbb O)\); see W-0038.
+
+The original review is preserved above as the historical record.  Check 5
+now uses only certified positive measure-and-prepare and normalized
+quadratic-representation channels in its four-algebra trial family.
+Positive non-complete-positivity is tested separately by complex matrix
+transposition, whose Choi swap operator has value \(-2\) on the
+unnormalized antisymmetric vector \(|01\rangle-|10\rangle\).
+
+### Targeted correction reviews
+
+*Reviewed commits:* `ee7ce4f` (replacement implementation) and `67afac6`
+(review dispositions).
+*Reviewer/tool identities:* Cursor general-purpose agent
+`6ad0b4b5-2d41-4fca-af43-c94751d8da1b` (boundary/channel attack) and Cursor
+general-purpose agent `d3ba895c-fe5d-4ca2-ba70-2f77b2987c1d`
+(statement-only witness rederivation and Choi audit).
+
+- **Track C — boundary/channel attack:** 0 Breaks, 1 Underpriced.  Confirmed
+  positivity, trace preservation, implemented adjoints, and faithful outputs
+  for the replacement family, and confirmed the quaternionic witness embeds
+  in the Albert algebra.  Found that the labels called all 10,000 channels
+  non-self-adjoint and the numerical recovery exact, although the code checked
+  one non-self-adjoint witness per algebra at tolerance \(10^{-7}\).
+- **Track D — clean-room witness and Choi audit:** 0 Breaks, 1 Underpriced.
+  Independently recovered repository coordinates
+  \(x_1=-k,x_2=j,x_3=-i\), derived \(X^2=3X\) and
+  \(\bar Xv=-v\), verified the octonionic embedding and the transpose Petz
+  formula, but found the Choi value \(-2\) hardcoded rather than computed.
+- **Dispositions:** Evidence labels now say “faithful-interior numerical
+  trials” and record one non-self-adjoint witness per algebra.  Check 5 now
+  constructs the swap Choi matrix and computes its expectation on
+  \(|01\rangle-|10\rangle\).  Both reviewers re-ran their assigned attack
+  against the dispositions and reported **0 Breaks, 0 Underpriced**.
+
+**Status:** A-U8 closed by correction.  The theorem survives under its stated
+positivity hypothesis; the false computational component remains filed as
+W-0038.  No unresolved assumption remains beyond the numerical trials'
+explicit faithful-interior scope.
+
+### Mutation-gap follow-up — 2026-12-09
+
+*Reviewed commit:* `11bb29a` (component-wise boundary gate).
+*Reviewer/tool identity:* Cursor general-purpose reviewer
+`8d25c722-e09c-49b2-a1cb-ecacc1306d53`.
+
+The prior correction proved that entrywise conjugation was not positive, but
+its Check 5 mutation still passed when the old component was restored in
+both the forward and adjoint implementations. The repair makes the actual
+channel from one shared array of component entries and certifies every
+admitted component separately on W-0038's rank-one quaternionic boundary
+witness. The gate checks positivity, trace preservation through the
+implemented adjoint, and the adjoint identity before averaging, so an
+interior-state mixture cannot hide a bad summand.
+
+The authorship-blind reviewer ran the focused 10,000-trial check and the full
+exploratory suite (`61/61`), then temporarily inserted the legacy
+conjugation entry into the actual shared component array with conjugation as
+both its forward and adjoint fields. Check 5 failed with
+`channel component failed boundary certification:
+legacy-entrywise-conjugation`; the reviewer restored a clean worktree.
+Result: **0 Breaks, 0 Underpriced, 1 wording Preference**, repaired by
+describing one component array with forward/adjoint fields rather than two
+literal lists. The remaining numerical scope is unchanged and explicit.
