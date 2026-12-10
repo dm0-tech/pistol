@@ -745,6 +745,8 @@ export function checkJordanPetzRecoveryAndFalseControls() {
   let maxTraceErr = 0;
   let nonSelfAdjointVerified = 0;
   let faithfulOutputsVerified = 0;
+  let boundaryComponentCertifications = 0;
+  let legacyComponentMutationRejected = false;
 
   // Regression for the false claim that entrywise scalar conjugation is
   // positive on h_3(H) and h_3(O).  For v=(1,i,j)^T and X=vv*, the layout
@@ -763,6 +765,11 @@ export function checkJordanPetzRecoveryAndFalseControls() {
     h3EqQ(h3JordanMul(quaternionicRankOne, quaternionicRankOne), h3ScaleQ(Q(3), quaternionicRankOne));
   const conjugationBreaksPositivity =
     qEq(h3InnerQ(quaternionicRankOne, conjugateQ(quaternionicRankOne)), Q(-3));
+  const qToFloat = ([n, d]) => Number(n) / Number(d);
+  const quaternionicRankOneF = {
+    a: quaternionicRankOne.a.map(qToFloat),
+    x: quaternionicRankOne.x.map(o => o.map(qToFloat)),
+  };
 
   for (const dimK of dims) {
     let sawNonSelfAdj = false;
@@ -798,22 +805,29 @@ export function checkJordanPetzRecoveryAndFalseControls() {
       const K1 = h3SqrtF(Ksq);
       const K2 = h3SqrtF(h3SubF(h3IdF(), Ksq));
 
-      const applyE = X => {
-        const mp = h3AddF(
+      const applyMp = X =>
+        h3AddF(
           h3AddF(h3ScaleF(h3InnerF(E1, X), S1), h3ScaleF(h3InnerF(E2, X), S2)),
           h3ScaleF(h3InnerF(E3, X), S3),
         );
-        const quad = h3AddF(h3QuadRepF(K1, X), h3QuadRepF(K2, X));
-        return h3ScaleF(1 / 2, h3AddF(mp, quad));
-      };
-      const applyEdag = Z => {
-        const mpDag = h3AddF(
+      const applyMpDag = Z =>
+        h3AddF(
           h3AddF(h3ScaleF(h3InnerF(S1, Z), E1), h3ScaleF(h3InnerF(S2, Z), E2)),
           h3ScaleF(h3InnerF(S3, Z), E3),
         );
-        const quadDag = h3AddF(h3QuadRepF(K1, Z), h3QuadRepF(K2, Z));
-        return h3ScaleF(1 / 2, h3AddF(mpDag, quadDag));
+      const applyQuad = X => h3AddF(h3QuadRepF(K1, X), h3QuadRepF(K2, X));
+      const channelComponents = [
+        { name: 'measure-and-prepare', apply: applyMp, adjoint: applyMpDag },
+        { name: 'quadratic-representation', apply: applyQuad, adjoint: applyQuad },
+      ];
+      const averageComponents = (components, key, X) => {
+        const sum = components
+          .map(component => component[key](X))
+          .reduce((A, B) => h3AddF(A, B));
+        return h3ScaleF(1 / components.length, sum);
       };
+      const applyE = X => averageComponents(channelComponents, 'apply', X);
+      const applyEdag = Z => averageComponents(channelComponents, 'adjoint', Z);
 
       if (t === 0) {
         // Verify implemented adjointness, trace preservation E^†(I)=I,
@@ -825,6 +839,38 @@ export function checkJordanPetzRecoveryAndFalseControls() {
           throw new Error('certified channel is not trace-preserving');
         }
         if (h3NormF(h3SubF(applyE(Y), applyEdag(Y))) > 1e-4) sawNonSelfAdj = true;
+
+        if (dimK === 4) {
+          // Certify every admitted component separately on the exact rank-one
+          // quaternionic boundary witness that killed the old conjugation
+          // component.  This gate is intentionally component-wise: a convex
+          // mixture can hide one non-positive summand on random interior states.
+          const componentIsAdmissible = component => {
+            const boundaryOut = component.apply(quaternionicRankOneF);
+            const adjointErr = Math.abs(
+              h3InnerF(boundaryOut, rho) -
+              h3InnerF(quaternionicRankOneF, component.adjoint(rho)),
+            );
+            const tpErr = h3NormF(h3SubF(component.adjoint(h3IdF()), h3IdF()));
+            return h3EigenvaluesF(boundaryOut)[2] >= -1e-8 && adjointErr < 1e-8 && tpErr < 1e-8;
+          };
+          for (const component of channelComponents) {
+            if (!componentIsAdmissible(component)) {
+              throw new Error(`channel component failed boundary certification: ${component.name}`);
+            }
+            boundaryComponentCertifications++;
+          }
+
+          // Mutation control: restoring entrywise conjugation in BOTH the
+          // forward map and adjoint must fail the same component gate.
+          const legacyConjugationComponent = {
+            name: 'legacy-entrywise-conjugation',
+            apply: applyConjT,
+            adjoint: applyConjT,
+          };
+          legacyComponentMutationRejected =
+            ![...channelComponents, legacyConjugationComponent].every(componentIsAdmissible);
+        }
       }
 
       const sigma = applyE(rho);
@@ -977,6 +1023,7 @@ export function checkJordanPetzRecoveryAndFalseControls() {
       quaternionicWitnessIsPositive && conjugationBreaksPositivity &&
       totalTrials === 10000 && complexTransposeTrials === 2500 &&
       nonSelfAdjointVerified === 4 && faithfulOutputsVerified === 10000 &&
+      boundaryComponentCertifications === 2 && legacyComponentMutationRejected &&
       maxPriorErr < 1e-7 && maxTraceErr < 1e-7 &&
       mutationRejected && sqEIsValidPTP && sqAdjointFailsPositivity &&
       sqIntrinsicallyNotSelfDual && splitAlbertHasNilpotent &&
@@ -985,6 +1032,8 @@ export function checkJordanPetzRecoveryAndFalseControls() {
     complexTransposeTrials,
     maxPriorErr,
     maxTraceErr,
+    boundaryComponentCertifications,
+    legacyComponentMutationRejected,
   };
 }
 
