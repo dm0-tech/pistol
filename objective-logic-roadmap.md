@@ -41,6 +41,48 @@ The project's claim is that this is not a curiosity. If any mathematical structu
 
 A secondary, explicitly Lawverian motivation: Lawvere held that making objective logic explicit produces a *virtuous dialectic* in the community that studies it — the tools for clarifying the subject matter are themselves instances of the subject matter. An educational project here is therefore not downstream of the research; it is a mode of it.
 
+### The wager, without assuming its answer
+
+The broad question is more primitive than whether a known structure
+represents its own possibilities or selects a known geometry:
+
+> **What is the least one can say about possibility, understood as actuality
+> itself, that leaves only one way it can work, up to a change of
+> description?**
+
+One candidate answer is that what represents a possibility, its becoming,
+and what it becomes are distinguishable readings of one geometry, while
+the geometry is all three at once. On that conjecture the geometry does
+not first exist and then begin to run: its existence is the proposed
+Creation, and time is something to be found within it. Everything
+downstream would be physics and cosmogenesis. This is the project's
+strongest wager, not an established consequence of the ladder.
+
+Pólya–Jaynes–Cox supplies the methodological exemplar. Under explicit
+consistency and richness hypotheses, apparently different plausibility
+calculi reduce, after regrading, to probability over \([0,1]\). This
+selects a *calculus*, not a prior, an outcome, or a unique history. An
+analogous result here would have to name the admissible descriptions and
+their equivalences, exhibit the surviving structure, and show why no
+genuinely different survivor remains. It need not begin as an axiomatic
+theory; the mathematics owes that classification only when the insight is
+tightened into a claim.
+
+Three statements must remain separate:
+
+1. a description has one model up to its declared equivalence;
+2. one geometry admits source, becoming, and target as internal readings;
+3. the existence of that geometry is actuality, requiring no further act
+   of instantiation.
+
+The first does not prove the second or third. Conversely, the third does
+not posit an external clock or agent: that would simply reintroduce what
+the conjecture is trying to explain. The modal ladder, Thread P, and the
+exceptional geometries are candidate instruments for testing these
+statements. They are not prescribed by the question. A no-go result rules
+out its stated class of tightenings, not the entire wager; several
+inequivalent survivors identify the exact freedom still unremoved.
+
 ### 1.1 It from bit, transformationally: the Wheeler resonance
 
 *Status: conjectural/programmatic — original to this project as far as a literature search (July 2026) reveals. The Hegel side of the story is thoroughly documented (Schreiber's nLab pages "Science of Logic" and "Hegel's 'Logic' as Modal Type Theory"; Corfield's* Modal Homotopy Type Theory*; recently arXiv:2501.02367, "Hegel and Modern Topology"). The Wheeler side appears to be unnoted. This is a contribution surface, and it must be held to the same track discipline as everything else (§3): stated precisely or not at all.*
@@ -57,7 +99,16 @@ This also gives formal pegs for three notions usually left to hand-waving:
 
 - **Being**: Lawvere's own usage — cohesive toposes as "categories of Being"; the terminal side of ∅ ⊣ ∗ as pure indeterminate being, per the *Science of Logic* correspondence.
 - **Becoming**: the first Aufhebung — the failure of ∅ and ∗ to collapse into one another is exactly what forces the ascent; Lawvere explicitly names the adjunction-phenomenon "Becoming."
-- **Time ("god-given")**: at the cohesive rung, the shape modality ʃ is (in the standard smooth model) *localization at the line* ℝ¹ — the passage from static being to homotopy, from configuration to motion, is literally indexed by a continuum parameter that the topos supplies rather than the physicist choosing. Whether this is *the* formal home of physical time is exactly the kind of claim the spec must grade as conjectural; but it is a claim one can now state, attack, and possibly prove or refute — nailed to the wall either way.
+- **Time (candidate internal readings):** several constructions in the
+  project offer something a temporal interpretation might use, but each
+  imports substantive data. Guarded `later` uses an ordered stage
+  structure; real-cohesive shape is localization at a supplied line
+  \(\mathbb R\), not thereby a physical clock; modular flow gives reversible
+  evolution relative to a state; decoherence loses information relative to
+  a frame. None alone establishes or excludes intrinsic becoming. The
+  stronger wager is that, in a uniquely selected geometry, roles such as
+  source, becoming, and target may be internal readings of one relation,
+  rather than objects plus an externally supplied execution command.
 
 Deliverable consequence: a short standalone essay/paper, "*It from bit, transformationally*" (Track A with Track B appendix), drafted after Phase 1 when the cohesive rung is written and the claims can be pinned to theorems. It doubles as the project's public-facing statement of purpose.
 

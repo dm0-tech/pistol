@@ -33,6 +33,7 @@ import * as G2 from './src/g2roots.mjs';
 import * as GuardedHinge from './src/guarded-hinge.mjs';
 import * as LinearBridge from './src/linear-bridge.mjs';
 import * as PostLob from './src/post-lob.mjs';
+import * as IntrinsicBecoming from './src/intrinsic-becoming.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -820,6 +821,11 @@ check('W-0035', 'Track 1B-2 (octonionic triality frequency law & KMS boundary): 
 
 check('W-0035', 'Track 1B-2 (Alfsen–Shultz dynamical correspondence): dim 𝔥₃(𝕂)₀ = dim Der(𝔥₃(𝕂)) holds uniquely for 𝕂 = ℂ (8 = 8 vs 5≠3, 14≠21, 26≠52), and ±ψ_a(b) = ±(i/2)[a,b] satisfy both axioms [ψ_a,ψ_b] = −[L_a,L_b] and ψ_a(a) = 0 over exact ℚ',
   () => PostLob.checkAlfsenShultzDynamicalCorrespondence().ok);
+
+section('exploratory', '— Intrinsic becoming pilot: real spinor square and cheap controls (W-0007 / OP-17) —');
+
+check('W-0007', 'real-rung spinor square: Q(s)=ssᵀ lies on the positive-trace null sheet and sampled sums remain causal; the mixed polarized bracket is spacelike (4 det = −1); Q↦−Q flips sheets through a determinant-preserving equivalence; ternary readability alone fails to select between ℤ/2 and ℤ/3',
+  () => IntrinsicBecoming.checkRealSpinorSquareAndControls().ok);
 
 section('exploratory', '— Thread P workstream: OP-8/OP-9/OP-10, Jordan–Lüders & Petz updating, and standing false controls (W-0037) —');
 

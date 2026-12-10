@@ -7,6 +7,24 @@ the rheonomy principle of D'Auria–Fré supergravity.
 The project name is from the roadmap's §1.3 epigraph: *"First God invented
 Bayes' rule; then He drew His pistol."*
 
+## The wager
+
+What is the least one can say about possibility — read here as actuality
+or reality itself — that leaves only one way it can work, up to a change
+of description? Perhaps what represents a possibility, its becoming, and
+what it becomes are distinguishable readings of one geometry rather than
+three separately supplied ingredients. On that conjecture the geometry
+does not first exist and then begin to run: its existence is the proposed
+Creation, and time is something to be found within it.
+
+Pólya–Jaynes–Cox is the exemplar for what *selection* would mean: suitable
+consistency demands leave one probability calculus up to regrading, without
+selecting a prior or an outcome. The modal ladder is this project's
+mathematical and educational route for testing an analogous wager, not its
+proof. The project may instead isolate the freedom that remains, find
+several inequivalent survivors, or rule out an attempted tightening. Those
+are results. The frozen spec states only what has earned theorem status.
+
 ## Canonical documents
 
 - [`objective-logic-roadmap.md`](objective-logic-roadmap.md) — the roadmap and

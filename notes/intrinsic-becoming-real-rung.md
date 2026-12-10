@@ -1,0 +1,125 @@
+# Intrinsic becoming: a real-rung pilot
+
+**Status:** scoped calculation, not a selection theorem  
+**Question tested:** does the real spinor square supply a direction that could
+count as intrinsic time, without an externally supplied clock, stage order,
+state, or frame?
+
+## 1. Exact setup and source audit
+
+Baez–Huerta construct \((n+2)\)-dimensional Minkowski spacetime from a normed
+division algebra \(\mathbb K\) as
+\[
+V=\mathfrak h_2(\mathbb K),\qquad g(A,A)=-\det A,
+\]
+with spinors \(S_\pm=\mathbb K^2\).  For \(\mathbb K=\mathbb R\),
+\[
+A=\begin{pmatrix}t+x&y\\y&t-x\end{pmatrix},\qquad
+g(A,A)=-t^2+x^2+y^2,
+\]
+so \(V=\operatorname{Sym}_2(\mathbb R)\) has signature \((2,1)\).
+For the \(S_-\) bracket their formula is
+\(\psi\mathbin{\cdot}\phi=\psi\phi^T+\phi\psi^T\).  We use its
+half-polarization
+\[
+B(s,u)=\frac{su^T+us^T}{2},\qquad Q(s)=B(s,s)=ss^T.
+\]
+The harmless factor of two is stated here because it must not be mistaken for
+extra structure.
+
+Source: Baez and Huerta, “Division Algebras and Supersymmetry I,”
+[arXiv:0909.0551v3](https://arxiv.org/abs/0909.0551), §3, especially the
+matrix model, \(g(A,A)=-\det A\), and Proposition 9's two spinor brackets.
+
+## 2. What the square actually proves
+
+For \(s=(a,b)^T\),
+\[
+Q(s)=\begin{pmatrix}a^2&ab\\ab&b^2\end{pmatrix},\qquad
+\det Q(s)=0,\qquad \operatorname{tr}Q(s)=a^2+b^2.
+\]
+Thus every nonzero square is null and lies on the positive-trace sheet.
+Conversely, every nonzero positive-semidefinite rank-one matrix has the form
+\(ss^T\), uniquely up to \(s\mapsto-s\).  Finite sums of squares give exactly
+the positive-semidefinite cone (by the real spectral theorem), which is the
+closed future causal cone after declaring \(t=\operatorname{tr}(A)/2>0\).
+
+The mixed bracket is not confined to that cone:
+\[
+B(e_1,e_2)=\frac12\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+\det B(e_1,e_2)=-\frac14.
+\]
+It is spacelike.  The cone result belongs to the diagonal square and its
+positive sums, not to the whole symmetric bilinear bracket.
+
+The exact fixtures in `examples/src/intrinsic-becoming.mjs` check these
+identities over an integer grid, including \(4\det B(e_1,e_2)=-1\).  The
+general statements above rest on the displayed algebra and the spectral
+theorem, not on finite enumeration.
+
+## 3. Equivalence policy: the sign control
+
+There is an equally equivariant square
+\[
+Q_-(s)=-ss^T.
+\]
+It selects the negative-trace null sheet.  The map \(A\mapsto-A\) preserves
+\(\det A\), hence is an isometry of the underlying unoriented quadratic
+space, and it intertwines \(Q\) with \(Q_-\).
+
+Therefore:
+
+- with quadratic spaces and all \(O(2,1)\)-isometries as the allowed
+  morphisms, the two squares are equivalent;
+- with time-oriented Minkowski spaces and cone-preserving morphisms, they
+  are inequivalent—but that category has already supplied the orientation
+  that calls one sheet future.
+
+The real square canonically supplies a *pair of opposite cone choices up to
+unoriented equivalence*.  It does not by itself name one “future.”  This is
+the pilot's cheapest false control against reading positivity as intrinsic
+temporal orientation.
+
+## 4. Triality and three-role controls
+
+Two further controls prevent the calculation from carrying more weight than
+it earns.
+
+1. **Compact \(\operatorname{Spin}(8)\).**  Its vector and two half-spin
+   representations are three inequivalent eight-dimensional modules for the
+   fixed group; the outer \(S_3\) permutes their isomorphism classes.  An
+   identification of a spinor module with the vector module is additional
+   data, and the Euclidean vector norm has no nonzero null vectors.  Triality
+   is therefore not, by itself, the real-rung causal-square result.  See
+   Baez, “The Octonions,”
+   [arXiv:math/0105155](https://arxiv.org/abs/math/0105155), §4.1.
+2. **Three readable slots.**  The relation \(a+b=c\) can be read as
+   \(a+b=c\), \(c-a=b\), or \(c-b=a\) in both \(\mathbb Z/2\) and
+   \(\mathbb Z/3\).  The machine fixture exhausts both finite relations.
+   Three mutually recoverable roles do not select a unique ambient
+   structure.
+
+The first control violates Lorentzian signature and a chosen identification
+of the three modules.  The second violates almost every geometric hypothesis:
+it retains only ternary readability.  If an argument for intrinsic becoming
+also “proves” either control is the desired geometry, it has proved too much.
+
+## 5. Scoped outcome
+
+**Supplied by the calculation:** a Lorentzian quadratic space; a
+\(\operatorname{Spin}(2,1)\)-equivariant diagonal square; a rank-one null
+sheet; and, after finite positive summation, one of two opposite causal
+cones.
+
+**Borrowed by an interpretation:** which sheet is future; a duration
+parameter; an event or transition; an executor; an initial condition; and
+the claim that the cone is actuality rather than a representation of
+allowed vectors.
+
+So the real rung is a useful candidate mechanism for *direction once an
+orientation policy is fixed*.  It is not yet a mechanism of execution,
+duration, or event, and it does not select a unique geometry.  Its strongest
+result for the repo's wager is negative but informative: the spinor square
+exhibits how a causal direction can arise algebraically while the sign
+control pinpoints the residual choice that a genuine intrinsic-time argument
+must remove without putting it into the allowed morphisms.

@@ -787,3 +787,25 @@ Alfsen–Shultz/Wilce, Petz/Wilde/JRSWW attributions, and GKS's `ℍ` exclusion
 `W-0037` to `Status: checked`. `core` 34/34, `exploratory` 61/61, `wiki lint`
 37 entries / 0 errors.
 
+## [2026-12-09] file | Clarify the wager and test intrinsic direction at the real rung (`W-0007`, `OP-17`, `OP-22`)
+
+Recorded the owner's clarified wager in `T-2026-12-09-C`: a minimal
+description of actuality may select one structure in which representation,
+becoming, and target are internal readings, without prescribing triality,
+fixed points, or a category in advance. Corrected live claims that had
+treated every ladder rung as an outer triple, a translation vector as an
+event, or supplied stage/line/state/frame data as intrinsic time; retained
+disposed `W-0006` only as historical motivation.
+
+Ran the scoped real-rung pilot in
+`notes/intrinsic-becoming-real-rung.md`. For
+`S_- = ℝ²`, `V = Sym₂(ℝ)`, and `Q(s) = ssᵀ`, the square lands on one
+positive-trace null sheet and positive sums fill its causal cone, but
+`Q_-(s) = -ssᵀ` is intertwined by the determinant-preserving isometry
+`A ↦ -A`; calling one sheet future therefore requires a time-orientation
+policy. Added compact `Spin(8)` and `ℤ/2` versus `ℤ/3` false controls and
+exact fixtures under `[W-0007]` in `examples/src/intrinsic-becoming.mjs`.
+The result tests direction, not execution, duration, or event. Owner should
+inspect the equivalence policy and this scoped negative conclusion at the
+next phase-exit review.
+
