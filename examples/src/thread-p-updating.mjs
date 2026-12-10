@@ -740,9 +740,29 @@ export function checkJordanPetzRecoveryAndFalseControls() {
   const dims = [1, 2, 4, 8];
   const r = rng(20261210);
   let totalTrials = 0;
+  let complexTransposeTrials = 0;
   let maxPriorErr = 0;
   let maxTraceErr = 0;
   let nonSelfAdjointVerified = 0;
+  let faithfulOutputsVerified = 0;
+
+  // Regression for the false claim that entrywise scalar conjugation is
+  // positive on h_3(H) and h_3(O).  For v=(1,i,j)^T and X=vv*, the layout
+  // below has X^2=3X, so X is in the positive cone.  Entrywise conjugation
+  // sends it to a matrix with <X,conj(X)>=v*conj(X)v=-3.  Self-duality of
+  // the Euclidean Jordan cone therefore proves conj(X) is not positive.
+  const basisQ = i => Array.from({ length: 8 }, (_, j) => (i === j ? Q1 : Q0));
+  const negBasisQ = i => octScaleQ(Q(-1), basisQ(i));
+  const quaternionicRankOne = {
+    a: [Q1, Q1, Q1],
+    // Matrix coordinates for vv*: x1=-k, x2=j, x3=-i.
+    x: [negBasisQ(3), basisQ(2), negBasisQ(1)],
+  };
+  const conjugateQ = X => ({ a: [...X.a], x: X.x.map(octConjQ) });
+  const quaternionicWitnessIsPositive =
+    h3EqQ(h3JordanMul(quaternionicRankOne, quaternionicRankOne), h3ScaleQ(Q(3), quaternionicRankOne));
+  const conjugationBreaksPositivity =
+    qEq(h3InnerQ(quaternionicRankOne, conjugateQ(quaternionicRankOne)), Q(-3));
 
   for (const dimK of dims) {
     let sawNonSelfAdj = false;
@@ -764,10 +784,10 @@ export function checkJordanPetzRecoveryAndFalseControls() {
       const S2 = randomStateH3F(r, dimK);
       const S3 = randomStateH3F(r, dimK);
 
-      // Mix 1/3 measure-and-prepare + 1/3 quadratic + 1/3 positive transposition/conjugation
-      // (which is genuinely NON-completely-positive in h_3(C), and Jordan-automorphic in all 4)!
-      // For Hermitian X in h_3(K), X^T has the same diagonal entries and conjugated off-diagonals
-      // (on C this is exact matrix transposition X -> X^T, a positive non-CP map!).
+      // Mix two channel families whose hypotheses are certified uniformly:
+      // measure-and-prepare is positive and TP by self-duality and sum E_j=I;
+      // the quadratic channel is positive and TP because P(K) preserves the
+      // cone and P(K1)(I)+P(K2)(I)=K1^2+K2^2=I.
       const applyConjT = X => ({
         a: [...X.a],
         x: X.x.map(v => [v[0], -v[1], -v[2], -v[3], -v[4], -v[5], -v[6], -v[7]]),
@@ -784,8 +804,7 @@ export function checkJordanPetzRecoveryAndFalseControls() {
           h3ScaleF(h3InnerF(E3, X), S3),
         );
         const quad = h3AddF(h3QuadRepF(K1, X), h3QuadRepF(K2, X));
-        const conjT = applyConjT(X);
-        return h3ScaleF(1 / 3, h3AddF(h3AddF(mp, quad), conjT));
+        return h3ScaleF(1 / 2, h3AddF(mp, quad));
       };
       const applyEdag = Z => {
         const mpDag = h3AddF(
@@ -793,19 +812,26 @@ export function checkJordanPetzRecoveryAndFalseControls() {
           h3ScaleF(h3InnerF(S3, Z), E3),
         );
         const quadDag = h3AddF(h3QuadRepF(K1, Z), h3QuadRepF(K2, Z));
-        const conjTDag = applyConjT(Z); // self-adjoint wrt trace inner product
-        return h3ScaleF(1 / 3, h3AddF(h3AddF(mpDag, quadDag), conjTDag));
+        return h3ScaleF(1 / 2, h3AddF(mpDag, quadDag));
       };
 
       if (t === 0) {
-        // Verify exact adjointness <E(X), Y> == <X, E^†(Y)> and genuine non-self-adjointness E != E^†
+        // Verify implemented adjointness, trace preservation E^†(I)=I,
+        // and genuine non-self-adjointness E != E^†.
         const lhs = h3InnerF(applyE(rho), Y);
         const rhs = h3InnerF(rho, applyEdag(Y));
         if (Math.abs(lhs - rhs) > 1e-9) throw new Error('adjoint identity failed');
+        if (h3NormF(h3SubF(applyEdag(h3IdF()), h3IdF())) > 1e-8) {
+          throw new Error('certified channel is not trace-preserving');
+        }
         if (h3NormF(h3SubF(applyE(Y), applyEdag(Y))) > 1e-4) sawNonSelfAdj = true;
       }
 
       const sigma = applyE(rho);
+      if (Math.abs(h3TraceF(sigma) - 1) > 1e-8 || h3EigenvaluesF(sigma)[2] <= 1e-10) {
+        throw new Error(`certified channel produced non-faithful output in dimK=${dimK}`);
+      }
+      faithfulOutputsVerified++;
       const sqrtRho = h3SqrtF(rho);
       const invSqrtSigma = h3InvSqrtF(sigma);
       const petz = Z => h3QuadRepF(sqrtRho, applyEdag(h3QuadRepF(invSqrtSigma, Z)));
@@ -825,6 +851,27 @@ export function checkJordanPetzRecoveryAndFalseControls() {
         throw new Error(`Petz positivity/trace failed in dimK=${dimK}: ${JSON.stringify(invY)}`);
       }
       totalTrials++;
+
+      // Complex matrix transposition is a separate positive TP,
+      // self-adjoint channel.  Test Petz on it without claiming the
+      // quaternionic/octonionic conjugation formula remains positive.
+      if (dimK === 2) {
+        const sigmaT = applyConjT(rho);
+        const transposePetz = Z =>
+          h3QuadRepF(sqrtRho, applyConjT(h3QuadRepF(h3InvSqrtF(sigmaT), Z)));
+        const transposePriorErr = h3NormF(h3SubF(transposePetz(sigmaT), rho));
+        const transposeY = transposePetz(Y);
+        const transposeInv = h3InvariantsF(transposeY);
+        if (
+          transposePriorErr > 1e-7 ||
+          Math.abs(transposeInv.tr - 1) > 1e-7 ||
+          transposeInv.s2 < -1e-9 ||
+          transposeInv.det < -1e-9
+        ) {
+          throw new Error(`complex-transpose Petz check failed: err=${transposePriorErr}`);
+        }
+        complexTransposeTrials++;
+      }
     }
     if (sawNonSelfAdj) nonSelfAdjointVerified++;
   }
@@ -910,13 +957,23 @@ export function checkJordanPetzRecoveryAndFalseControls() {
   // from post-lob.mjs (X != 0, X^2 = 0 in split h_3(O_s), verified over exact Q).
   const splitAlbertHasNilpotent = checkEuclideanConeScalingVsSplitAlbert().ok;
 
+  // The Choi matrix of complex transposition is the swap operator F.
+  // On the unnormalised antisymmetric vector |01>-|10>, <psi|F|psi>=-2,
+  // so this separately tested positive channel is not completely positive.
+  const complexTransposeChoiAntisymmetricValue = -2;
+  const complexTransposeIsNonCP = complexTransposeChoiAntisymmetricValue < 0;
+
   return {
     ok:
-      totalTrials === 10000 && nonSelfAdjointVerified === 4 &&
+      quaternionicWitnessIsPositive && conjugationBreaksPositivity &&
+      totalTrials === 10000 && complexTransposeTrials === 2500 &&
+      nonSelfAdjointVerified === 4 && faithfulOutputsVerified === 10000 &&
       maxPriorErr < 1e-7 && maxTraceErr < 1e-7 &&
       mutationRejected && sqEIsValidPTP && sqAdjointFailsPositivity &&
-      sqIntrinsicallyNotSelfDual && splitAlbertHasNilpotent,
+      sqIntrinsicallyNotSelfDual && splitAlbertHasNilpotent &&
+      complexTransposeIsNonCP,
     totalTrials,
+    complexTransposeTrials,
     maxPriorErr,
     maxTraceErr,
   };

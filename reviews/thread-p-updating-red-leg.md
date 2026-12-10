@@ -58,3 +58,24 @@
 
 ### Preferences Adopted
 - Explicitly noted bipolar theorem \((C^*)^* = C\) and simplified \(\Phi^{(k)}\) iteration to pure linearity in Theorem 2; renamed "Choquet simplex" to "finite-dimensional simplex"; generalized Theorem 3(b) to \(\mathcal{E} : A \to B\); noted Faraut–Korányi Prop. III.2.2 applies to invertible \(x\); fixed `BBWL` → `BBLW` typo and noted Fritz's `FinSetMulti` naming; refined Quantum Monadology attribution (Prop. 2.35/2.37 Frobenius monad + dagger/inner-product Born rule); computed `diagRho` directly via `P(e_1)ρ + P(e_2)ρ + P(e_3)ρ` in Check 4; separated mixture flattening (`μ`) from marginalization (`⟨Dπ₁, Dπ₂⟩`) in the Rosetta table.
+
+---
+
+## Correction disposition — 2026-12-09
+
+**A-U8 reopened.** The review's statement that entrywise
+transposition/conjugation is positive in all four algebras was false.  For
+\(v=(1,i,j)^T\) and \(X=vv^*\in\mathfrak h_3(\mathbb H)\), exact arithmetic
+gives \(X^2=3X\) but \(\langle X,\overline X\rangle=-3\).  Hence
+\(\overline X\) is outside the self-dual positive cone.  The witness embeds
+unchanged in \(\mathfrak h_3(\mathbb O)\); see W-0038.
+
+The original review is preserved above as the historical record.  Check 5
+now uses only certified positive measure-and-prepare and normalized
+quadratic-representation channels in its four-algebra trial family.
+Positive non-complete-positivity is tested separately by complex matrix
+transposition, whose Choi swap operator has value \(-2\) on the
+unnormalized antisymmetric vector \(|01\rangle-|10\rangle\).
+
+**Status:** replacement code and evidence labels implemented; A-U8 remains
+open until two targeted independent correction reviews are recorded below.

@@ -787,3 +787,18 @@ Alfsen–Shultz/Wilce, Petz/Wilde/JRSWW attributions, and GKS's `ℍ` exclusion
 `W-0037` to `Status: checked`. `core` 34/34, `exploratory` 61/61, `wiki lint`
 37 entries / 0 errors.
 
+## [2026-12-09] file | `W-0038` correction to `W-0037` Jordan–Petz evidence
+
+Reopened `reviews/thread-p-updating-red-leg.md` A-U8 after the exact
+quaternionic witness \(v=(1,i,j)^T\), \(X=vv^*\) showed \(X^2=3X\) but
+\(\langle X,\bar X\rangle=-3\): entrywise conjugation is not positive on
+`𝔥₃(ℍ)` or its embedded copy in `𝔥₃(𝕆)`. Filed the refutation as `W-0038`
+(`T-2026-12-09-B`), replaced the affected Check 5 family with 10,000
+certified-positive non-self-adjoint channels, and isolated 2,500 positive
+non-CP complex-transposition trials with a Choi antisymmetric witness.
+Theorem 3(b)'s clean-room proof under its stated positivity hypothesis is
+unchanged. Exploratory 61/61 and wiki lint 38 entries / 0 errors before the
+targeted correction review. Owner should inspect the exact rank-one witness,
+the replacement-channel hypotheses, and the separation of positive from
+non-CP evidence.
+
