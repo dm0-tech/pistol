@@ -10,9 +10,12 @@
 
 Shift `pistol` from **horizontal summit cataloging** to **vertical hinge
 discrimination** so a personal-resources project can actually test its core
-wager — whether possibility/rigidity, irreversible time, and guarded
-self-observation jointly force a non-initial geometry — rather than
-accumulating unverified summit analogies.
+wager: can a minimal description of actuality select a single structure
+from which source, becoming, target, and time can be read, or does the
+description fail to select one? The workstreams below test one proposed
+route through rigidity, irreversibility, guarded self-observation, and a
+classical interface. Those are candidate discriminants, not assumptions
+that actuality must satisfy.
 
 This document is written to be handed directly to external coding and
 research agents (Claude Code, Codex, Cursor, or fresh-context red-leg
@@ -71,7 +74,7 @@ around the intersection of four constraints:
 | Axis | Core question | Live anchors | What a "pass" must produce |
 |---|---|---|---|
 | **1. Selection / rigidity** | What beats initiality of `𝕊` to pick a particular geometry? | `OP-21`, `W-0023`, `W-0013` | A fixed-point or positivity principle selecting a rigid non-initial object without smuggling the answer in. |
-| **2. Time / actuality** | Where do irreversibility and measurement enter when stability (`Σ ⊣ Ω`) is time-symmetric? | `OP-6`, `OP-22`, `W-0013` | A typed role for the failure of stabilization (`X → ΩΣX`) or guarded deferral (`▷`) producing an asymmetric arrow. |
+| **2. Time / actuality** | Can a direction, an execution, or an irreversible record be read internally, and which supplied data make that reading possible? | `OP-6`, `OP-22`, `W-0013` | A typed result distinguishing what a candidate geometry supplies from a stage order, state, frame, orientation, or other extra input; failure of stabilization and guarded deferral are candidates, not required answers. |
 | **3. Guarded self-reference** | How does self-observation evade Lawvere's diagonal without collapsing? | `OP-13`, `OP-16`, `OP-17`, `W-0002`, `W-0006` | A concrete ambient setting where guarded fixed points (`▷`/Löb) or linear dualizability (`[A, A] ≅ A* ⊗ A`) survive countermodels. |
 | **4. Classical interface** | What plays the role of the classical partner/record for octonionic possibility? | `OP-24`, `W-0022`, `W-0025`, `W-0026` | A verdict on whether continuous classical labels (`S⁶`, base spacetime) preserve or break the BGW no-entanglement boundary. |
 | **Watch axis (external)** | Do cohesive/spectral (`𝕊`) and arithmetic/motivic (`𝔽₁`, Hodge) rigidities ever couple? | `OP-26`, `W-0030`, `W-0032` (+ PR #10 `W-0033`) | Quarantined from internal build; audited only via Triage Card (§5) when primary definitions/proofs become readable. |

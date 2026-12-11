@@ -41,6 +41,14 @@ until the destination-phase spec treats them.*
   with physical time. Shulman's real-cohesion result requires the further
   assertion that shape is localization at ℝ; the physical question remains
   open.
+  **Clarification (Dec 9, 2026):** “God-given time” names the hoped-for
+  result, not a property already supplied by a modality. Guarded `later`
+  borrows a stage order; real-cohesive shape borrows a line for
+  localization; modular flow borrows a state and remains reversible;
+  decoherence borrows a frame. A successful account may show that such
+  roles are different internal readings of one selected geometry, but it
+  must not install a clock, orientation, state, or execution command while
+  claiming to derive it.
 - **OP-7. Does the Wheeler reading survive precision?** "It from bit,
   transformationally" as a defensible formal claim rather than a slogan.
   *Grade: conjectural. Phase 1 essay.*
@@ -281,14 +289,20 @@ until the destination-phase spec treats them.*
   with the exceptional trialities hoped to realize it. Candidate typings,
   in order of ownedness: (1) the rung-0 shadow — Ω_𝒮's three-valued bit
   {now, later, never}, the middle value pure deferral (machine-computed,
-  spec Prop 0.10); (2) the ladder's engine — every rung an adjoint triple
-  with unity □X → X → ◯X, the object suspended between its two modal
-  referents; (3) the summit candidate — the division-algebra trilinears
+  spec Prop 0.10, but relative to a supplied stage order); (2) the ladder's
+  engine where an essential-subtopos triple supplies unity
+  □X → X → ◯X, the object suspended between its two modal referents
+  (the inner-shape rung 2 is not another instance of this outer triple);
+  (3) the summit candidate — the division-algebra trilinears
   8ₛ ⊗ 8꜀ → 8ᵥ with {Q, Q} = P (Baez–Huerta), *the becoming as the
   vector* (translation carries what-has-become to what-will-become),
   Spin(8) triality as the S₃ symmetrizing referents and becoming; with the
   sub-conjecture of a symmetrization ladder: asymmetric outer triple →
-  ambidexterity (ℤ/2, the linear turn) → triality (S₃). First attacks: E8
+  ambidexterity (ℤ/2, the linear turn) → triality (S₃). Having three
+  internal readings is weaker than a symmetry that permutes three slots;
+  neither by itself supplies an executed transition or a time orientation.
+  The former W-0006 linear-doubling bridge is disposed and is historical
+  motivation, not evidence for the middle arrow. First attacks: E8
   has no outer automorphisms, so the triality must live at the
   Spin(8)/magic-square/𝔥₃(𝕆) level or the phrase is empty; the trilinear
   exists at all four division-algebra rungs (the mirror-of-ascent reading
@@ -338,11 +352,16 @@ sphere).*
   𝕊 is initial, so it maps uniquely into every world and singles out none.
   The more forced the object, the less it says about which world. Physics
   enters Sati–Schreiber at a *choice* (4-cohomotopy, S⁴), and nothing in
-  the possibility chain makes a choice. What would: a selection principle,
-  plausibly self-reference in Wheeler's sense, typed as a fixed point
-  (Lawvere) rather than an initial object. Question: is there a
-  fixed-point characterization that picks out a specific cohomotopy degree
-  or a specific rung? *Grade: open. Cross-refs OP-7, OP-16, OP-17;
+  the possibility chain makes a choice. What would: a minimal description
+  of actuality that leaves one structure up to its declared equivalence.
+  A Lawvere-style fixed point, positivity, invariant averaging, or
+  self-reference may be part of such a description, but none is assumed
+  at the outset. Question: can one state admissible descriptions and
+  changes of description so that a specific geometry survives uniquely,
+  and can source, becoming, and target then be read internally rather than
+  supplied as separate ingredients? This is distinct from the further
+  conjecture that the surviving structure's existence is actuality.
+  *Grade: open. Cross-refs OP-7, OP-16, OP-17;
   notes/bootstrap-stones.md.*
   **Update (Sept 24, 2026; `notes/shadow-of-the-octonions.md` §4,
   W-0023).** The owner's answer is "objectivity does the choosing," by
@@ -388,16 +407,19 @@ sphere).*
   flow across the four rank-3 Euclidean Jordan algebras **uniquely selects
   `𝔥_3(ℂ)`** (`dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) = (0, 2, 0, 0)` across
   `ℝ, ℂ, ℍ, 𝕆`, exact rational computation in `examples/run.mjs` [W-0035]).
-- **OP-22. Reversible becoming cannot yield actuality.** Stability (A2,
-  W-0013) makes coming-to-be and ceasing-to-be mutually inverse. It is
-  time-symmetric, so it gives no arrow of time and no irreversible
-  measurement. Hegel's becoming "destroys itself" and collapses into
-  determinate being (§181), which is irreversible. Conjecture: A2 is the
-  right axiom for *possibility* and the wrong one for *actuality*.
-  Actuality should be sought where stabilization loses information: the
-  unstable pointed world 𝒮_∗, the failure of X → ΩΣX to be an
-  equivalence, and the Freudenthal range. Question: is there a typed sense
-  in which "measurement" is the unstable-to-stable comparison map, or its
+- **OP-22. Does reversible becoming distinguish a direction of time?**
+  Stability (A2, W-0013) makes coming-to-be and ceasing-to-be mutually
+  inverse. By itself it selects no orientation and supplies no
+  irreversible measurement, but that does not prove that actuality must
+  be irreversible or that reversible becoming is impossible. Hegel's
+  becoming "destroys itself" and collapses into determinate being (§181);
+  one candidate for a directed reading of actuality is therefore the
+  information lost under stabilization: the unstable pointed world 𝒮_∗,
+  the failure of X → ΩΣX to be an equivalence, and the Freudenthal range.
+  Question: does any candidate geometry internally distinguish execution
+  from a reversible relation, or does every arrow require an orientation,
+  state, frame, or record supplied from outside? Is there a typed sense in
+  which "measurement" is the unstable-to-stable comparison map, or its
   failure? *Grade: conjectural. Cross-refs OP-6 (where time lives), OP-19,
   W-0013.*
   **Revision (Sept 24, 2026; `notes/shadow-of-the-octonions.md` §6).** The

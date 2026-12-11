@@ -25,6 +25,7 @@ spec bug to be filed, never silently patched around.
 | `src/topologies.mjs` | All Grothendieck topologies on the walking arrow {a → b}, enumerated **from the axioms** (maximality, stability, transitivity over honest sieve pullbacks) — not from the spec's derived shortcuts — so the "exactly four" claim is independently confirmed |
 | `src/sset.mjs` | Truncated simplicial sets (dims ≤ 2): Δ[0], Δ[1], the simplicial circle Δ[1]/∂Δ[1], sub-presheaf enumeration (Ω₀ = 2, Ω₁ = 5), Disc/coDisc, π₀/ʃ/♭ and pointwise products, level-wise iso testing, and validation of represented domains, codomains and simplicial identities |
 | `src/guarded.mjs` | Bounded OP-13 experiment: independently enumerated finite-chain sieves; Ω and predicate-level later in 2/3/4-stage truncations; the exact stage-2/stage-1 dictionary with repo 𝒮; an object-level witness that the later endofunctor is non-idempotent |
+| `src/intrinsic-becoming.mjs` | Exact W-0007/OP-17 real-rung fixtures: the spinor square in `Sym₂(ℝ)`, its null-sheet and causal-cone image, a spacelike mixed bracket, the sign/orientation control, and `ℤ/2` vs. `ℤ/3` showing that three readable roles do not select a structure |
 | `run.mjs` | The check battery, one line per ledger item |
 
 Adjunction claims are checked at the level of hom-set cardinalities against
