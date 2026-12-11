@@ -875,3 +875,7 @@ hypotheses they violate. Remaining assumptions: the wager does not yet
 select an equivalence policy, temporal interpretation, or execution
 mechanism.
 
+## [2026-12-10] intake | Watch entry on Scholze's Gestalten Lecture XIII and Alpöge's absolute-shtuka announcement (`W-0039`)
+
+Filed draft watch-queue entry `W-0039` (`wiki/entries/w-0039-scholze-berkovich-gestalt-and-alpoge-shtuka-watch.md`) and transcript digest `T-2026-12-10-A`. Separates Scholze–Stefanich's published Lecture XIII object `[M_arc(ℤ)]_mot` (Thm. 9.12, Aoki's Thm. 13.1, Conj. 13.3, Betti/de Rham/Fargues–Fontaine/Habiro realizations, Prop. 13.4 & Rem. 13.5, Thm. 13.6, and the forgetful map to `Mon` / Conj. 13.7) from Levent Alpöge's unverified 2026-12-07 `sorry`-stubbed Lean announcement and Scholze's Dec 2026 MathOverflow disclaimers. Records four arithmetic-base contact points (`Mon` vs. `W-0014`/`OP-18`, open/closed recollement + `ℝ_{>0}^*` norm-rescaling flow vs. `W-0010`/`W-0035`, global prime gluing + Habiro chart vs. `W-0016`/`W-0018`/`W-0027`, motivic six-functor carrier vs. `W-0032`/`OP-26`) and three false-control boundaries (commutative setting carries no `𝕆`/`G₂`/Thread P content; trivial valuation center is discrete/`♭`-like, not cohesive `ʃ`; geometric Langlands gauge duality is 4D SYM / type IIB, not 11D M-theory). Added `W-0039` to the watch queue in `wiki/INDEX.md`.
+
