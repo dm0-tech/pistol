@@ -154,20 +154,25 @@ until the destination-phase spec treats them.*
      into one `1/8`-BPS orbit `E_{6(6)}/F_{4(4)}` (`𝔣_{4(4)}` inertia `(28, 24)`).
      The non-associative Peirce–Schur complement `det(X) = γ det(A − γ⁻¹ ψψ†)`
      identifies interior mixed states with `Spin₀(9, 1)`-covariant massive 10D
-     composites (`M_B² = det(X)/γ > 0`; broken by `−4` in `𝕊₁₆`). In 5D `N = 2`
-     magical supergravity, GST's metric `a_{IJ}(h) = (1/3) Tr(E_I, P(h⁻¹) E_J)`
-     turns `V_BH` into `3 ‖P(h^{1/2}) Q‖_F²`, so the unique `1/2`-BPS attractor
-     **is** Jordan–Lüders whitening `h_* = det(Q)^{1/3} Q⁻¹` (`0` flat moduli)
-     while non-BPS `(+, −, −)` has exact all-orders flat moduli `𝕂H²`
-     (`F_{4(-20)}/Spin(9)` at `𝕆`) via Shirshov–Cohn. Finally, `S_BH = π √det(X)`
-     is **not** `S_vN` (rank-blind, boost-invariant), but Peirce decoherence
-     obeys the octonionic Hadamard / Peirce Second Law `det(Φ(X)) > det(X)`
-     simultaneously with `ΔS_vN > 0` exclusively on compact `𝔥₃(𝕂)⁺` (broken on
-     non-BPS `(+, −, −)` and split `𝔥₃(𝕆_s)`; `examples/run.mjs` [W-0041]).
+     composites (`M_B² = det(X)/γ > 0`; broken in `𝕊₁₆` with Schur defect `−4`
+     on `A = ψψ†`, while split `𝕆_s` preserves Schur and breaks positivity). In
+     5D `N = 2` magical supergravity, GST's metric `a_{IJ}(h) = (1/3) Tr(E_I,
+     P(h⁻¹) E_J)` turns `V_BH` into `3 ‖P(h^{1/2}) Q‖_F²`, so the unique
+     `1/2`-BPS attractor **is** Jordan–Lüders whitening `h_* = det(Q)^{1/3} Q⁻¹`
+     (`0` flat moduli) while non-BPS `(+, −, −)` has exact all-orders flat
+     moduli `h(t) = P(h_*^{1/2}) e^{2 t Y}` (`Y ∈ V_{1/2}(e₁)`) generating `𝕂H²`
+     (`F_{4(-20)}/Spin(9)` at `𝕆`) via the fundamental identity and
+     Shirshov–Cohn. Finally, `S_BH = π √det(X)` is **not** `S_vN` (rank-blind,
+     boost-invariant), but Peirce decoherence obeys the octonionic Hadamard /
+     Peirce Second Law `det(Φ(X)) > det(X)` simultaneously with `ΔS_vN > 0`
+     exclusively on compact `𝔥₃(𝕂)⁺` (broken on non-BPS `(+, −, −)` and split
+     `𝔥₃(𝕆_s)`; `examples/run.mjs` [W-0041], red-legged in
+     `reviews/mixed-state-branes-red-leg.md`).
   3. *Remaining open boundary:* compact `E_{6(-26)}` octonionic magical `N = 2`
      supergravity does **not** truncate from split `E_{6(6)}` 5D `N = 8` / 11D
-     M-theory on `T⁶` (Borsten–Duff–Lévay 2012, §4.1); its UV M-theory origin
-     and any gravitational reading of Jordan–Petz recovery `ℛ_{ρ, ℰ}` remain open.
+     M-theory on `T⁶` (Borsten–Duff–Lévay 2012, §4.1; Günaydin & Kidambi 2024,
+     §5 & §13); its UV M-theory origin and any gravitational reading of
+     Jordan–Petz recovery `ℛ_{ρ, ℰ}` remain open.
 
 ## Spec-internal
 

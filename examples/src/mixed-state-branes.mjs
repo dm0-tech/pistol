@@ -644,10 +644,10 @@ export function checkOrbitStratificationAndSplitCollapse() {
   const randQ = () => Q(BigInt((rng() % 7) - 3), BigInt(1 + (rng() % 2)));
 
   // Expected stabilizer dimensions in Str_0(h_3(K)) for the 5 canonical orbits:
-  //   d=1 (SL(3,R), dim 8):   Q1=5 (SO(1,2)⋉R^2), Q2a=3 (SO(1,1)⋉R^2), Q2b=3 (SO(2)⋉R^2), Q3a=3 (SO(3)), Q3b=3 (SO(1,2))
+  //   d=1 (SL(3,R), dim 8):   Q1=5 (SO(1,2)⋉R^2), Q2a=3 (SO(2)⋉R^2), Q2b=3 (SO(1,1)⋉R^2), Q3a=3 (SO(3)), Q3b=3 (SO(1,2))
   //   d=2 (SL(3,C), dim 16):  Q1=11 ((SO(1,3)×SO(2))⋉R^4), Q2a=8, Q2b=8, Q3a=8 (SU(3)), Q3b=8 (SU(1,2))
   //   d=4 (SU*(6),  dim 35):  Q1=26 ((SO(1,5)×SO(3))⋉R^8), Q2a=21, Q2b=21, Q3a=21 (USp(6)), Q3b=21 (USp(2,4))
-  //   d=8 (E6(-26), dim 78):  Q1=61 (SO(1,9)⋉R^16), Q2a=52 (SO(1,8)⋉R^16), Q2b=52 (SO(9)⋉R^16), Q3a=52 (F4(-52)), Q3b=52 (F4(-20))
+  //   d=8 (E6(-26), dim 78):  Q1=61 (Spin(9,1)⋉R^16), Q2a=52 (Spin(9)⋉R^16), Q2b=52 (Spin(8,1)⋉R^16), Q3a=52 (F4(-52)), Q3b=52 (F4(-20))
   const expected = {
     1: { str0: 8,  der: 3,  Q1: 5,  Q2a: 3,  Q2b: 3,  Q3a: 3,  Q3b: 3,  q3bCompact: 1,  q3bNoncompact: 2  },
     2: { str0: 16, der: 8,  Q1: 11, Q2a: 8,  Q2b: 8,  Q3a: 8,  Q3b: 8,  q3bCompact: 4,  q3bNoncompact: 4  },
@@ -657,8 +657,8 @@ export function checkOrbitStratificationAndSplitCollapse() {
 
   const canonicalOrbits = {
     Q1:  h3DiagQ(Q1, Q0, Q0),
-    Q2a: h3DiagQ(Q1, qNeg(Q1), Q0),
-    Q2b: h3DiagQ(Q1, Q1, Q0),
+    Q2a: h3DiagQ(Q1, Q1, Q0),
+    Q2b: h3DiagQ(Q1, qNeg(Q1), Q0),
     Q3a: h3DiagQ(Q1, Q1, Q1),
     Q3b: h3DiagQ(Q1, qNeg(Q1), qNeg(Q1)),
   };
@@ -823,9 +823,18 @@ export function checkOrbitStratificationAndSplitCollapse() {
     }
   }
 
+  // Regression test on singular PSD matrix [[1,1,1],[1,2,3],[1,3,5]] (true inertia {pos:2, neg:0, zero:1})
+  const inertiaRegression = exactSymmetricInertia([
+    [Q1, Q1, Q1],
+    [Q1, Q2, Q3],
+    [Q1, Q3, Q(5)],
+  ]);
+  const inertiaRegressionOk = inertiaRegression.pos === 2 &&
+    inertiaRegression.neg === 0 && inertiaRegression.zero === 1;
+
   const ok = allStabilizerDimsOk && allRank3CartanSplitsOk && f420CartanClosureOk &&
     splitPathDetOneOk && splitPathPreservesDetOk && splitFlipsItoIndef &&
-    compactFailsFlip && splitDimsOk && f44SigOk;
+    compactFailsFlip && splitDimsOk && f44SigOk && inertiaRegressionOk;
 
   return {
     ok,
@@ -833,6 +842,7 @@ export function checkOrbitStratificationAndSplitCollapse() {
     allStabilizerDimsOk,
     allRank3CartanSplitsOk,
     f420CartanClosureOk,
+    inertiaRegressionOk,
     splitPathDetOneOk,
     splitPathPreservesDetOk,
     splitFlipsItoIndef,
@@ -852,16 +862,15 @@ function exactSymmetricInertia(M) {
     if (!qIsZero(A[i][i])) {
       if (qGtZero(A[i][i])) pos++; else neg++;
       const piv = A[i][i];
+      const rowI = A[i].slice();
       for (let r = i + 1; r < n; r++) {
-        if (qIsZero(A[r][i])) continue;
-        const factor = qDiv(A[r][i], piv);
-        for (let c = i; c < n; c++) {
-          A[r][c] = qSub(A[r][c], qMul(factor, A[i][c]));
-        }
-        // Maintain symmetry on trailing submatrix
+        if (qIsZero(rowI[r])) continue;
+        const factor = qDiv(rowI[r], piv);
         for (let c = i + 1; c < n; c++) {
-          A[c][r] = A[r][c];
+          A[r][c] = qSub(A[r][c], qMul(factor, rowI[c]));
         }
+        A[r][i] = Q0;
+        A[i][r] = Q0;
       }
       i++;
     } else {
@@ -1020,13 +1029,16 @@ export function checkPeirceSchurComplementAndKinematics() {
   const vS = sedUnitQ(15).map((v, i) => qSub(v, sedUnitQ(4)[i]));
   const uvBarS = sedMulQ(uS, sedConjQ(vS));
   const detPsiSqS = qSub(qMul(sedNormQ(uS), sedNormQ(vS)), sedNormQ(uvBarS)); // = 4
-  // Take A = diag(3, 3) (off-diag 0), gamma = 1:
-  //   direct cubic form: gamma*det(A) - (a2*|u|^2 + a1*|v|^2 - 2 Re(0)) = 1*9 - (3*2 + 3*2) = -3
-  //   gamma * det(A - (1/gamma) psi psi^dagger) = 1 * ((3-2)*(3-2) - 0) = +1
-  //   Exact defect: direct - schur = -3 - 1 = -4 = -det(psi psi^dagger)/gamma!
-  const sedDirect = qSub(qMul(Q1, Q(9)), qAdd(qMul(Q3, sedNormQ(uS)), qMul(Q3, sedNormQ(vS))));
-  const sedSchur = qMul(Q1, qSub(qMul(qSub(Q3, sedNormQ(uS)), qSub(Q3, sedNormQ(vS))), sedNormQ(uvBarS)));
-  const sedenionBreaksSchur = qEq(detPsiSqS, Q(4)) && qEq(qSub(sedDirect, sedSchur), qNeg(detPsiSqS));
+  // Take A = psi psi^dagger = diag(2, 2) (off-diag uS*conj(vS) = 0), gamma = 1:
+  //   Schur complement B = A - (1/gamma) psi psi^dagger = 0 -> gamma * det(B) = 0
+  //   Direct cubic form: gamma*det(A) - (a2*|u|^2 + a1*|v|^2 - 2 Re(0)) = 1*4 - (2*2 + 2*2) = -4
+  //   Exact defect: direct - schur = -4 - 0 = -4 = -det(psi psi^dagger)/gamma!
+  const a1S = sedNormQ(uS), a2S = sedNormQ(vS); // both = 2
+  const sedDirect = qSub(qMul(Q1, qSub(qMul(a1S, a2S), sedNormQ(uvBarS))),
+    qAdd(qMul(a2S, sedNormQ(uS)), qMul(a1S, sedNormQ(vS))));
+  const sedSchur = Q0; // since B = A - psi psi^dagger = 0
+  const sedenionBreaksSchur = qEq(detPsiSqS, Q(4)) && qEq(sedDirect, qNeg(Q(4))) &&
+    qEq(qSub(sedDirect, sedSchur), qNeg(detPsiSqS));
 
   // False control 2: Split octonions O_s satisfy Schur complement identically while breaking positivity
   let splitSchurHolds = true;
@@ -1046,9 +1058,19 @@ export function checkPeirceSchurComplementAndKinematics() {
     const detB = qSub(qMul(b1, b2), splitOctNormQ(bx));
     if (!qEq(h3SplitDetQ(X), qMul(gS, detB))) splitSchurHolds = false;
   }
-  // Isotropic split B: b1 = 0, b2 = 0, bx = e1 + e5 -> N_{O_s}(bx) = 1 - 1 = 0, tr(B) = 0, det(B) = 0, B != 0
-  const bxIso = [Q0, Q1, Q0, Q0, Q0, Q1, Q0, Q0];
-  const splitBreaksPositivity = qIsZero(splitOctNormQ(bxIso));
+  // Explicit split witness matching note §2.1: B = diag(1, 1) + E_{12}(e4) has tr(B) = 2 > 0, det(B) = 1 - (-1) = 2 > 0,
+  // yet for the isotropic spinor w = (1, -e4)^T (w^dagger w = 1 + N(-e4) = 0),
+  // B w = (1 - e4^2, -2 e4)^T = (0, -2 e4)^T != 0 and w^dagger B w = (e4)(-2 e4) = -2 < 0!
+  const e4 = [Q0, Q0, Q0, Q0, Q1, Q0, Q0, Q0];
+  const negE4 = octScaleQ(qNeg(Q1), e4);
+  const bSplitTr = Q2;
+  const bSplitDet = qSub(Q1, splitOctNormQ(e4)); // = 2
+  const wNorm = qAdd(Q1, splitOctNormQ(negE4)); // = 0
+  const bw0 = octAddQ(octRealQ(Q1), splitOctMulQ(e4, negE4)); // = 0
+  const bw1 = octAddQ(splitOctMulQ(splitOctConjQ(e4), octRealQ(Q1)), negE4); // = -2 e4
+  const wBw = octAddQ(splitOctMulQ(octRealQ(Q1), bw0), splitOctMulQ(splitOctConjQ(negE4), bw1)); // = -2
+  const splitBreaksPositivity = qGtZero(bSplitTr) && qEq(bSplitDet, Q2) &&
+    qIsZero(wNorm) && octEqQ(wBw, octRealQ(Q(-2)));
 
   const ok = schurIdentityOk && rank1Ok && rank2Ok && rank3Ok && sylvesterCatchesNonBps &&
     spinCovarianceOk && sedenionBreaksSchur && splitSchurHolds && splitBreaksPositivity;
@@ -1076,7 +1098,7 @@ export function checkPeirceSchurComplementAndKinematics() {
 export function checkBlackHoleAttractorIsLudersWhitening() {
   const rng = makeRng(202612133);
   const randF = () => ((rng() % 1001) - 500) / 500;
-  const randQ = () => Q(BigInt((rng() % 5) - 2), Q2[0] === 2n ? 2n : 1n);
+  const randQ = () => Q(BigInt((rng() % 5) - 2), 2n);
 
   // 1) Exact rational verification of GST metric identity:
   //    a_{IJ}(h) = -(1/3) d_X d_Y ln det(h) = (1/3) Tr(X, P(h^{-1}) Y)
@@ -1127,6 +1149,49 @@ export function checkBlackHoleAttractorIsLudersWhitening() {
     const polRhs = qDiv(h3InnerQ(X, h3QuadRep(hGenInv, Y)), Q3);
     if (!qEq(diagLhs, diagRhs) || !qEq(polLhs, polRhs)) gstMetricIdentityOk = false;
   }
+
+  // 1b) Explicit 26-dim hypersurface tangent-pullback check of V_BH = Z^2 + g^{ij} d_i Z d_j Z = 3 Tr(Q, P(h) Q)
+  //     on generic dense non-diagonal h in h_3(O)^+ (det h = 1) and generic dense Q in h_3(O)
+  const hUnitF = h3ScaleF(Math.pow(qNum(d0), -1 / 3), h3ToFloat(hGen));
+  const hUnitInvF = h3ScaleF(Math.pow(qNum(d0), 1 / 3), h3ToFloat(hGenInv));
+  const QgenF = {
+    a: [1.3, -0.7, 0.9],
+    x: Array.from({ length: 3 }, () => Array.from({ length: 8 }, () => 0.4 * randF())),
+  };
+  const B8F = basisForH3(8).map(h3ToFloat);
+  // Build 26 tangent vectors T_i satisfying Tr(h^{-1}, T_i) = 0 by projecting B8F[1..26] against B8F[0] = e_1
+  const c0 = h3InnerF(hUnitInvF, B8F[0]);
+  const tangents = [];
+  for (let i = 1; i < 27; i++) {
+    const ci = h3InnerF(hUnitInvF, B8F[i]);
+    tangents.push(h3SubF(B8F[i], h3ScaleF(ci / c0, B8F[0])));
+  }
+  const gMat = Array.from({ length: 26 }, (_, i) => {
+    const PhInvTi = h3QuadRepF(hUnitInvF, tangents[i]);
+    return Array.from({ length: 26 }, (_, j) => (1 / 3) * h3InnerF(tangents[j], PhInvTi));
+  });
+  const dZ = tangents.map(T => h3InnerF(T, QgenF));
+  // Solve gMat * sol = dZ via Gaussian elimination with partial pivoting
+  const aug = gMat.map((row, i) => [...row, dZ[i]]);
+  for (let col = 0; col < 26; col++) {
+    let piv = col;
+    for (let r = col + 1; r < 26; r++) {
+      if (Math.abs(aug[r][col]) > Math.abs(aug[piv][col])) piv = r;
+    }
+    [aug[col], aug[piv]] = [aug[piv], aug[col]];
+    const diag = aug[col][col];
+    for (let c = col; c <= 26; c++) aug[col][c] /= diag;
+    for (let r = 0; r < 26; r++) {
+      if (r === col) continue;
+      const f = aug[r][col];
+      for (let c = col; c <= 26; c++) aug[r][c] -= f * aug[col][c];
+    }
+  }
+  const gradTerm = dZ.reduce((acc, v, i) => acc + v * aug[i][26], 0);
+  const Zgen = h3InnerF(hUnitF, QgenF);
+  const Vpullback = Zgen * Zgen + gradTerm;
+  const Vdirect = 3 * h3InnerF(QgenF, h3QuadRepF(hUnitF, QgenF));
+  const pullbackIdentityOk = Math.abs(Vpullback - Vdirect) < 1e-11;
 
   // 2) Shirshov–Cohn identity P(e^{tY}) Q = exp(2 t L_Y) Q in 27-dim h_3(O)
   let maxShirshovErr = 0;
@@ -1267,6 +1332,26 @@ export function checkBlackHoleAttractorIsLudersWhitening() {
   }
   const dense16FlatOk = maxFlatErr < 1e-11 && maxFlatVErr < 1e-11;
 
+  //    (c) General non-BPS charge with h_* != I (red-leg B-B1 fix & mutation control):
+  //        Q_un = diag(4, -1/2, -1/2) (det = 1), h_* = |Q_un|^{-1} = diag(1/4, 2, 2), h_*^{1/2} = diag(1/2, sqrt(2), sqrt(2)).
+  //        Naive h_naive(t) = P(e^{tY}) h_* FAILS (V != 9 because P(e^{tY}) and P(h_*^{1/2}) do not commute),
+  //        whereas the exact formula h(t) = P(h_*^{1/2}) e^{2tY} stays identically V_BH = 9 = 9 Z^2 for all t!
+  const QunF = { a: [4, -0.5, -0.5], x: [[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]] };
+  const hStarUn = { a: [0.25, 2, 2], x: [[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]] };
+  const hStarUnHalf = { a: [0.5, Math.SQRT2, Math.SQRT2], x: [[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]] };
+  const Y12 = { a: [0, 0, 0], x: [[0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0], [0.5,0,0,0,0,0,0,0]] };
+  const eY12 = h3ExpF(Y12);
+  const e2Y12 = h3JordanMulF(eY12, eY12);
+  const hNaive = h3QuadRepF(eY12, hStarUn);
+  const Vnaive = 3 * h3InnerF(QunF, h3QuadRepF(hNaive, QunF)); // ~22.718 != 9
+  const hExactGeneral = h3QuadRepF(hStarUnHalf, e2Y12);
+  const VexactGeneral = 3 * h3InnerF(QunF, h3QuadRepF(hExactGeneral, QunF));
+  const ZexactGeneral = h3InnerF(QunF, hExactGeneral);
+  const generalNonBpsFlatOk = Math.abs(Vnaive - 9) > 10 &&
+    Math.abs(h3DetF(hExactGeneral) - 1) < 1e-12 &&
+    Math.abs(VexactGeneral - 9) < 1e-12 &&
+    Math.abs(VexactGeneral - 9 * ZexactGeneral * ZexactGeneral) < 1e-12;
+
   // Mutation check: moving in the (2,3) block (V_0(e_1), massive!) strictly raises V_BH above 9
   const Ymass = { a: [0, 0, 0], x: [[0.3, 0, 0, 0, 0, 0, 0, 0], [0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0]] };
   const hMass = h3ExpF(h3ScaleF(2, Ymass));
@@ -1289,13 +1374,14 @@ export function checkBlackHoleAttractorIsLudersWhitening() {
   const splitNegCount = splitMetricDiag.filter(qLtZero).length;
   const splitMetricIndefinite = splitPosCount === 15 && splitNegCount === 12;
 
-  const ok = gstMetricIdentityOk && shirshovCohnOk && hessianSplitOk && bpsWhiteningOk &&
-    bpsStrictMinOk && exactRationalFlatOk && dense16FlatOk && massiveDirRaisesV &&
-    rank2RunawayOk && splitMetricIndefinite;
+  const ok = gstMetricIdentityOk && pullbackIdentityOk && shirshovCohnOk && hessianSplitOk &&
+    bpsWhiteningOk && bpsStrictMinOk && exactRationalFlatOk && dense16FlatOk &&
+    generalNonBpsFlatOk && massiveDirRaisesV && rank2RunawayOk && splitMetricIndefinite;
 
   return {
     ok,
     gstMetricIdentityOk,
+    pullbackIdentityOk,
     shirshovCohnOk,
     maxShirshovErr,
     hessianSplitOk,
@@ -1303,6 +1389,7 @@ export function checkBlackHoleAttractorIsLudersWhitening() {
     bpsStrictMinOk,
     exactRationalFlatOk,
     dense16FlatOk,
+    generalNonBpsFlatOk,
     maxFlatErr,
     massiveDirRaisesV,
     rank2RunawayOk,
@@ -1338,8 +1425,13 @@ export function checkCubicVsVonNeumannEntropyAndPeirceSecondLaw() {
   const Mboost = makeH3(Q(5,3), Q(5,3), Q1, octZeroQ(), octZeroQ(), xM); // det = 1
   const Xbase = makeH3(Q(2), Q(3), Q(2), octRealQ(QHALF), octZeroQ(), octRealQ(QHALF));
   const Xboosted = h3QuadRep(Mboost, Xbase);
+  const rhoBaseF = h3ScaleF(1 / qNum(h3TraceQ(Xbase)), h3ToFloat(Xbase));
+  const rhoBoostedF = h3ScaleF(1 / qNum(h3TraceQ(Xboosted)), h3ToFloat(Xboosted));
+  const svnBase = vonNeumannEntropy(h3EigenvaluesF(rhoBaseF));
+  const svnBoosted = vonNeumannEntropy(h3EigenvaluesF(rhoBoostedF));
   const boostPreservesDetChangesTr = qEq(h3DetQ(Xboosted), h3DetQ(Xbase)) &&
-    qGtZero(h3DetQ(Xbase)) && !qEq(h3TraceQ(Xboosted), h3TraceQ(Xbase));
+    qGtZero(h3DetQ(Xbase)) && !qEq(h3TraceQ(Xboosted), h3TraceQ(Xbase)) &&
+    Math.abs(svnBoosted - svnBase) > 1e-3;
 
   // 2) Octonionic Hadamard / Peirce Second Law across 2,000 randomized dense interior states
   //    in h_3(R, C, H, O)^+ (500 per algebra):
@@ -1393,15 +1485,15 @@ export function checkCubicVsVonNeumannEntropyAndPeirceSecondLaw() {
   const diagX = h3DiagQ(Q(1,2), Q(1,3), Q(1,6));
   const diagEqualityOk = qEq(h3DetQ(h3PeirceDecohereQ(diagX)), h3DetQ(diagX));
 
-  // 3) False controls (exact Q Second-Law violations):
-  //    (a) Non-BPS (+,-,-) orbit witness 1: X1 = [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]
-  //        Eigenvalues (1, -1, -1), det(X1) = +1 > 0, Phi(X1) = diag(-1, 0, 0) -> det(Phi(X1)) = 0 < 1
-  const Xnbps1 = makeH3(qNeg(Q1), Q0, Q0, octRealQ(Q1), octZeroQ(), octZeroQ());
+  // 3) False controls (exact Q Second-Law violations, aligned with note §4.1):
+  //    (a) Non-BPS (+,-,-) orbit witness 1: X1 = [[0, 1, 0], [1, 0, 0], [0, 0, -1]]
+  //        Eigenvalues (1, -1, -1), det(X1) = +1 > 0, Phi(X1) = diag(0, 0, -1) -> det(Phi(X1)) = 0 < 1
+  const Xnbps1 = makeH3(Q0, Q0, qNeg(Q1), octZeroQ(), octZeroQ(), octRealQ(Q1));
   const nbpsZeroViolation = qEq(h3DetQ(Xnbps1), Q1) && qEq(h3DetQ(h3PeirceDecohereQ(Xnbps1)), Q0);
 
-  //    (b) Non-BPS (+,-,-) orbit witness 2: X2 = [[-1, 0, 0], [0, 1, 2], [0, 2, 1]]
-  //        Eigenvalues (3, -1, -1), det(X2) = +3 > 0, Phi(X2) = diag(-1, 1, 1) -> det(Phi(X2)) = -1 < 0 < 3!
-  const Xnbps2 = makeH3(qNeg(Q1), Q1, Q1, octRealQ(Q2), octZeroQ(), octZeroQ());
+  //    (b) Non-BPS (+,-,-) orbit witness 2: X2 = [[-1, 2, 0], [2, -1, 0], [0, 0, -1]]
+  //        Eigenvalues (1, -3, -1), det(X2) = +3 > 0, Phi(X2) = diag(-1, -1, -1) -> det(Phi(X2)) = -1 < 0 < 3!
+  const Xnbps2 = makeH3(qNeg(Q1), qNeg(Q1), qNeg(Q1), octZeroQ(), octZeroQ(), octRealQ(Q2));
   const nbpsSignFlipViolation = qEq(h3DetQ(Xnbps2), Q3) && qEq(h3DetQ(h3PeirceDecohereQ(Xnbps2)), qNeg(Q1));
 
   //    (c) Split h_3(O_s) witness with ALL-POSITIVE diagonal entries (1, 1, 1)!
