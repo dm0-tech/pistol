@@ -125,11 +125,13 @@ until the destination-phase spec treats them.*
   `𝕊₁₆` and split `𝕆_s`). On every Euclidean spin factor `JSpin_{n+1}`, any
   interior Jordan–Lüders filter equals `P(e^{1/2}) = √det(e) Λ_boost(η, n̂)`
   with `η = ½ ln(λ₁/λ₂)` (universal across `n ≥ 1`, zero continuous boosts on
-  the square gbit `C_□`); inside `𝔥₃(𝕂)⁺`, `P(A ⊕ e₃)` (`det A = 1`) lifts
-  simultaneously to `SO₀(n+1, 1)` on `V₁` and half-rapidity `Spin₀(n+1, 1)`
-  on `V_{1/2}` via left alternativity and Middle Moufang (`examples/run.mjs`
-  [W-0040]). Remaining open: linking `𝔥₃(𝕆)⁺` to Adams's Hopf-invariant-one
-  classes (`W-0015`) and Sati–Schreiber's Hypothesis H.
+  the square gbit `C_□`); inside `𝔥₃(𝕂)⁺`, pure boosts `P(A ⊕ e₃)` (`A ∈
+  𝔥₂(𝕂)⁺` positive definite, `det A = 1`) lift simultaneously to `SO₀(n+1, 1)`
+  on `V₁` and half-rapidity `Spin₀(n+1, 1)` on `V_{1/2}` via left
+  alternativity and Middle Moufang, with finite compositions generating
+  `Spin₀(n+1, 1)` (`examples/run.mjs` [W-0040]). Remaining open: linking
+  `𝔥₃(𝕆)⁺` to Adams's Hopf-invariant-one classes (`W-0015`) and
+  Sati–Schreiber's Hypothesis H.
 - **OP-12. The exceptional Jordan algebra's other face.** What, if anything,
   does its possibility-calculus correspond to on the geometric side of the
   summit? *Grade: partially resolved (pure-state / Fierz side established;
@@ -140,7 +142,9 @@ until the destination-phase spec treats them.*
   chart `γ = 1` of `𝕂P²`, `X^# = 0` is literally equivalent to Baez–Huerta's
   `d = 3, 4, 6, 10` supersymmetry triple: `A = ψ ψ†`, `det(ψ ψ†) = 0`
   (Hurwitz), and `−(ψ ψ†)~ ψ = ([u, v̄, v], [v, ū, u])ᵀ = 0` (Baez–Huerta
-  Thm. 10 "3-`ψ`'s rule", guaranteeing `d² = 0` in classical super-Yang–Mills).
+  2010 §4 Thm. 10 "3-`ψ`'s rule", equivalent by polarization to Thm. 11 for
+  classical super-Yang–Mills in Part I and the super-Minkowski `L_∞`-algebra
+  `d² = 0` 3-cocycle in Part II, 2011; at `γ = 0`, `X^# = 0` gives `𝕂P¹`).
   Sedenions `𝕊₁₆` violate both blocks (and the 3-`ψ`'s rule even at `det = 0`),
   while split `𝕆_s` satisfies `X^# = 0` identically with isotropic nilpotents
   (`tr = 0, X² = 0, X ≠ 0`), separating the alternative-composition gate from

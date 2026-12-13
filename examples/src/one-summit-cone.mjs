@@ -364,17 +364,29 @@ export function checkSpinorSquareLightconeAndFalseControls() {
       };
       if (!qGtZero(c1) || !qGtZero(c2) || !h2EqQ(recon, A)) allInteriorDecompose = false;
     }
+
+    // Boundary a1 = 0 check: A = diag(0, a2) = a2 * Q((0, 1)) lies on the null sheet,
+    // while a1 = 0 with x != 0 has det(A) = -|x|^2 < 0 (outside the causal cone).
+    const a2Bnd = Q(3);
+    const bndA = { a1: Q0, a2: a2Bnd, x: octZeroQ() };
+    const sqBnd = spinorSquareQ(octZeroQ(), octBasisQ(0));
+    const reconBnd = { a1: qMul(a2Bnd, sqBnd.a1), a2: qMul(a2Bnd, sqBnd.a2), x: octScaleQ(a2Bnd, sqBnd.x) };
+    const badBnd = { a1: Q0, a2: a2Bnd, x: octBasisQ(dim > 1 ? dim - 1 : 0) };
+    if (!qIsZero(h2DetQ(bndA)) || !h2EqQ(reconBnd, bndA) || !qGtZero(qNeg(h2DetQ(badBnd)))) {
+      allInteriorDecompose = false;
+    }
   }
 
   // Parity refinement of PR #21 sign control:
   // On V = h_2(K) = R^{n+1, 1} of dimension d = n + 2 ∈ {3, 4, 6, 10},
-  // det(-id_V) = (-1)^d.
+  // compute det(-I_d) directly as the product of the d diagonal entries (-1).
   //   d = 3 (R): det(-id_V) = -1 (improper), so proper time-reversal in SO(2,1)\SO_0(2,1)
-  //     needs a spatial reflection (e.g. transpose/conjugation flip of 1 spatial axis, det = +1).
+  //     needs a spatial reflection (e.g. R = diag(1, -1), β(A) = -R A R^T, det = +1).
   //   d = 4, 6, 10 (C, H, O): det(-id_V) = +1, so -id_V ALREADY lies in SO(n+1, 1)\SO_0(n+1, 1)!
   const parityControl = dims.map(n => {
     const d = n + 2;
-    const detNegId = (d % 2 === 0) ? 1 : -1;
+    let detNegId = 1;
+    for (let i = 0; i < d; i++) detNegId *= -1;
     // Check det(-A) = det(A) and tr(-A) = -tr(A) on a sample future timelike A
     const A = { a1: Q(3), a2: Q(2), x: octBasisQ(0) }; // det = 5 > 0, tr = 5 > 0
     const negA = { a1: qNeg(A.a1), a2: qNeg(A.a2), x: octScaleQ(Q(-1), A.x) };
@@ -413,21 +425,40 @@ export function checkSpinorSquareLightconeAndFalseControls() {
   const uIso = octAddQ(octBasisQ(0), octBasisQ(4)); // N(uIso) = 1 - 1 = 0
   const detIso = qSub(qMul(osNormQ(uIso), osNormQ(uIso)), osNormQ(osMulQ(uIso, osConjQ(uIso))));
   const trIso = qAdd(osNormQ(uIso), osNormQ(uIso));
-  const offDiagIso = osMulQ(uIso, osConjQ(uIso)); // (1 + e4)(1 - e4) = 1 - e4^2 = 0; try u = e0 + e4, v = e1 + e5
+  const offDiagIso = osMulQ(uIso, osConjQ(uIso));
   const vIso2 = octSubQ(octBasisQ(1), octBasisQ(5));
-  const offDiagIso2 = osMulQ(uIso, osConjQ(vIso2)); // (1,1)(-i,i) = (-i-i, i+i) != 0 while N(uIso)=N(vIso2)=0!
+  const offDiagIso2 = osMulQ(uIso, osConjQ(vIso2));
   const detIso2 = qSub(qMul(osNormQ(uIso), osNormQ(vIso2)), osNormQ(offDiagIso2));
   const trIso2 = qAdd(osNormQ(uIso), osNormQ(vIso2));
-  // Signature of det(A) = t^2 - z^2 - (x0^2 + x1^2 + x2^2 + x3^2) + (x4^2 + x5^2 + x6^2 + x7^2) on h_2(O_s):
-  // diagonal eigenvalues of quadratic form: [+1, -1, -1,-1,-1,-1, +1,+1,+1,+1] => 5 positive, 5 negative!
-  const splitFormSigns = [1, -1, -1, -1, -1, -1, 1, 1, 1, 1];
-  const splitSigPos = splitFormSigns.filter(s => s > 0).length;
-  const splitSigNeg = splitFormSigns.filter(s => s < 0).length;
+  // Compute signature of det(A) = a1*a2 - N_{O_s}(x) directly on the 10-element basis of h_2(O_s)
+  // and verify pairwise orthogonality (det(E_p + E_q) = det(E_p) + det(E_q)) over exact Q!
+  const h2OsDetQ = A => qSub(qMul(A.a1, A.a2), osNormQ(A.x));
+  const h2OsBasis = [
+    { a1: Q1, a2: Q1, x: octZeroQ() },         // e_t = I
+    { a1: Q1, a2: Q(-1), x: octZeroQ() },      // e_z = diag(1, -1)
+    ...Array.from({ length: 8 }, (_, j) => ({ a1: Q0, a2: Q0, x: octBasisQ(j) })),
+  ];
+  const splitBasisDets = h2OsBasis.map(h2OsDetQ);
+  let splitBasisOrthogonal = true;
+  for (let p = 0; p < 10; p++) {
+    for (let q = p + 1; q < 10; q++) {
+      const sumPQ = {
+        a1: qAdd(h2OsBasis[p].a1, h2OsBasis[q].a1),
+        a2: qAdd(h2OsBasis[p].a2, h2OsBasis[q].a2),
+        x: octAddQ(h2OsBasis[p].x, h2OsBasis[q].x),
+      };
+      if (!qEq(h2OsDetQ(sumPQ), qAdd(splitBasisDets[p], splitBasisDets[q]))) {
+        splitBasisOrthogonal = false;
+      }
+    }
+  }
+  const splitSigPos = splitBasisDets.filter(d => qGtZero(d)).length;
+  const splitSigNeg = splitBasisDets.filter(d => qGtZero(qNeg(d))).length;
   const splitOctControl =
     qIsZero(detOs) && qEq(trOs, Q(-3)) &&
     qIsZero(detIso) && qIsZero(trIso) && octIsZeroQ(offDiagIso) &&
     qIsZero(detIso2) && qIsZero(trIso2) && !octIsZeroQ(offDiagIso2) &&
-    splitSigPos === 5 && splitSigNeg === 5;
+    splitBasisOrthogonal && splitSigPos === 5 && splitSigNeg === 5;
 
   return {
     ok: allNullAndCausal && allSumsInCone && allInteriorDecompose && parityOk && sedenionBreaksNull && splitOctControl,
@@ -503,12 +534,20 @@ export function checkJordanLudersBoostsAndSpinLift() {
   const randUnit = () => ((next() / 0x100000000) * 2 - 1);
 
   // Part (a): Jordan–Lüders P(e^{1/2}) = sqrt(det e) Λ_boost(η, n̂) across ALL JSpin_{n+1},
-  // explicitly including NON-DIVISION n = 3, 5 alongside n = 1, 2, 4, 8!
+  // explicitly including NON-DIVISION n = 3, 5, 6, 7 alongside n = 1, 2, 4, 8!
   let jSpinBoostOk = true;
   let mutatedRapidityRejected = false;
-  const testedN = [1, 2, 3, 4, 5, 8]; // m = n + 1 spatial dims => d = n + 2
+  const testedN = [1, 2, 3, 4, 5, 6, 7, 8]; // m = n + 1 spatial dims => d = n + 2
   for (const n of testedN) {
     const m = n + 1;
+    // Scalar boundary r = 0 (lam1 = lam2 = 2.5, eta = 0 => P(e^{1/2}) = lam I)
+    const lamSc = 2.5;
+    const eSqrtSc = { t: Math.sqrt(lamSc), v: new Array(m).fill(0) };
+    const xSc = { t: 1.3, v: Array.from({ length: m }, (_, i) => (i + 1) * 0.25) };
+    const pSc = jSpinQuadRep(eSqrtSc, xSc);
+    const errSc = Math.max(Math.abs(pSc.t - lamSc * xSc.t), ...pSc.v.map((vi, i) => Math.abs(vi - lamSc * xSc.v[i])));
+    if (errSc > 1e-11) jSpinBoostOk = false;
+
     for (let trial = 0; trial < 20; trial++) {
       const lam1 = 1.2 + (next() % 500) / 100;
       const lam2 = 0.2 + (next() % 90) / 100; // lam1 > lam2 > 0
@@ -643,6 +682,27 @@ export function checkJordanLudersBoostsAndSpinLift() {
     if (!qEq(detPaX, qMul(qMul(detA, detA), detX))) freudenthalCovOk = false;
   }
 
+  // Exact rational composition of two pure boosts P(A ⊕ e3) ∘ P(B ⊕ e3) in h_3(O):
+  // Acts on V_{1/2} as nested linear maps psi -> A(B psi) (not a single Hermitian boost;
+  // non-commuting boosts generate the 45-dim Spin_0(9, 1) via Thomas/Wigner rotations).
+  let boostCompositionOk = true;
+  let nonCommutingBoostWitness = false;
+  for (let t = 0; t < 10; t++) {
+    const A = { a1: Q(3), a2: Q(3), x: randOctQ(next, 8, 1) }; // positive definite when |x|^2 < 9
+    const B = { a1: Q(3), a2: Q(3), x: randOctQ(next, 8, 1) };
+    const u = randOctQ(next, 8, 1);
+    const v = randOctQ(next, 8, 1);
+    const aT = h3FromPeirceQ(A, [octZeroQ(), octZeroQ()], Q1);
+    const bT = h3FromPeirceQ(B, [octZeroQ(), octZeroQ()], Q1);
+    const Xspin = h3FromPeirceQ({ a1: Q0, a2: Q0, x: octZeroQ() }, [u, v], Q0);
+    const Yab = h3ToPeirceQ(h3QuadRep(aT, h3QuadRep(bT, Xspin)));
+    const Yba = h3ToPeirceQ(h3QuadRep(bT, h3QuadRep(aT, Xspin)));
+    const Bpsi = h2ActSpinorQ(B, [u, v]);
+    const ABpsi = h2ActSpinorQ(A, Bpsi);
+    if (!octEqQ(Yab.psi[0], ABpsi[0]) || !octEqQ(Yab.psi[1], ABpsi[1])) boostCompositionOk = false;
+    if (!octEqQ(Yab.psi[0], Yba.psi[0]) || !octEqQ(Yab.psi[1], Yba.psi[1])) nonCommutingBoostWitness = true;
+  }
+
   // Numerical half-rapidity Spin_0(9, 1) boost check in h_3(O)^+:
   // Take A = cosh(eta/2) I + sinh(eta/2) (n_0 sigma_3 + x_n), where n_0^2 + |x_n|^2 = 1.
   let spin91FloatOk = true;
@@ -676,7 +736,7 @@ export function checkJordanLudersBoostsAndSpinLift() {
   return {
     ok: jSpinBoostOk && mutatedRapidityRejected && squareConeHasNoBoosts &&
       exactSpinLiftAndMoufangOk && middleMoufangDirectOk && sedenionBreaksMiddleMoufang &&
-      freudenthalCovOk && spin91FloatOk,
+      freudenthalCovOk && boostCompositionOk && nonCommutingBoostWitness && spin91FloatOk,
     jSpinBoostOk,
     mutatedRapidityRejected,
     dimAutSquareCone,
@@ -685,6 +745,8 @@ export function checkJordanLudersBoostsAndSpinLift() {
     middleMoufangDirectOk,
     sedenionBreaksMiddleMoufang,
     freudenthalCovOk,
+    boostCompositionOk,
+    nonCommutingBoostWitness,
     spin91FloatOk,
   };
 }
@@ -762,6 +824,42 @@ export function checkFreudenthalPureStateIsBaezHuertaFierz() {
     if (h3IsZeroQ(badSharp)) perturbedMutationRejected = false;
   }
 
+  // 3. Polarized symmetric trilinear Baez–Huerta Thm. 11 3-psi's rule on (O^2)^3 over exact Q:
+  //    gamma(psi1, psi2)~ psi3 + gamma(psi2, psi3)~ psi1 + gamma(psi3, psi1)~ psi2 = 0
+  //    where gamma(psiA, psiB) = (1/2)(psiA psiB^dag + psiB psiA^dag) ∈ h_2(O).
+  const polarizedBracketQ = (pA, pB) => {
+    const [uA, vA] = pA, [uB, vB] = pB;
+    return {
+      a1: octDotQ(uA, uB), // (1/2)(uA uB* + uB uA*) = Re(uA uB*) = <uA, uB>
+      a2: octDotQ(vA, vB),
+      x: octScaleQ(QHALF, octAddQ(octMulQ(uA, octConjQ(vB)), octMulQ(uB, octConjQ(vA)))),
+    };
+  };
+  let polarized3PsiOk = true;
+  for (let t = 0; t < 20; t++) {
+    const p1 = [randOctQ(next, 8, 2), randOctQ(next, 8, 2)];
+    const p2 = [randOctQ(next, 8, 2), randOctQ(next, 8, 2)];
+    const p3 = [randOctQ(next, 8, 2), randOctQ(next, 8, 2)];
+    const t1 = h2ActSpinorQ(h2TildeQ(polarizedBracketQ(p1, p2)), p3);
+    const t2 = h2ActSpinorQ(h2TildeQ(polarizedBracketQ(p2, p3)), p1);
+    const t3 = h2ActSpinorQ(h2TildeQ(polarizedBracketQ(p3, p1)), p2);
+    const s0 = octAddQ(octAddQ(t1[0], t2[0]), t3[0]);
+    const s1 = octAddQ(octAddQ(t1[1], t2[1]), t3[1]);
+    if (!octIsZeroQ(s0) || !octIsZeroQ(s1)) polarized3PsiOk = false;
+  }
+
+  // 4. Hyperplane at infinity gamma = 0 boundary:
+  //    In h_3(O), gamma = 0 & X^# = 0 => psi psi^dag = 0 => psi = 0 and det(A) = 0 (O P^1 ⊂ O P^2);
+  //    in split h_3(O_s), nonzero isotropic u = e_0 + e_4, v = 0 yields X != 0, psi != 0, psi psi^dag = 0, X^# = 0 at gamma = 0!
+  const Ainf = spinorSquareQ(octBasisQ(1), octBasisQ(5));
+  const XinfOct = h3FromPeirceQ(Ainf, [octZeroQ(), octZeroQ()], Q0);
+  const uIsoInf = octAddQ(octBasisQ(0), octBasisQ(4)); // N_{O_s}(uIsoInf) = 0
+  const XinfSplit = { a: [Q0, Q0, Q0], x: [octZeroQ(), osConjQ(uIsoInf), octZeroQ()] };
+  const gammaZeroBoundaryOk =
+    h3IsZeroQ(h3SharpQ(XinfOct)) &&
+    !h3IsZeroQ(XinfSplit) &&
+    h3IsZeroQ(h3SplitSharpQ(XinfSplit));
+
   // False control 1: Sedenions S_16 break BOTH blocks (and independently break 3-psi's rule!)
   // Witness A (zero divisor): u = e_1 + e_10, v = -e_4 + e_15
   //   det(psi psi^dag) = 4 != 0 AND |[u, v*, v]|^2 = 8 != 0
@@ -800,10 +898,13 @@ export function checkFreudenthalPureStateIsBaezHuertaFierz() {
 
   return {
     ok: peirceBlockIdentityOk && pureStateAnd3PsiOk && perturbedMutationRejected &&
+      polarized3PsiOk && gammaZeroBoundaryOk &&
       sedenionBreaksFierz && splitSatisfiesSharpZero && splitNilpotentWitness,
     peirceBlockIdentityOk,
     pureStateAnd3PsiOk,
     perturbedMutationRejected,
+    polarized3PsiOk,
+    gammaZeroBoundaryOk,
     sedenionBreaksFierz,
     splitSatisfiesSharpZero,
     splitNilpotentWitness,
@@ -848,7 +949,11 @@ function pMul(A, B) {
   for (const [ka, va] of A) {
     for (const [kb, vb] of B) {
       let k = '';
-      for (let i = 0; i < 10; i++) k += String((ka.charCodeAt(i) - 48) + (kb.charCodeAt(i) - 48));
+      for (let i = 0; i < 10; i++) {
+        const deg = (ka.charCodeAt(i) - 48) + (kb.charCodeAt(i) - 48);
+        if (deg >= 10) throw new RangeError(`pMul exponent overflow at var ${i}: ${deg}`);
+        k += String(deg);
+      }
       const prod = qMul(va, vb);
       if (R.has(k)) {
         const s = qAdd(R.get(k), prod);
@@ -1019,7 +1124,39 @@ export function checkHarveyLawsonToGlennieBridge() {
     }
   }
 
-  // 5. False control: Split octonions h_3(O_s) ALSO break G_8 (with sign flip +2 = -1/2 N_Os([e1,e2,e4]))
+  // 5. Direct exact-Q spot-check on dense 8-component triples (u, v, w) ∈ O^3 and O_s^3
+  //    (nonzero real parts and all 7 imaginary components) independently confirming the G_2-reduced identity!
+  let dense8CompOctOk = true;
+  let dense8CompSplitOk = true;
+  for (let t = 0; t < 10; t++) {
+    const u = randOctQ(next, 8, 2);
+    const v = randOctQ(next, 8, 2);
+    const w = randOctQ(next, 8, 2);
+    u[0] = Q(1 + (t % 3)); // force nonzero real part Re(u)
+    const [X, Y, Z] = gammaTemplateQ(u, v, w);
+    const g = glennieG8Q(X, Y, Z);
+    const norm2Assoc = octNorm2Q(octAssocQ(u, v, w));
+    const exp0 = qMul(Q(-1, 2), norm2Assoc);
+    const exp1 = qMul(u[0], norm2Assoc);
+    const exp2 = qMul(qSub(QHALF, u[0]), norm2Assoc);
+    if (!qEq(g.a[0], exp0) || !qEq(g.a[1], exp1) || !qEq(g.a[2], exp2)) dense8CompOctOk = false;
+  }
+  for (let t = 0; t < 6; t++) {
+    const u = randOctQ(next, 8, 2);
+    const v = randOctQ(next, 8, 2);
+    const w = randOctQ(next, 8, 2);
+    u[0] = Q(1 + (t % 3));
+    const [X, Y, Z] = gammaTemplateQ(u, v, w);
+    const g = glennieG8SplitQ(X, Y, Z);
+    const assocS = octSubQ(osMulQ(osMulQ(u, v), w), osMulQ(u, osMulQ(v, w)));
+    const normS = osNormQ(assocS);
+    const exp0 = qMul(Q(-1, 2), normS);
+    const exp1 = qMul(u[0], normS);
+    const exp2 = qMul(qSub(QHALF, u[0]), normS);
+    if (!qEq(g.a[0], exp0) || !qEq(g.a[1], exp1) || !qEq(g.a[2], exp2)) dense8CompSplitOk = false;
+  }
+
+  // 6. False control: Split octonions h_3(O_s) ALSO break G_8 (with sign flip +2 = -1/2 N_Os([e1,e2,e4]))
   const [Xs, Ys, Zs] = gammaTemplateQ(octBasisQ(1), octBasisQ(2), octBasisQ(4));
   const assocSplit = octSubQ(osMulQ(osMulQ(octBasisQ(1), octBasisQ(2)), octBasisQ(4)), osMulQ(octBasisQ(1), osMulQ(octBasisQ(2), octBasisQ(4))));
   const nSplitAssoc = osNormQ(assocSplit);
@@ -1030,12 +1167,14 @@ export function checkHarveyLawsonToGlennieBridge() {
 
   return {
     ok: symbolicIdentityExact && all35PlanesSplit7to28 && denseQuaternionicZero &&
-      mutatedSignRejected && pythagoreanTiltOk && splitBreaksG8,
+      mutatedSignRejected && pythagoreanTiltOk && dense8CompOctOk && dense8CompSplitOk && splitBreaksG8,
     symbolicIdentityExact,
     all35PlanesSplit7to28,
     denseQuaternionicZero,
     mutatedSignRejected,
     pythagoreanTiltOk,
+    dense8CompOctOk,
+    dense8CompSplitOk,
     splitBreaksG8,
   };
 }
