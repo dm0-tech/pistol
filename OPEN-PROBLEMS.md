@@ -113,11 +113,44 @@ until the destination-phase spec treats them.*
   associativity of `⊙`.
 - **OP-11. One summit or two?** Are the Solèr/Hurwitz terminus of the codomain
   ladder and the Baez–Huerta brane-scan terminus of the geometric ladder
-  formally the same fact or merely parallel? *Grade: conjectural — the central
-  Thread P research question. Thread P4.*
+  formally the same fact or merely parallel? *Grade: partially unified
+  (algebraic cone & updating side established; homotopy/cohomotopy bridge
+  open; December 13, 2026; `notes/one-summit-cone-and-updating.md`, W-0040,
+  Issue #23). Thread P4.*
+  Across `𝕂 ∈ {ℝ, ℂ, ℍ, 𝕆}` (`d = 3, 4, 6, 10`), the symmetric possibility
+  cone (`W-0037`) and the Baez–Huerta future lightcone are literally the same
+  cone `𝔥₂(𝕂)⁺ ↪ 𝔥₃(𝕂)⁺` (`det(s s†) = N(u)N(v) − N(u v̄) ≡ 0` iff Hurwitz;
+  parity refinement of `PR #21`: `det(−id_V) = (−1)^d` requires a spatial
+  reflection at `d = 3` odd, not at `d = 4, 6, 10` even; broken on sedenions
+  `𝕊₁₆` and split `𝕆_s`). On every Euclidean spin factor `JSpin_{n+1}`, any
+  interior Jordan–Lüders filter equals `P(e^{1/2}) = √det(e) Λ_boost(η, n̂)`
+  with `η = ½ ln(λ₁/λ₂)` (universal across `n ≥ 1`, zero continuous boosts on
+  the square gbit `C_□`); inside `𝔥₃(𝕂)⁺`, pure boosts `P(A ⊕ e₃)` (`A ∈
+  𝔥₂(𝕂)⁺` positive definite, `det A = 1`) lift simultaneously to `SO₀(n+1, 1)`
+  on `V₁` and half-rapidity `Spin₀(n+1, 1)` on `V_{1/2}` via left
+  alternativity and Middle Moufang, with finite compositions generating
+  `Spin₀(n+1, 1)` (`examples/run.mjs` [W-0040]). Remaining open: linking
+  `𝔥₃(𝕆)⁺` to Adams's Hopf-invariant-one classes (`W-0015`) and
+  Sati–Schreiber's Hypothesis H.
 - **OP-12. The exceptional Jordan algebra's other face.** What, if anything,
   does its possibility-calculus correspond to on the geometric side of the
-  summit? *Grade: open. Thread P4.*
+  summit? *Grade: partially resolved (pure-state / Fierz side established;
+  mixed-state `det(X) > 0` brane interpretation open; December 13, 2026;
+  `notes/one-summit-cone-and-updating.md`, W-0040, Issue #23). Thread P4.*
+  On `𝔥₃(𝕂)`, the Freudenthal adjoint has exact Peirce decomposition
+  `X^# = [[γ Ã − (ψ ψ†)~, −Ã ψ], [−(Ã ψ)†, det(A)]]`. On the affine pure-state
+  chart `γ = 1` of `𝕂P²`, `X^# = 0` is literally equivalent to Baez–Huerta's
+  `d = 3, 4, 6, 10` supersymmetry triple: `A = ψ ψ†`, `det(ψ ψ†) = 0`
+  (Hurwitz), and `−(ψ ψ†)~ ψ = ([u, v̄, v], [v, ū, u])ᵀ = 0` (Baez–Huerta
+  2010 §4 Thm. 10 "3-`ψ`'s rule", equivalent by polarization to Thm. 11 for
+  classical super-Yang–Mills in Part I and the super-Minkowski `L_∞`-algebra
+  `d² = 0` 3-cocycle in Part II, 2011; at `γ = 0`, `X^# = 0` gives `𝕂P¹`).
+  Sedenions `𝕊₁₆` violate both blocks (and the 3-`ψ`'s rule even at `det = 0`),
+  while split `𝕆_s` satisfies `X^# = 0` identically with isotropic nilpotents
+  (`tr = 0, X² = 0, X ≠ 0`), separating the alternative-composition gate from
+  Euclidean cone positivity (`examples/run.mjs` [W-0040]). Remaining open:
+  geometric/M-theory meaning of mixed interior states (`det(X) > 0`,
+  `E_{6(-26)}` orbits) and Jordan–Petz updating.
 
 ## Spec-internal
 
@@ -485,6 +518,25 @@ sphere).*
   flow in `Der(𝔥_3(𝕂))` exists **only** on `𝔥_3(ℂ)` (`dim Der^{H_ρ} =
   (0, 2, 0, 0)` across `ℝ, ℂ, ℍ, 𝕆`, sharpening Connes 1974 /
   Alfsen–Shultz 1998 dynamical correspondence).
+  **Thread P Track 1 resolution for speciality (December 13, 2026;
+  `notes/one-summit-cone-and-updating.md`, W-0040, Issue #23):** the central
+  question is answered directly for special embeddability. For the
+  `G₂`-equivariant polynomial map `Γ : 𝕆³ → 𝔥₃(𝕆)³`, `(u, v, w) ↦
+  (E₂₃(u) + E₁₂(1), e₂ + E₃₁(v) + E₁₂(w), E₂₃(w) + E₃₁(u) + E₁₂(v))`,
+  exact 10-variable `ℚ`-polynomial expansion plus `G₂ ⊃ SU(3) ⊃ SU(2)`
+  transitivity proves unconditionally for **all `(u, v, w) ∈ 𝕆³`**:
+  `diag(G₈(Γ(u, v, w))) = (−½|[u, v, w]|², Re(u)|[u, v, w]|², (½ − Re(u))|[u, v, w]|²)`.
+  On any orthonormal frame `(u, v, w)` of a 3-plane `P ⊂ Im 𝕆`,
+  `G₈(Γ(u, v, w))_{11} = −½|[u, v, w]|² = −2(1 − φ(u, v, w)²) = −2 sin²θ(P)`
+  (`7/28` exact coordinate 3-plane split; `examples/run.mjs` [W-0040]).
+  Thus non-vanishing Harvey–Lawson associator is both necessary and
+  sufficient for non-speciality (`G₈ ≠ 0`). Honest scope boundaries:
+  (i) upgrading non-speciality to BGW Prop. 4.14 non-composability still
+  requires JvNW's independent theorem that every EJA of rank `≥ 4` is
+  special; and (ii) split `𝔥₃(𝕆_s)` also yields `G₈(Γ(e₁, e₂, e₄))_{11} =
+  +2 = −½ N_{𝕆_s}([e₁, e₂, e₄]) ≠ 0`, proving `G₈` detects non-associativity
+  independently of Euclidean cone positivity. *Grade: resolved for
+  speciality / boundary pinned for BGW composability.*
 - **OP-24. The classical system in plain sight.** Barnum–Graydon–Wilce,
   Prop. 4.14: if an exceptional (octonionic) Jordan factor has a
   composite, the partner is a direct sum of ℝ, i.e. finite classical
