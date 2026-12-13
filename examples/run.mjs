@@ -35,6 +35,7 @@ import * as LinearBridge from './src/linear-bridge.mjs';
 import * as PostLob from './src/post-lob.mjs';
 import * as IntrinsicBecoming from './src/intrinsic-becoming.mjs';
 import * as OneSummitCone from './src/one-summit-cone.mjs';
+import * as MixedStateBranes from './src/mixed-state-branes.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -861,6 +862,20 @@ check('W-0040', 'Theorem 3 (OP-12: Freudenthal pure-state equation X^#=0 is Baez
 
 check('W-0040', 'Theorem 4 (OP-23: G₂-equivariant Harvey–Lawson associator to Glennie G₈ bridge): exact 10-variable symbolic proof over ℚ[u₀,u₁,v₀,v₁,v₂,w₀..w₄] certifies diag(G₈(Γ(u,v,w))) = (−½‖[u,v,w]‖², Re(u)‖[u,v,w]‖², (½−Re(u))‖[u,v,w]‖²); exact 7/28 split across all 35 coordinate 3-planes of Im(𝕆), dense vanishing on all 7 Fano 𝔥₃(ℍ′) (mutated +G₈ rejected), exact Pythagorean Harvey–Lawson tilt G₈_{11}=−2(1−φ²), dense 8-component 𝕆³ & 𝕆_s³ spot-checks, and split 𝔥₃(𝕆_s) false control breaks G₈ with G₈_{11}=+2 = −½N([e₁,e₂,e₄])',
   () => OneSummitCone.checkHarveyLawsonToGlennieBridge().ok);
+
+section('exploratory', '— Thread P Track 2: Mixed-State det(X) > 0 Brane & Black-Hole Interpretation (OP-12; W-0041) —');
+
+check('W-0041', 'Theorem 1 (rank & signature stratification of 𝔥₃(𝕂) under Str₀ vs split 𝔥₃(𝕆_s)): exact ℚ Lie-algebra stabilizers across ℝ,ℂ,ℍ,𝕆 match Borsten–Ferrara–Günaydin Table II (at 𝕆: dims 61, 52, 52, 52, 52; rank-3 det>0 splits into compact 1/2-BPS F₄(−52) (52,0) vs noncompact non-BPS F₄(−20) (36,16) with [𝔭,𝔭]⊂𝔰𝔬(9)); on split 𝔥₃(𝕆_s), explicit rational path in E₆(6)⁰ sends diag(1,1,1)↦diag(−1,−1,1) preserving det identically (collapsing det>0 into one 1/8-BPS orbit E₆(6)/F₄(4); computed f₄(4) trace-form inertia (28,24))',
+  () => MixedStateBranes.checkOrbitStratificationAndSplitCollapse().ok);
+
+check('W-0041', 'Theorem 2 (non-associative Peirce–Schur complement & 10D/11D massive-state kinematics): exact ℚ identity det(X) = γ det(A − γ⁻¹ ψψ†) across 𝔥₃(ℝ,ℂ,ℍ,𝕆) separates rank 1 (B=0, massless), rank 2 (B∈∂𝔥₂⁺\\{0}, lightlike residual), and rank 3 (B∈𝔥₂⁺, timelike squared rest mass det(X)/γ = det(B) > 0); B is Spin₀(9,1)-covariant under P(M⊕λe₃) and Sylvester catches (+,−,−) via tr(B)<0; sedenions 𝕊₁₆ break Schur by −det(ψψ†)/γ = −4 while split 𝕆_s preserve Schur and break positivity',
+  () => MixedStateBranes.checkPeirceSchurComplementAndKinematics().ok);
+
+check('W-0041', 'Theorem 3 (5D N=2 black-hole attractor = Jordan–Lüders whitening + exact all-orders flat moduli): exact ℚ diagonal & polarized GST metric a_{IJ}(h)=−(1/3)∂_I∂_J ln det(h)=(1/3)Tr(E_I, P(h⁻¹)E_J) turns V_BH(Q,h) into 3‖P(h^{1/2})Q‖_F²; Shirshov–Cohn P(e^{tY})Q = exp(2tL_Y)Q (<1e-12) certifies unique 0-moduli attractor h_*=det(Q)^{1/3}Q⁻¹ (V=Z², Hessian pos dims 5,8,14,26) on 1/2-BPS (+,+,+) vs exact all-orders flat moduli V_{1/2}(e₁) (dims 2,4,8,16; V=9Z², P(e^{tY})Q=Q) generating F₄(−20)/Spin(9) on non-BPS (+,−,−); rank-2 runaway V→0 and split 𝔥₃(𝕆_s) indefinite metric (15,12)',
+  () => MixedStateBranes.checkBlackHoleAttractorIsLudersWhitening().ok);
+
+check('W-0041', 'Theorem 4 (cubic Bekenstein–Hawking entropy S_BH=π√det(X) vs Jordan von Neumann entropy S_vN & Peirce Second Law): S_BH is E₆(−26)-invariant and blind to rank 1 vs rank 2 (S_BH=0 vs S_vN=0, ln 2), preserved by unit-det Lüders boosts while Tr/S_vN change; octonionic Hadamard / Peirce Second Law det(Φ(X))=x₁₁x₂₂x₃₃ > det(X) & ΔS_vN > 0 holds on 2,000 dense interior trials across 𝔥₃(ℝ,ℂ,ℍ,𝕆)⁺ (with cubic Vieta check), while non-BPS (+,−,−) gives det 1→0 & 3→−1 and split 𝔥₃(𝕆_s) with diagonal (1,1,1) drops det 2→1',
+  () => MixedStateBranes.checkCubicVsVonNeumannEntropyAndPeirceSecondLaw().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;

@@ -134,23 +134,40 @@ until the destination-phase spec treats them.*
   Sati–Schreiber's Hypothesis H.
 - **OP-12. The exceptional Jordan algebra's other face.** What, if anything,
   does its possibility-calculus correspond to on the geometric side of the
-  summit? *Grade: partially resolved (pure-state / Fierz side established;
-  mixed-state `det(X) > 0` brane interpretation open; December 13, 2026;
-  `notes/one-summit-cone-and-updating.md`, W-0040, Issue #23). Thread P4.*
-  On `𝔥₃(𝕂)`, the Freudenthal adjoint has exact Peirce decomposition
-  `X^# = [[γ Ã − (ψ ψ†)~, −Ã ψ], [−(Ã ψ)†, det(A)]]`. On the affine pure-state
-  chart `γ = 1` of `𝕂P²`, `X^# = 0` is literally equivalent to Baez–Huerta's
-  `d = 3, 4, 6, 10` supersymmetry triple: `A = ψ ψ†`, `det(ψ ψ†) = 0`
-  (Hurwitz), and `−(ψ ψ†)~ ψ = ([u, v̄, v], [v, ū, u])ᵀ = 0` (Baez–Huerta
-  2010 §4 Thm. 10 "3-`ψ`'s rule", equivalent by polarization to Thm. 11 for
-  classical super-Yang–Mills in Part I and the super-Minkowski `L_∞`-algebra
-  `d² = 0` 3-cocycle in Part II, 2011; at `γ = 0`, `X^# = 0` gives `𝕂P¹`).
-  Sedenions `𝕊₁₆` violate both blocks (and the 3-`ψ`'s rule even at `det = 0`),
-  while split `𝕆_s` satisfies `X^# = 0` identically with isotropic nilpotents
-  (`tr = 0, X² = 0, X ≠ 0`), separating the alternative-composition gate from
-  Euclidean cone positivity (`examples/run.mjs` [W-0040]). Remaining open:
-  geometric/M-theory meaning of mixed interior states (`det(X) > 0`,
-  `E_{6(-26)}` orbits) and Jordan–Petz updating.
+  summit? *Grade: resolved at algebraic & 5D `N = 2` magical-supergravity
+  levels (both pure-state `X^# = 0` and mixed-state `det(X) > 0` established;
+  11D M-theory UV origin of compact `E_{6(-26)}` vs. toroidal split `E_{6(6)}`
+  and gravitational meaning of Jordan–Petz recovery remain open; December 13,
+  2026; `notes/one-summit-cone-and-updating.md` / W-0040 / Issue #23;
+  `notes/mixed-state-branes-and-attractors.md` / W-0041 / Issue #25). Thread P4.*
+  1. *Pure-state boundary (`X^# = 0`, Track 1 / `W-0040`):* On the affine chart
+     `γ = 1` of `𝕂P²`, `X^# = 0` is literally equivalent to Baez–Huerta's
+     `d = 3, 4, 6, 10` supersymmetry triple: `A = ψ ψ†`, `det(ψ ψ†) = 0`
+     (Hurwitz), and `−(ψ ψ†)~ ψ = ([u, v̄, v], [v, ū, u])ᵀ = 0` (the `3-ψ`'s
+     rule for super-Yang–Mills and the super-Minkowski `L_∞` 3-cocycle; at
+     `γ = 0`, `X^# = 0` gives `𝕂P¹`).
+  2. *Mixed-state interior (`det(X) > 0`, Track 2 / `W-0041`):* Under
+     `Str₀(𝔥₃(𝕂))`, Sylvester inertia splits `det > 0` into compact `1/2`-BPS
+     `𝔥₃(𝕂)⁺` (`F_{4(-52)}` at `𝕆`) vs. noncompact non-BPS `(+, −, −)`
+     (`F_{4(-20)}` with `[𝔭, 𝔭] ⊂ 𝔰𝔬(9)`), whereas split `E_{6(6)}^0` on
+     `𝔥₃(𝕆_s)` (5D `N = 8` / 11D M-theory on `T⁶`) rotates `I ↦ diag(−1, −1, 1)`
+     into one `1/8`-BPS orbit `E_{6(6)}/F_{4(4)}` (`𝔣_{4(4)}` inertia `(28, 24)`).
+     The non-associative Peirce–Schur complement `det(X) = γ det(A − γ⁻¹ ψψ†)`
+     identifies interior mixed states with `Spin₀(9, 1)`-covariant massive 10D
+     composites (`M_B² = det(X)/γ > 0`; broken by `−4` in `𝕊₁₆`). In 5D `N = 2`
+     magical supergravity, GST's metric `a_{IJ}(h) = (1/3) Tr(E_I, P(h⁻¹) E_J)`
+     turns `V_BH` into `3 ‖P(h^{1/2}) Q‖_F²`, so the unique `1/2`-BPS attractor
+     **is** Jordan–Lüders whitening `h_* = det(Q)^{1/3} Q⁻¹` (`0` flat moduli)
+     while non-BPS `(+, −, −)` has exact all-orders flat moduli `𝕂H²`
+     (`F_{4(-20)}/Spin(9)` at `𝕆`) via Shirshov–Cohn. Finally, `S_BH = π √det(X)`
+     is **not** `S_vN` (rank-blind, boost-invariant), but Peirce decoherence
+     obeys the octonionic Hadamard / Peirce Second Law `det(Φ(X)) > det(X)`
+     simultaneously with `ΔS_vN > 0` exclusively on compact `𝔥₃(𝕂)⁺` (broken on
+     non-BPS `(+, −, −)` and split `𝔥₃(𝕆_s)`; `examples/run.mjs` [W-0041]).
+  3. *Remaining open boundary:* compact `E_{6(-26)}` octonionic magical `N = 2`
+     supergravity does **not** truncate from split `E_{6(6)}` 5D `N = 8` / 11D
+     M-theory on `T⁶` (Borsten–Duff–Lévay 2012, §4.1); its UV M-theory origin
+     and any gravitational reading of Jordan–Petz recovery `ℛ_{ρ, ℰ}` remain open.
 
 ## Spec-internal
 
