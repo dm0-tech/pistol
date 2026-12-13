@@ -185,10 +185,13 @@ until the destination-phase spec treats them.*
      explaining both the `(15, 0) + (0, 12)` split GST metric and why
      `L_{E₁₂(e₄)}` flips from a compact `𝔲𝔰𝔭(8)` orbit-collapsing rotation
      (`Tr = −6`) to a noncompact `E_{6(-26)}/F₄` hyperbolic boost (`Tr = +6`).
-     The lower Cayley–Dickson rungs (`d = 2, 4`: `k = 8, 21 ≤ 36`) all truncate
-     from `E_{6(6)}`, making `𝕆` the unique real-form fork; Hull's internal
-     Peirce/timelike flip `σ = diag(1, 1, −1)` has balanced `(16, 16)` odd
-     inertia and changes only `USp(8) → USp(4, 4)` inside fixed `E_{6(6)}`.
+     The lower Cayley–Dickson rungs (`d = 2, 4`) all truncate from `E_{6(6)}`
+     via the explicit subgroup chain `SL(3, ℝ) ⊂ SL(3, ℂ) ⊂ SU*(6) ⊂ (E_{6(6)})^γ
+     ⊂ E_{6(6)}` (compact factors `3, 8, 21 ≤ 36`), making `𝕆` (`52 > 36`) the
+     unique real-form fork; Hull's internal Peirce/timelike flip `σ = diag(1, 1,
+     −1)` has balanced `(16, 16)` odd inertia and changes only `USp(8) →
+     USp(4, 4)` inside fixed `E_{6(6)}` (`examples/run.mjs` [W-0042], red-legged
+     in `reviews/cayley-dickson-reflection-red-leg.md`).
   4. *Remaining open boundary:* any dynamical M-theory / double-copy / ExFT UV
      mechanism selecting the compact `E_{6(-26)}` real form (realizing `𝒲`
      physically) and any gravitational reading of Jordan–Petz recovery

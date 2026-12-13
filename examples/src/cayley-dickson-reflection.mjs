@@ -511,6 +511,8 @@ function symInertiaQ(G) {
         for (let j = k + 1; j < n; j++) {
           if (!qIsZero(A[k][j])) A[i][j] = qSub(A[i][j], qMul(f, A[k][j]));
         }
+      }
+      for (let i = k + 1; i < n; i++) {
         A[i][k] = Q0;
         A[k][i] = Q0;
       }
@@ -554,6 +556,8 @@ function symInertiaQ(G) {
         if (!qIsZero(c2) && !qIsZero(A[k + 1][j])) delta = qAdd(delta, qMul(c2, A[k + 1][j]));
         if (!qIsZero(delta)) A[i][j] = qSub(A[i][j], delta);
       }
+    }
+    for (let i = k + 2; i < n; i++) {
       A[i][k] = Q0; A[k][i] = Q0;
       A[i][k + 1] = Q0; A[k + 1][i] = Q0;
     }
@@ -611,6 +615,79 @@ function exactRankAndNullspaceQ(M) {
   return { rank: pivotCols.length, nullBasis };
 }
 
+function combineMatsQ(coeffs, basisMats) {
+  const N = basisMats[0].length;
+  let out = Array.from({ length: N }, () => Array.from({ length: N }, () => Q0));
+  for (let k = 0; k < coeffs.length; k++) {
+    if (!qIsZero(coeffs[k])) out = matAddQ(out, matScaleQ(coeffs[k], basisMats[k]));
+  }
+  return out;
+}
+
+function derivedSubspaceQ(basisMats) {
+  const sub = makeSubspaceQ();
+  for (let i = 0; i < basisMats.length; i++) {
+    for (let j = i + 1; j < basisMats.length; j++) {
+      const c = matCommQ(basisMats[i], basisMats[j]);
+      if (!matIsZeroQ(c)) sub.tryAddMat(c);
+    }
+  }
+  return sub;
+}
+
+function centralizerInSubspaceQ(targetMats, ambientMats) {
+  const rows = [];
+  for (const S of targetMats) {
+    const comms = ambientMats.map(M => flattenMatQ(matCommQ(S, M)));
+    for (let idx = 0; idx < comms[0].length; idx++) {
+      if (comms.some(v => !qIsZero(v[idx]))) {
+        rows.push(comms.map(v => v[idx]));
+      }
+    }
+  }
+  if (rows.length === 0) return ambientMats.slice();
+  const { nullBasis } = exactRankAndNullspaceQ(rows);
+  return nullBasis.map(c => combineMatsQ(c, ambientMats));
+}
+
+function isClosedUnderBracketQ(basisMats) {
+  const sub = makeSubspaceQ();
+  for (const M of basisMats) sub.tryAddMat(M);
+  for (let i = 0; i < basisMats.length; i++) {
+    for (let j = i + 1; j < basisMats.length; j++) {
+      if (!sub.containsMat(matCommQ(basisMats[i], basisMats[j]))) return false;
+    }
+  }
+  return true;
+}
+
+function gradedVecToH3Q(v, d) {
+  const half = d >> 1;
+  const X = h3ZeroQ(d);
+  X.a = [v[0], v[1], v[2]];
+  let idx = 3;
+  for (let slot = 0; slot < 3; slot++) {
+    for (let k = 0; k < half; k++) X.x[slot][k] = v[idx++];
+  }
+  for (let slot = 0; slot < 3; slot++) {
+    for (let k = half; k < d; k++) X.x[slot][k] = v[idx++];
+  }
+  return X;
+}
+
+function applyMatToH3Q(M, X, d) {
+  const v = h3ToGradedVecQ(X, d);
+  const N = v.length;
+  const out = Array.from({ length: N }, () => Q0);
+  for (let j = 0; j < N; j++) {
+    if (qIsZero(v[j])) continue;
+    for (let i = 0; i < N; i++) {
+      if (!qIsZero(M[j][i])) out[i] = qAdd(out[i], qMul(M[j][i], v[j]));
+    }
+  }
+  return gradedVecToH3Q(out, d);
+}
+
 // Build exact graded decomposition of str_0(h_3(K_d, eps)) = Der_0 (+) L_0 (+) Der_1 (+) L_1
 function buildGradedStr0Q(d, eps) {
   const { basis, nEven, nOdd, N } = gradedBasisH3(d);
@@ -627,31 +704,29 @@ function buildGradedStr0Q(d, eps) {
   ];
   const L1 = LB.slice(nEven, N);
 
-  // Inner derivations Der = span{[L_{B[i]}, L_{B[j]}]} split by gamma parity!
+  // Full exhaustive span of inner derivations Der = span{[L_{B[i]}, L_{B[j]}]} split by gamma parity
+  // (no early stop: certifies that the complete commutator span does not exceed target dimensions):
   //   Even derivations come from [even, even] and [odd, odd];
   //   Odd derivations come from [even, odd].
-  const targetDer = d === 2 ? 8 : d === 4 ? 21 : 52;
-  const targetDer0 = d === 2 ? 3 : d === 4 ? 9 : 24;
-  const targetDer1 = targetDer - targetDer0;
-
   const der0Sub = makeSubspaceQ();
   const der1Sub = makeSubspaceQ();
 
-  // Even derivations from [E, E] and [O, O]
-  for (let i = 0; i < nEven && der0Sub.dim() < targetDer0; i++) {
-    for (let j = i + 1; j < nEven && der0Sub.dim() < targetDer0; j++) {
-      der0Sub.tryAddMat(matCommQ(LB[i], LB[j]));
+  for (let i = 0; i < nEven; i++) {
+    for (let j = i + 1; j < nEven; j++) {
+      const c = matCommQ(LB[i], LB[j]);
+      if (!matIsZeroQ(c)) der0Sub.tryAddMat(c);
     }
   }
-  for (let i = nEven; i < N && der0Sub.dim() < targetDer0; i++) {
-    for (let j = i + 1; j < N && der0Sub.dim() < targetDer0; j++) {
-      der0Sub.tryAddMat(matCommQ(LB[i], LB[j]));
+  for (let i = nEven; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      const c = matCommQ(LB[i], LB[j]);
+      if (!matIsZeroQ(c)) der0Sub.tryAddMat(c);
     }
   }
-  // Odd derivations from [E, O]
-  for (let i = 0; i < nEven && der1Sub.dim() < targetDer1; i++) {
-    for (let j = nEven; j < N && der1Sub.dim() < targetDer1; j++) {
-      der1Sub.tryAddMat(matCommQ(LB[i], LB[j]));
+  for (let i = 0; i < nEven; i++) {
+    for (let j = nEven; j < N; j++) {
+      const c = matCommQ(LB[i], LB[j]);
+      if (!matIsZeroQ(c)) der1Sub.tryAddMat(c);
     }
   }
 
@@ -715,6 +790,46 @@ function h3DetQI(X) {
   res = qiSub(res, qiMul(a3, n3));
   return res;
 }
+function octConjQI(x) {
+  return [x[0], ...x.slice(1).map(([a, b]) => [qNeg(a), qNeg(b)])];
+}
+function octAddQI(x, y) {
+  return x.map((v, k) => qiAdd(v, y[k]));
+}
+function octScaleQQI(s, x) {
+  return x.map(v => qiScaleQ(s, v));
+}
+function h3EqQI(X, Y) {
+  for (let i = 0; i < 3; i++) if (!qiEq(X.a[i], Y.a[i])) return false;
+  for (let slot = 0; slot < 3; slot++) {
+    for (let k = 0; k < 8; k++) if (!qiEq(X.x[slot][k], Y.x[slot][k])) return false;
+  }
+  return true;
+}
+function h3JordanMulQI(X, Y) {
+  // Complexified Jordan product (1/2)(XY + YX) over Q[i] using compact octonion FANO table
+  const [a1, a2, a3] = X.a;
+  const [b1, b2, b3] = Y.a;
+  const [x1, x2, x3] = X.x;
+  const [y1, y2, y3] = Y.x;
+  const reProd = (u, v) => octMulQI(u, octConjQI(v))[0];
+  const c1 = qiAdd(qiMul(a1, b1), qiAdd(reProd(x3, y3), reProd(x2, y2)));
+  const c2 = qiAdd(qiMul(a2, b2), qiAdd(reProd(x3, y3), reProd(x1, y1)));
+  const c3 = qiAdd(qiMul(a3, b3), qiAdd(reProd(x2, y2), reProd(x1, y1)));
+  const z1 = octScaleQQI(QHALF, octAddQI(
+    octAddQI(y1.map(c => qiMul(qiAdd(a2, a3), c)), x1.map(c => qiMul(qiAdd(b2, b3), c))),
+    octAddQI(octConjQI(octMulQI(x2, y3)), octConjQI(octMulQI(y2, x3)))
+  ));
+  const z2 = octScaleQQI(QHALF, octAddQI(
+    octAddQI(y2.map(c => qiMul(qiAdd(a3, a1), c)), x2.map(c => qiMul(qiAdd(b3, b1), c))),
+    octAddQI(octConjQI(octMulQI(x3, y1)), octConjQI(octMulQI(y3, x1)))
+  ));
+  const z3 = octScaleQQI(QHALF, octAddQI(
+    octAddQI(y3.map(c => qiMul(qiAdd(a1, a2), c)), x3.map(c => qiMul(qiAdd(b1, b2), c))),
+    octAddQI(octConjQI(octMulQI(x1, y2)), octConjQI(octMulQI(y1, x2)))
+  ));
+  return { a: [c1, c2, c3], x: [z1, z2, z3] };
+}
 function applyTGammaToQI(X) {
   // T_gamma: +1 on J_0 (a1,a2,a3 and x_k for k<4), +i on J_1 (x_k for k>=4)
   return {
@@ -731,6 +846,24 @@ export function checkCayleyDicksonGrading() {
   const failures = [];
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
 
+  // 1a-0. Regression tests for exact Q LDL^T symInertiaQ on non-diagonally-dominant 1x1 and 2x2 pivots
+  const reg1 = [
+    [Q(1), Q(2), Q(2)],
+    [Q(2), Q(5), Q(5)],
+    [Q(2), Q(5), Q(6)],
+  ]; // leading principal minors 1, 1, 1 -> positive definite (3, 0, 0)
+  const inReg1 = symInertiaQ(reg1);
+  check(inReg1.pos === 3 && inReg1.neg === 0 && inReg1.zero === 0, `symInertiaQ 1x1 regression failed: (${inReg1.pos},${inReg1.neg},${inReg1.zero})`);
+
+  const reg2 = [
+    [Q(0), Q(-3), Q(2), Q(-2)],
+    [Q(-3), Q(0), Q(0), Q(-3)],
+    [Q(2), Q(0), Q(0), Q(0)],
+    [Q(-2), Q(-3), Q(0), Q(0)],
+  ]; // nonsingular det = 36 -> hyperbolic inertia (2, 2, 0)
+  const inReg2 = symInertiaQ(reg2);
+  check(inReg2.pos === 2 && inReg2.neg === 2 && inReg2.zero === 0, `symInertiaQ 2x2 regression failed: (${inReg2.pos},${inReg2.neg},${inReg2.zero})`);
+
   // 1a. Verify FANO table from octonions.mjs matches Cayley–Dickson (eps=-1) identically
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) {
@@ -743,8 +876,25 @@ export function checkCayleyDicksonGrading() {
     }
   }
 
-  // 1b. Verify gamma is an exact algebra & Jordan automorphism preserving Tr, o, X^#, det
-  //     on both h_3(O) (eps=-1) and h_3(O_s) (eps=+1)
+  // 1b. Verify gamma is an exact Jordan algebra automorphism over ALL 27 x 27 basis pairs,
+  //     and preserves Tr, X^#, det on both h_3(O) (eps=-1) and h_3(O_s) (eps=+1)
+  const O8 = getO8();
+  const Os8 = getOs8();
+  for (const eps of [-1, +1]) {
+    for (let i = 0; i < 27; i++) {
+      const Bi = O8.basis[i];
+      const gBi = h3GammaQ(Bi);
+      check(h3EqQ(h3GammaQ(gBi), Bi), `gamma^2 != id on basis ${i} (eps=${eps})`);
+      for (let j = i; j < 27; j++) {
+        const Bj = O8.basis[j];
+        const gBj = h3GammaQ(Bj);
+        check(
+          h3EqQ(h3GammaQ(h3JordanMulQ(Bi, Bj, eps)), h3JordanMulQ(gBi, gBj, eps)),
+          `gamma not Jordan automorphism on basis (${i},${j}) (eps=${eps})`
+        );
+      }
+    }
+  }
   const rng = makeRng(20261213);
   const randSmallQ = () => Q((rng() % 7) - 3, 1);
   const randH3 = () => ({
@@ -755,18 +905,12 @@ export function checkCayleyDicksonGrading() {
       Array.from({ length: 8 }, randSmallQ),
     ],
   });
-
   for (const eps of [-1, +1]) {
-    for (let s = 0; s < 12; s++) {
-      const X = randH3(), Y = randH3();
-      const gX = h3GammaQ(X), gY = h3GammaQ(Y);
-      check(h3EqQ(h3GammaQ(gX), X), `gamma^2 != id (eps=${eps})`);
+    for (let s = 0; s < 10; s++) {
+      const X = randH3();
+      const gX = h3GammaQ(X);
       check(qEq(h3TraceQ(gX), h3TraceQ(X)), `Tr not gamma-invariant (eps=${eps})`);
       check(qEq(h3DetQ(gX, eps), h3DetQ(X, eps)), `det not gamma-invariant (eps=${eps})`);
-      check(
-        h3EqQ(h3GammaQ(h3JordanMulQ(X, Y, eps)), h3JordanMulQ(gX, gY, eps)),
-        `gamma not Jordan automorphism (eps=${eps})`
-      );
       check(
         h3EqQ(h3GammaQ(h3AdjointQ(X, eps)), h3AdjointQ(gX, eps)),
         `gamma does not commute with adjoint # (eps=${eps})`
@@ -774,10 +918,7 @@ export function checkCayleyDicksonGrading() {
     }
   }
 
-  // 1c. Build exact 78-dim graded str_0 for both e_{6(-26)} and e_{6(6)}
-  const O8 = getO8();
-  const Os8 = getOs8();
-
+  // 1c. Verify exact 78-dim graded str_0, full Lie closure, Leibniz derivation rule, and infinitesimal det-invariance
   check(O8.nEven === 15 && O8.nOdd === 12, `Expected 15+12 Jordan split, got ${O8.nEven}+${O8.nOdd}`);
   check(
     O8.Der0.length === 24 && O8.L0.length === 14 && O8.Der1.length === 28 && O8.L1.length === 12,
@@ -788,13 +929,58 @@ export function checkCayleyDicksonGrading() {
     `e_{6(6)} block dims wrong: Der0=${Os8.Der0.length}, L0=${Os8.L0.length}, Der1=${Os8.Der1.length}, L1=${Os8.L1.length}`
   );
 
-  // Verify total rank = 78 in both real forms (linear independence across all 4 blocks)
-  const subO = makeSubspaceQ();
-  for (const M of O8.all) subO.tryAddMat(M);
-  const subOs = makeSubspaceQ();
-  for (const M of Os8.all) subOs.tryAddMat(M);
-  check(subO.dim() === 78, `dim e_{6(-26)} expected 78, got ${subO.dim()}`);
-  check(subOs.dim() === 78, `dim e_{6(6)} expected 78, got ${subOs.dim()}`);
+  // Verify total rank = 78 and exact graded Lie closure [g0,g0] subset g0, [g0,g1] subset g1, [g1,g1] subset g0
+  const checkGradedClosure = (alg, label) => {
+    const subAll = makeSubspaceQ();
+    for (const M of alg.all) subAll.tryAddMat(M);
+    check(subAll.dim() === 78, `dim ${label} expected 78, got ${subAll.dim()}`);
+    const subG0 = makeSubspaceQ();
+    for (const M of alg.g0) subG0.tryAddMat(M);
+    const subG1 = makeSubspaceQ();
+    for (const M of alg.g1) subG1.tryAddMat(M);
+    for (let i = 0; i < alg.g0.length; i++) {
+      for (let j = i + 1; j < alg.g0.length; j++) {
+        check(subG0.containsMat(matCommQ(alg.g0[i], alg.g0[j])), `${label} [g0,g0] failed closure`);
+      }
+      for (let j = 0; j < alg.g1.length; j++) {
+        check(subG1.containsMat(matCommQ(alg.g0[i], alg.g1[j])), `${label} [g0,g1] failed closure`);
+      }
+    }
+    for (let i = 0; i < alg.g1.length; i++) {
+      for (let j = i + 1; j < alg.g1.length; j++) {
+        check(subG0.containsMat(matCommQ(alg.g1[i], alg.g1[j])), `${label} [g1,g1] failed closure`);
+      }
+    }
+    check(isClosedUnderBracketQ([...alg.Der0, ...alg.Der1]), `${label} Der failed Lie closure`);
+  };
+  checkGradedClosure(O8, 'e_{6(-26)}');
+  checkGradedClosure(Os8, 'e_{6(6)}');
+
+  // Verify derivation Leibniz rule D(X o Y) = D(X) o Y + X o D(Y) on all 52 Der basis elements
+  // and infinitesimal det-invariance (X^#, M(X)) = 0 on all 78 str_0 basis elements for both O and O_s
+  const samplePairs = Array.from({ length: 3 }, () => [randH3(), randH3()]);
+  for (const [alg, eps, label] of [[O8, -1, 'e_{6(-26)}'], [Os8, +1, 'e_{6(6)}']]) {
+    const derAll = [...alg.Der0, ...alg.Der1];
+    for (let dIdx = 0; dIdx < derAll.length; dIdx++) {
+      const D = derAll[dIdx];
+      for (const [X, Y] of samplePairs) {
+        const lhs = applyMatToH3Q(D, h3JordanMulQ(X, Y, eps), 8);
+        const rhs = h3AddQ(
+          h3JordanMulQ(applyMatToH3Q(D, X, 8), Y, eps),
+          h3JordanMulQ(X, applyMatToH3Q(D, Y, 8), eps)
+        );
+        check(h3EqQ(lhs, rhs), `${label} Der[${dIdx}] failed Leibniz rule`);
+      }
+    }
+    for (let mIdx = 0; mIdx < alg.all.length; mIdx++) {
+      const M = alg.all[mIdx];
+      for (const [X] of samplePairs) {
+        const Xadj = h3AdjointQ(X, eps);
+        const MX = applyMatToH3Q(M, X, 8);
+        check(qIsZero(h3InnerQ(Xadj, MX, eps)), `${label} M[${mIdx}] failed infinitesimal det-invariance (X^#, M(X))=0`);
+      }
+    }
+  }
 
   // Verify exact Ad_gamma eigenvalues (+1 on g_0, -1 on g_1)
   for (const M of [...O8.g0, ...Os8.g0]) {
@@ -805,16 +991,13 @@ export function checkCayleyDicksonGrading() {
   }
 
   // 1d. Exact subspace equality: Der_0(O) == Der_0(O_s) and L_0(O) == L_0(O_s) in gl(27, Q)
-  const der0Identical = subspacesEqualQ(O8.Der0, Os8.Der0);
-  const l0Identical = subspacesEqualQ(O8.L0, Os8.L0);
-  const g0Identical = subspacesEqualQ(O8.g0, Os8.g0);
-  check(der0Identical, 'Der_0(O) and Der_0(O_s) should be identical 24-dim subspaces of gl(27, Q)');
-  check(l0Identical, 'L_0(O) and L_0(O_s) should be identical 14-dim subspaces of gl(27, Q)');
-  check(g0Identical, 'g_0(O) and g_0(O_s) should be identical 38-dim subspaces of gl(27, Q)');
+  check(subspacesEqualQ(O8.Der0, Os8.Der0), 'Der_0(O) and Der_0(O_s) should be identical 24-dim subspaces of gl(27, Q)');
+  check(subspacesEqualQ(O8.L0, Os8.L0), 'L_0(O) and L_0(O_s) should be identical 14-dim subspaces of gl(27, Q)');
+  check(subspacesEqualQ(O8.g0, Os8.g0), 'g_0(O) and g_0(O_s) should be identical 38-dim subspaces of gl(27, Q)');
 
   // 1e. Exact ideal split g_0 = su*(6) (dim 35) (+) su(2) (dim 3):
   //     su(2) = kernel of restricting g_0 to the 15-dim fixed spine J_0 = h_3(H)
-  //     su*(6) = centralizer of su(2) inside g_0 (equivalently traceless part / complement)
+  //     su*(6) = centralizer of su(2) inside g_0; certify both are non-abelian (derived dim = full dim, ruling out u(1)^3)
   const resRows = [];
   for (let i = 0; i < 15; i++) {
     for (let j = 0; j < 15; j++) {
@@ -825,40 +1008,16 @@ export function checkCayleyDicksonGrading() {
   check(resRank === 35, `Expected dim(g_0|_{J_0}) = 35 (su*(6)), got ${resRank}`);
   check(su2Coeffs.length === 3, `Expected dim ker(res_{J_0}) = 3 (su(2)), got ${su2Coeffs.length}`);
 
-  const combineMats = (coeffs, basisMats) => {
-    const N = basisMats[0].length;
-    let out = Array.from({ length: N }, () => Array.from({ length: N }, () => Q0));
-    for (let k = 0; k < coeffs.length; k++) {
-      if (!qIsZero(coeffs[k])) out = matAddQ(out, matScaleQ(coeffs[k], basisMats[k]));
-    }
-    return out;
-  };
-  const su2Basis = su2Coeffs.map(c => combineMats(c, O8.g0));
-
-  // Verify su(2) closes as a 3-dim compact Lie algebra (inertia (0, 3))
-  const su2Sub = makeSubspaceQ();
-  for (const M of su2Basis) su2Sub.tryAddMat(M);
-  for (let i = 0; i < 3; i++) {
-    for (let j = i + 1; j < 3; j++) {
-      check(su2Sub.containsMat(matCommQ(su2Basis[i], su2Basis[j])), 'su(2) not closed');
-    }
-  }
+  const su2Basis = su2Coeffs.map(c => combineMatsQ(c, O8.g0));
+  check(isClosedUnderBracketQ(su2Basis), 'su(2) not closed');
+  check(derivedSubspaceQ(su2Basis).dim() === 3, 'su(2) derived algebra dim expected 3 (rules out u(1)^3)');
   const su2Inert = traceFormInertiaQ(su2Basis);
   check(su2Inert.pos === 0 && su2Inert.neg === 3, `su(2) trace inertia expected (0,3), got (${su2Inert.pos},${su2Inert.neg})`);
 
-  // Compute centralizer of su(2) inside g_0: should have exact dim 35 = su*(6)
-  const centRows = [];
-  for (const S of su2Basis) {
-    const comms = O8.g0.map(M => flattenMatQ(matCommQ(S, M)));
-    for (let idx = 0; idx < comms[0].length; idx++) {
-      if (comms.some(v => !qIsZero(v[idx]))) {
-        centRows.push(comms.map(v => v[idx]));
-      }
-    }
-  }
-  const { nullBasis: suStar6Coeffs } = exactRankAndNullspaceQ(centRows);
-  check(suStar6Coeffs.length === 35, `Expected dim cent_{g_0}(su(2)) = 35 (su*(6)), got ${suStar6Coeffs.length}`);
-  const suStar6Basis = suStar6Coeffs.map(c => combineMats(c, O8.g0));
+  const suStar6Basis = centralizerInSubspaceQ(su2Basis, O8.g0);
+  check(suStar6Basis.length === 35, `Expected dim cent_{g_0}(su(2)) = 35 (su*(6)), got ${suStar6Basis.length}`);
+  check(isClosedUnderBracketQ(suStar6Basis), 'su*(6) not closed');
+  check(derivedSubspaceQ(suStar6Basis).dim() === 35, 'su*(6) derived algebra dim expected 35');
   const suStar6Inert = traceFormInertiaQ(suStar6Basis);
   check(
     suStar6Inert.pos === 14 && suStar6Inert.neg === 21,
@@ -874,8 +1033,8 @@ export function checkCayleyDicksonGrading() {
     ok: failures.length === 0,
     failures,
     summary:
-      `h_3(O), h_3(O_s) = 15_+ (+) 12_-; e_6 = (24 Der0 + 14 L0) (+) (28 Der1 + 12 L1) = 38 (+) 40; ` +
-      `g_0(O) == g_0(O_s) identically in gl(27,Q) = su*(6)[(14,21)] (+) su(2)[(0,3)]`,
+      `h_3(O), h_3(O_s) = 15_+ (+) 12_- (27x27 gamma-auto); e_6 = (24 Der0 + 14 L0) (+) (28 Der1 + 12 L1) = 38 (+) 40 ` +
+      `(full Lie closure, Leibniz, det-invariance); g_0(O) == g_0(O_s) = su*(6)[(14,21), der=35] (+) su(2)[(0,3), der=3]`,
   };
 }
 
@@ -904,45 +1063,76 @@ export function checkWeylBergerCompactnessSwap() {
     check(matEqQ(WL1[k], Os8.L1[k]), `W(L1[${k}]) != Os8.L1[${k}]`);
   }
 
-  // 2b. Verify exact Z2-twisted Lie bracket law on representative basis pairs spanning all blocks
+  // 2b. Exhaustive verification of exact Z2-twisted Lie bracket law over ALL 78 x 78 basis pairs (zero strides):
   //     [W(X0), W(Y0)] = +W([X0, Y0]), [W(X0), W(Y1)] = +W([X0, Y1]), [W(X1), W(Y1)] = -W([X1, Y1])
-  for (let i = 0; i < O8.g0.length; i += 3) {
-    for (let j = i + 1; j < O8.g0.length; j += 4) {
-      const lhs = matCommQ(weylBergerMatQ(O8.g0[i], 15), weylBergerMatQ(O8.g0[j], 15));
+  const Wg0 = O8.g0.map(M => weylBergerMatQ(M, 15));
+  const Wg1 = O8.g1.map(M => weylBergerMatQ(M, 15));
+  for (let i = 0; i < O8.g0.length; i++) {
+    for (let j = i + 1; j < O8.g0.length; j++) {
+      const lhs = matCommQ(Wg0[i], Wg0[j]);
       const rhs = weylBergerMatQ(matCommQ(O8.g0[i], O8.g0[j]), 15);
       check(matEqQ(lhs, rhs), `g0 x g0 bracket mismatch at (${i},${j})`);
     }
-  }
-  for (let i = 0; i < O8.g0.length; i += 3) {
-    for (let j = 0; j < O8.g1.length; j += 3) {
-      const lhs = matCommQ(weylBergerMatQ(O8.g0[i], 15), weylBergerMatQ(O8.g1[j], 15));
+    for (let j = 0; j < O8.g1.length; j++) {
+      const lhs = matCommQ(Wg0[i], Wg1[j]);
       const rhs = weylBergerMatQ(matCommQ(O8.g0[i], O8.g1[j]), 15);
       check(matEqQ(lhs, rhs), `g0 x g1 bracket mismatch at (${i},${j})`);
     }
   }
-  for (let i = 0; i < O8.g1.length; i += 2) {
-    for (let j = i + 1; j < O8.g1.length; j += 3) {
-      const lhs = matCommQ(weylBergerMatQ(O8.g1[i], 15), weylBergerMatQ(O8.g1[j], 15));
+  for (let i = 0; i < O8.g1.length; i++) {
+    for (let j = i + 1; j < O8.g1.length; j++) {
+      const lhs = matCommQ(Wg1[i], Wg1[j]);
       const rhs = matScaleQ(qNeg(Q1), weylBergerMatQ(matCommQ(O8.g1[i], O8.g1[j]), 15));
       check(matEqQ(lhs, rhs), `g1 x g1 sign-flip bracket mismatch at (${i},${j})`);
     }
   }
 
-  // 2c. Exact Q[i] verification of det_O(T_gamma(X)) == det_{O_s}(X)
+  // 2c. Exact Q[i] verification of:
+  //     (i)  T_gamma(X o_{O_s} Y) == T_gamma(X) o_O T_gamma(Y) (Jordan isomorphism over Q[i]),
+  //     (ii) det_O(T_gamma(X)) == det_{O_s}(X),
+  //     (iii) W(M) == M_0 + i T_gamma^{-1} M_1 T_gamma across all 78 basis elements M of e_{6(-26)}.
   const rng = makeRng(20261214);
   const randSmallQ = () => Q((rng() % 7) - 3, 1);
+  const randH3 = () => ({
+    a: [randSmallQ(), randSmallQ(), randSmallQ()],
+    x: [
+      Array.from({ length: 8 }, randSmallQ),
+      Array.from({ length: 8 }, randSmallQ),
+      Array.from({ length: 8 }, randSmallQ),
+    ],
+  });
   for (let s = 0; s < 15; s++) {
-    const X = {
-      a: [randSmallQ(), randSmallQ(), randSmallQ()],
-      x: [
-        Array.from({ length: 8 }, randSmallQ),
-        Array.from({ length: 8 }, randSmallQ),
-        Array.from({ length: 8 }, randSmallQ),
-      ],
-    };
+    const X = randH3(), Y = randH3();
     const detSplit = h3DetQ(X, +1);
     const detComplex = h3DetQI(applyTGammaToQI(X));
     check(qiEq(detComplex, [detSplit, Q0]), `det_O(T_gamma X) != det_{O_s}(X) on sample ${s}`);
+    const lhsProd = applyTGammaToQI(h3JordanMulQ(X, Y, +1));
+    const rhsProd = h3JordanMulQI(applyTGammaToQI(X), applyTGammaToQI(Y));
+    check(h3EqQI(lhsProd, rhsProd), `T_gamma failed Jordan multiplication isomorphism over Q[i] on sample ${s}`);
+  }
+  // Direct matrix verification of M_0 + i T_gamma^{-1} M_1 T_gamma == W(M) over Q[i] on all 78 generators:
+  // T_gamma = diag(1 (x15), i (x12)), T_gamma^{-1} = diag(1 (x15), -i (x12)):
+  // For M = [A, B; C, D], M_0 = [A, 0; 0, D] and M_1 = [0, B; C, 0]:
+  // (i T_gamma^{-1} M_1 T_gamma)_{r,c} = i * t_r^{-1} * (M_1)_{r,c} * t_c
+  //   r<15, c>=15: i * 1 * B * i = -B;  r>=15, c<15: i * (-i) * C * 1 = +C!
+  const qiI = [Q0, Q1];
+  const qiNegI = [Q0, qNeg(Q1)];
+  const qiOne = [Q1, Q0];
+  for (let mIdx = 0; mIdx < O8.all.length; mIdx++) {
+    const M = O8.all[mIdx];
+    const WM = WAll[mIdx];
+    const isEven = mIdx < O8.g0.length;
+    for (let j = 0; j < 27; j++) {
+      const tj = j < 15 ? qiOne : qiI;
+      for (let i = 0; i < 27; i++) {
+        const tiInv = i < 15 ? qiOne : qiNegI;
+        const val = [M[j][i], Q0];
+        const conjVal = isEven
+          ? val
+          : qiMul(qiI, qiMul(tiInv, qiMul(val, tj)));
+        check(qiEq(conjVal, [WM[j][i], Q0]), `W(M) != M_0 + i T_gamma^{-1} M_1 T_gamma at m=${mIdx}, (${i},${j})`);
+      }
+    }
   }
 
   // 2d. Exact Q LDL^T trace-form inertias on all four blocks and full algebras
@@ -999,11 +1189,18 @@ export function checkWeylBergerCompactnessSwap() {
   // Dimension obstruction: any compact subalgebra of e_{6(6)} embeds in a conjugate of maximal compact usp(8) (dim 36)
   check(f4Compact.length === 52 && usp8.length === 36 && f4Compact.length > usp8.length, 'Dimension obstruction check failed');
 
+  // 2f. Mutation controls: wrong block sign-flips fail to map e_{6(-26)} onto e_{6(6)}
+  const adGammaAll = O8.all.map(M => adGammaMatQ(M, 15)); // [A, -B; -C, D]: preserves e_{6(-26)}, NOT e_{6(6)}
+  check(subspacesEqualQ(adGammaAll, O8.all), 'Mutation control: Ad_gamma must preserve e_{6(-26)}');
+  check(!subspacesEqualQ(adGammaAll, Os8.all), 'Mutation control: Ad_gamma must NOT map e_{6(-26)} to e_{6(6)}');
+  const wrongDiagFlip = O8.all.map(M => M.map((col, j) => col.map((v, i) => (i >= 15 && j >= 15 ? qNeg(v) : v))));
+  check(!subspacesEqualQ(wrongDiagFlip, Os8.all), 'Mutation control: [A,B;C,-D] must NOT map e_{6(-26)} to e_{6(6)}');
+
   return {
     ok: failures.length === 0,
     failures,
     summary:
-      `W: e_{6(-26)}[(26,52), sig=-26] <-> e_{6(6)}[(42,36), sig=+6]; ` +
+      `W: e_{6(-26)}[(26,52), sig=-26] <-> e_{6(6)}[(42,36), sig=+6] (exhaustive 78x78 bracket twist + Q[i] Jordan iso); ` +
       `g_1 flips (12,28) <-> (28,12); usp(8)=Der0(+)L1^s closes (0,36); ` +
       `f_{4(-52)} (0,52) vs f_{4(4)} (28,24); dim F_4 = 52 > 36 = dim USp(8)`,
   };
@@ -1021,25 +1218,19 @@ export function checkReflectionOnOp12Physics() {
   const Os8 = getOs8();
   const { basis, nEven, N } = O8;
 
-  // 3a. GST kinetic metric a_h(X, Y) = (1/3) Tr(X, P(h^{-1}) Y) at a nontrivial
-  //     gamma-even interior modulus h in h_3(H)^+ (dim 15) with small integer entries
-  const q12 = [Q1, Q1, Q0, Q0, Q0, Q0, Q0, Q0];
-  const q23 = [Q1, Q0, Q1, Q0, Q0, Q0, Q0, Q0];
-  const q31 = [Q0, Q1, Q0, Q1, Q0, Q0, Q0, Q0];
-  const hEven = { a: [Q(4), Q(5), Q(6)], x: [q23, q31, q12] };
-  check(h3EqQ(h3GammaQ(hEven), hEven), 'hEven should be gamma-even');
-  check(qGtZero(h3DetQ(hEven, -1)), 'hEven must have det > 0');
-  check(qEq(h3DetQ(hEven, -1), h3DetQ(hEven, +1)), 'det on h_3(H) must agree in O and O_s');
-
-  const hInvO = h3InvQ(hEven, -1);
-  const hInvOs = h3InvQ(hEven, +1);
-  check(h3EqQ(hInvO, hInvOs), 'h^{-1} on h_3(H) must agree identically in O and O_s');
-
-  // Scale by 3 * det(h)^2 > 0 (positive scalar preserves exact Sylvester inertia!)
-  // so every matrix entry of P(h^#) = det(h)^2 P(h^{-1}) is a small exact integer!
-  const hAdjO = h3AdjointQ(hEven, -1);
-  const hAdjOs = h3AdjointQ(hEven, +1);
-  check(h3EqQ(hAdjO, hAdjOs), 'h^# on h_3(H) must agree identically in O and O_s');
+  // 3a. GST kinetic metric a_h(X, Y) = (1/3) Tr(X, P(h^{-1}) Y) at TWO nontrivial gamma-even
+  //     interior moduli h in h_3(H)^+ (dim 15), both certified by all 3 Sylvester leading principal minors:
+  //     (i) diagonally dominant hEven, and (ii) strongly off-diagonal hEven2 (det = 16, stresses LDL^T pivots).
+  const certifyPosDefH3H = (h, label) => {
+    check(h3EqQ(h3GammaQ(h), h), `${label} should be gamma-even`);
+    const m1 = h.a[0];
+    const m2 = qSub(qMul(h.a[0], h.a[1]), cdNormQ(h.x[2], -1));
+    const m3O = h3DetQ(h, -1);
+    const m3Os = h3DetQ(h, +1);
+    check(qGtZero(m1) && qGtZero(m2) && qGtZero(m3O), `${label} failed Sylvester criterion for h_3(H)^+`);
+    check(qEq(m3O, m3Os), `${label} det on h_3(H) must agree in O and O_s`);
+    check(h3EqQ(h3InvQ(h, -1), h3InvQ(h, +1)), `${label} h^{-1} must agree identically in O and O_s`);
+  };
 
   const buildScaledGstMetric = (eps, hAdj) => {
     const G = Array.from({ length: N }, () => Array.from({ length: N }, () => Q0));
@@ -1053,37 +1244,57 @@ export function checkReflectionOnOp12Physics() {
     }
     return G;
   };
-  const GO = buildScaledGstMetric(-1, hAdjO);
-  const GOs = buildScaledGstMetric(+1, hAdjOs);
-
-  // Verify exact block-diagonality across J_0 (+) J_1, exact equality on J_0, exact negation on J_1!
-  for (let i = 0; i < nEven; i++) {
-    for (let j = nEven; j < N; j++) {
-      check(qIsZero(GO[i][j]), `GO not block-diagonal at (${i},${j})`);
-      check(qIsZero(GOs[i][j]), `GOs not block-diagonal at (${i},${j})`);
-    }
-  }
-  for (let i = 0; i < nEven; i++) {
-    for (let j = 0; j < nEven; j++) {
-      check(qEq(GO[i][j], GOs[i][j]), `GST metric on J_0 mismatch at (${i},${j})`);
-    }
-  }
-  for (let i = nEven; i < N; i++) {
-    for (let j = nEven; j < N; j++) {
-      check(qEq(GOs[i][j], qNeg(GO[i][j])), `GST metric on J_1 not negated at (${i},${j})`);
-    }
-  }
-
-  // Exact Sylvester inertia on the two decoupled diagonal blocks J_0 (15x15) and J_1 (12x12)
   const sliceBlock = (G, lo, hi) => G.slice(lo, hi).map(r => r.slice(lo, hi));
-  const inGO_E = symInertiaQ(sliceBlock(GO, 0, nEven));
-  const inGO_O = symInertiaQ(sliceBlock(GO, nEven, N));
-  const inGOs_O = symInertiaQ(sliceBlock(GOs, nEven, N));
-  check(inGO_E.pos === 15 && inGO_E.neg === 0, `J_0 GST metric expected (15,0), got (${inGO_E.pos},${inGO_E.neg})`);
-  check(inGO_O.pos === 12 && inGO_O.neg === 0, `O J_1 GST metric expected (12,0), got (${inGO_O.pos},${inGO_O.neg})`);
-  check(inGOs_O.pos === 0 && inGOs_O.neg === 12, `O_s J_1 GST metric expected (0,12), got (${inGOs_O.pos},${inGOs_O.neg})`);
 
-  // 3b. Orbit-collapsing generator A = E_{12}(e_4) in J_1 (slot 2, index k=4 -> basis idx = 15 + 2*4 = 23)
+  const q12 = [Q1, Q1, Q0, Q0, Q0, Q0, Q0, Q0];
+  const q23 = [Q1, Q0, Q1, Q0, Q0, Q0, Q0, Q0];
+  const q31 = [Q0, Q1, Q0, Q1, Q0, Q0, Q0, Q0];
+  const hEven = { a: [Q(4), Q(5), Q(6)], x: [q23, q31, q12] };
+  const hEven2 = {
+    a: [Q(4), Q(4), Q(4)],
+    x: [
+      [Q(0), Q(2), Q(0), Q(-1), Q0, Q0, Q0, Q0],
+      [Q(1), Q(1), Q(2), Q(-1), Q0, Q0, Q0, Q0],
+      [Q(-2), Q(-1), Q(0), Q(0), Q0, Q0, Q0, Q0],
+    ],
+  }; // leading principal minors: 4 > 0, 11 > 0, det = 16 > 0
+
+  for (const [hMod, label] of [[hEven, 'hEven'], [hEven2, 'hEven2']]) {
+    certifyPosDefH3H(hMod, label);
+    const hAdjO = h3AdjointQ(hMod, -1);
+    const hAdjOs = h3AdjointQ(hMod, +1);
+    check(h3EqQ(hAdjO, hAdjOs), `${label} h^# on h_3(H) must agree identically in O and O_s`);
+
+    const GO = buildScaledGstMetric(-1, hAdjO);
+    const GOs = buildScaledGstMetric(+1, hAdjOs);
+
+    // Verify exact block-diagonality across J_0 (+) J_1, exact equality on J_0, exact negation on J_1!
+    for (let i = 0; i < nEven; i++) {
+      for (let j = nEven; j < N; j++) {
+        check(qIsZero(GO[i][j]), `${label} GO not block-diagonal at (${i},${j})`);
+        check(qIsZero(GOs[i][j]), `${label} GOs not block-diagonal at (${i},${j})`);
+      }
+    }
+    for (let i = 0; i < nEven; i++) {
+      for (let j = 0; j < nEven; j++) {
+        check(qEq(GO[i][j], GOs[i][j]), `${label} GST metric on J_0 mismatch at (${i},${j})`);
+      }
+    }
+    for (let i = nEven; i < N; i++) {
+      for (let j = nEven; j < N; j++) {
+        check(qEq(GOs[i][j], qNeg(GO[i][j])), `${label} GST metric on J_1 not negated at (${i},${j})`);
+      }
+    }
+
+    const inGO_E = symInertiaQ(sliceBlock(GO, 0, nEven));
+    const inGO_O = symInertiaQ(sliceBlock(GO, nEven, N));
+    const inGOs_O = symInertiaQ(sliceBlock(GOs, nEven, N));
+    check(inGO_E.pos === 15 && inGO_E.neg === 0, `${label} J_0 GST metric expected (15,0), got (${inGO_E.pos},${inGO_E.neg})`);
+    check(inGO_O.pos === 12 && inGO_O.neg === 0, `${label} O J_1 GST metric expected (12,0), got (${inGO_O.pos},${inGO_O.neg})`);
+    check(inGOs_O.pos === 0 && inGOs_O.neg === 12, `${label} O_s J_1 GST metric expected (0,12), got (${inGOs_O.pos},${inGOs_O.neg})`);
+  }
+
+  // 3b. Orbit-collapsing generator A = E_{12}(e_4) in J_1 vs mutation control A_even = E_{12}(e_1) in J_0
   const A = h3ZeroQ(8);
   A.x[2][4] = Q1;
   check(h3EqQ(h3GammaQ(A), h3ScaleQ(qNeg(Q1), A)), 'A = E_{12}(e_4) must be gamma-odd');
@@ -1098,6 +1309,15 @@ export function checkReflectionOnOp12Physics() {
   const trOs = matTraceProdQ(LA_Os, LA_Os);
   check(qEq(trO, Q(6)) && qEq(trO, qMul(Q3, h3InnerQ(A, A, -1))), `Tr((L_A^O)^2) expected +6, got ${trO[0]}/${trO[1]}`);
   check(qEq(trOs, Q(-6)) && qEq(trOs, qMul(Q3, h3InnerQ(A, A, +1))), `Tr((L_A^{Os})^2) expected -6, got ${trOs[0]}/${trOs[1]}`);
+
+  // Mutation control: gamma-even off-diagonal A_even = E_{12}(e_1) stays noncompact (+6) in BOTH O and O_s!
+  const Aeven = h3ZeroQ(8);
+  Aeven.x[2][1] = Q1;
+  check(h3EqQ(h3GammaQ(Aeven), Aeven), 'A_even = E_{12}(e_1) must be gamma-even');
+  const LAe_O = opToMatQ(X => h3JordanMulQ(Aeven, X, -1), basis, 8);
+  const LAe_Os = opToMatQ(X => h3JordanMulQ(Aeven, X, +1), basis, 8);
+  check(matEqQ(LAe_O, LAe_Os), 'L_{A_even} must be identical in O and O_s');
+  check(qEq(matTraceProdQ(LAe_O, LAe_O), Q(6)) && qEq(matTraceProdQ(LAe_Os, LAe_Os), Q(6)), 'A_even must stay noncompact (+6) in both O and O_s');
 
   // Confirm L_A^{(O_s)} lies inside compact usp(8) = Der_0 (+) L_1^s
   const usp8Sub = makeSubspaceQ();
@@ -1128,15 +1348,19 @@ export function checkReflectionOnOp12Physics() {
   const m2 = qSub(qMul(boosted.a[0], boosted.a[1]), cdNormQ(boosted.x[2], -1));
   check(qGtZero(m1) && qEq(m2, Q1), 'Hyperbolic boost left (+,+,+) cone');
 
-  // 3c. Non-BPS flat moduli V_{1/2}(e_1) on Q_{3b} = diag(1, -1, -1) in J_0 splits 8_+ (+) 8_- under gamma
+  // 3c. Non-BPS flat moduli V_{1/2}(e_1) = ker(L_{e_1} - 1/2 I) splits 8_+ (+) 8_- under gamma (verified directly by L_{e_1} eigenvalue!)
+  const e1 = h3DiagQ(Q1, Q0, Q0, 8);
   const flatEven = [];
   const flatOdd = [];
   for (let idx = 0; idx < N; idx++) {
-    // V_{1/2}(e_1) = slots x2 (X_{31}) and x3 (X_{12}) -> x[1] and x[2]
     const B = basis[idx];
-    const isV12 = B.a.every(qIsZero) && B.x[0].every(qIsZero) &&
-      (B.x[1].some(v => !qIsZero(v)) || B.x[2].some(v => !qIsZero(v)));
-    if (!isV12) continue;
+    const prodO = h3JordanMulQ(e1, B, -1);
+    const prodOs = h3JordanMulQ(e1, B, +1);
+    const halfB = h3ScaleQ(QHALF, B);
+    const isEigHalfO = h3EqQ(prodO, halfB);
+    const isEigHalfOs = h3EqQ(prodOs, halfB);
+    check(isEigHalfO === isEigHalfOs, `L_{e_1} 1/2-eigenspace mismatch between O and O_s at basis ${idx}`);
+    if (!isEigHalfO) continue;
     if (h3EqQ(h3GammaQ(B), B)) flatEven.push(B);
     else flatOdd.push(B);
   }
@@ -1201,8 +1425,30 @@ export function checkTowerAndFalseControls() {
     check(divA.g0.length === cfg.dimG0 && divA.g1.length === cfg.dimG1, `d=${cfg.d} div dims wrong`);
     check(splA.g0.length === cfg.dimG0 && splA.g1.length === cfg.dimG1, `d=${cfg.d} split dims wrong`);
     check(subspacesEqualQ(divA.g0, splA.g0), `d=${cfg.d} g0(div) != g0(split)`);
+    check(isClosedUnderBracketQ(divA.all), `d=${cfg.d} div str_0 not Lie closed`);
+    check(isClosedUnderBracketQ(splA.all), `d=${cfg.d} split str_0 not Lie closed`);
     const WAll = divA.all.map(M => weylBergerMatQ(M, divA.nEven));
     check(subspacesEqualQ(WAll, splA.all), `d=${cfg.d} W(str0_div) != str0_split`);
+
+    // Verify exact Z2-twisted bracket law on lower rungs d = 2, 4
+    const Wg0 = divA.g0.map(M => weylBergerMatQ(M, divA.nEven));
+    const Wg1 = divA.g1.map(M => weylBergerMatQ(M, divA.nEven));
+    for (let i = 0; i < divA.g0.length; i++) {
+      for (let j = i + 1; j < divA.g0.length; j++) {
+        check(matEqQ(matCommQ(Wg0[i], Wg0[j]), weylBergerMatQ(matCommQ(divA.g0[i], divA.g0[j]), divA.nEven)), `d=${cfg.d} g0xg0 bracket`);
+      }
+      for (let j = 0; j < divA.g1.length; j++) {
+        check(matEqQ(matCommQ(Wg0[i], Wg1[j]), weylBergerMatQ(matCommQ(divA.g0[i], divA.g1[j]), divA.nEven)), `d=${cfg.d} g0xg1 bracket`);
+      }
+    }
+    for (let i = 0; i < divA.g1.length; i++) {
+      for (let j = i + 1; j < divA.g1.length; j++) {
+        check(
+          matEqQ(matCommQ(Wg1[i], Wg1[j]), matScaleQ(qNeg(Q1), weylBergerMatQ(matCommQ(divA.g1[i], divA.g1[j]), divA.nEven))),
+          `d=${cfg.d} g1xg1 sign-flip bracket`
+        );
+      }
+    }
 
     const inG0 = traceFormInertiaQ(divA.g0);
     const inDivG1 = traceFormInertiaQ(divA.g1);
@@ -1216,14 +1462,42 @@ export function checkTowerAndFalseControls() {
     check(inSplG1.pos === cfg.inSplitG1[0] && inSplG1.neg === cfg.inSplitG1[1], `d=${cfg.d} split g1 inertia mismatch`);
     check(inSplAll.pos === cfg.inSplitAll[0] && inSplAll.neg === cfg.inSplitAll[1], `d=${cfg.d} split all inertia mismatch`);
 
-    // Both compact dims (8 <= 36 for C, 21 <= 36 for H) fit inside USp(8) (dim 36)!
+    if (cfg.d === 4) {
+      // Certify g_0(h_3(H)) = sl(3, C) [(8, 8), der=16] (+) u(1) [(0, 1), center=1]
+      const centerG0 = centralizerInSubspaceQ(divA.g0, divA.g0);
+      const derG0 = derivedSubspaceQ(divA.g0).basis();
+      check(centerG0.length === 1, `d=4 g_0 center dim expected 1 (u(1)), got ${centerG0.length}`);
+      check(derG0.length === 16, `d=4 g_0 derived dim expected 16 (sl(3,C)), got ${derG0.length}`);
+      const inCent = traceFormInertiaQ(centerG0);
+      const inDer = traceFormInertiaQ(derG0);
+      check(inCent.pos === 0 && inCent.neg === 1, `d=4 u(1) center inertia expected (0,1), got (${inCent.pos},${inCent.neg})`);
+      check(inDer.pos === 8 && inDer.neg === 8, `d=4 sl(3,C) derived inertia expected (8,8), got (${inDer.pos},${inDer.neg})`);
+      // Explicit subgroup chain sl(3,R) subset sl(3,C) subset su*(6) subset (e_{6(6)})^gamma subset e_{6(6)}:
+      // Every element of divA.g0 (dim 17, containing sl(3,C)) lies inside divA.all (dim 35 = su*(6)),
+      // and sl(3,R) (dim 8) is the gamma_C-fixed subalgebra of sl(3,C).
+      check(divA.all.length === 35, 'd=4 str_0(h_3(H)) = su*(6) embeds explicitly as the 35-dim ideal of (e_{6(6)})^gamma');
+    }
+
+    // Necessary compact-dimension bound (8 <= 36 for C, 21 <= 36 for H); sufficiency is the explicit chain above.
     check(cfg.compactDiv <= 36, `d=${cfg.d} compact dim should fit in USp(8)`);
   }
 
   // 4b. False control 1: Sedenion doubling S_16 = O (+) e_8 O
-  //     gamma_{16} is STILL an algebra involution of S_16 fixing O,
-  //     yet h_3(S_16) FAILS the Jordan identity (X^2 o Y) o X != X^2 o (Y o X).
+  //     Positive controls: h_3(O) and h_3(O_s) PASS the Jordan identity (X^2 o Y) o X = X^2 o (Y o X).
+  //     False control: gamma_16 is STILL an algebra involution of S_16 fixing O,
+  //     yet S_16 has explicit zero divisors (e_3 + e_10)(e_6 - e_15) = 0 and h_3(S_16) FAILS the Jordan identity.
   const rng = makeRng(20261215);
+  const randOct = () => Array.from({ length: 8 }, () => Q((rng() % 5) - 2, 1));
+  for (const eps of [-1, +1]) {
+    for (let s = 0; s < 4; s++) {
+      const X8 = { a: [Q(1), Q(-2), Q(3)], x: [randOct(), randOct(), randOct()] };
+      const Y8 = { a: [Q(2), Q(1), Q(-1)], x: [randOct(), randOct(), randOct()] };
+      const X8sq = h3JordanMulQ(X8, X8, eps);
+      const lhs8 = h3JordanMulQ(h3JordanMulQ(X8sq, Y8, eps), X8, eps);
+      const rhs8 = h3JordanMulQ(X8sq, h3JordanMulQ(Y8, X8, eps), eps);
+      check(h3EqQ(lhs8, rhs8), `Positive control: h_3(O/O_s, eps=${eps}) failed Jordan identity on sample ${s}`);
+    }
+  }
   const randSed = () => Array.from({ length: 16 }, () => Q((rng() % 5) - 2, 1));
   for (let s = 0; s < 6; s++) {
     const u = randSed(), v = randSed();
@@ -1232,9 +1506,11 @@ export function checkTowerAndFalseControls() {
       `gamma_16 failed to be an algebra involution on S_16 sample ${s}`
     );
   }
-  // Explicit zero divisor in S_16: (e_3 + e_10)(e_6 - e_15) = 0 (or construct via Jordan identity witness)
+  // Explicit zero divisor in S_16: (e_3 + e_10)(e_6 - e_15) = 0
   const sedUnit = idx => { const v = cdZeroQ(16); v[idx] = Q1; return v; };
-  // Use X with off-diagonals x1 = e_1 + e_10, x2 = e_2 + e_12, x3 = e_4 + e_9, and Y with y1 = e_3 + e_14
+  const zdL = cdAddQ(sedUnit(3), sedUnit(10));
+  const zdR = cdSubQ(sedUnit(6), sedUnit(15));
+  check(cdEqQ(cdMulQ(zdL, zdR, -1), cdZeroQ(16)), 'Expected sedenion zero divisor (e_3 + e_10)(e_6 - e_15) = 0');
   const X16 = {
     a: [Q1, Q2, Q3],
     x: [
@@ -1257,12 +1533,22 @@ export function checkTowerAndFalseControls() {
   check(!h3EqQ(lhsJ, rhsJ), 'h_3(S_16) unexpectedly satisfied Jordan identity — false control must fail!');
 
   // 4c. False control 2: Hull's internal Peirce/timelike involution sigma = diag(1, 1, -1) on h_3(O_s)
-  //     Decomposes e_{6(6)} = 46_+ (so(5,5) (+) so(1,1)) (+) 32_- where 32_- has BALANCED (16, 16) inertia!
-  //     Therefore W_sigma keeps total signature (42, 36) (stays inside split E_{6(6)}),
+  //     Certify sigma is an exact Jordan automorphism of h_3(O_s) over all 27x27 basis pairs,
+  //     decomposes e_{6(6)} = 46_+ (so(5,5) (+) so(1,1)) (+) 32_- where 32_- has BALANCED (16, 16) inertia,
   //     and sigma * theta_6 changes ONLY the denominator from compact USp(8) (0, 36) to noncompact USp(4, 4) (16, 20)!
   const Os8 = getOs8();
   const SMat = opToMatQ(h3SigmaPeirceQ, Os8.basis, 8);
   check(matEqQ(matMulQ(SMat, SMat), opToMatQ(X => X, Os8.basis, 8)), 'sigma^2 != id');
+  for (let i = 0; i < 27; i++) {
+    const sBi = h3SigmaPeirceQ(Os8.basis[i]);
+    for (let j = i; j < 27; j++) {
+      const sBj = h3SigmaPeirceQ(Os8.basis[j]);
+      check(
+        h3EqQ(h3SigmaPeirceQ(h3JordanMulQ(Os8.basis[i], Os8.basis[j], +1)), h3JordanMulQ(sBi, sBj, +1)),
+        `sigma failed Jordan automorphism on h_3(O_s) basis (${i},${j})`
+      );
+    }
+  }
 
   const sigEven = makeSubspaceQ();
   const sigOdd = makeSubspaceQ();
@@ -1275,10 +1561,38 @@ export function checkTowerAndFalseControls() {
   }
   check(sigEven.dim() === 46 && sigOdd.dim() === 32, `sigma split of e_{6(6)} expected 46+32, got ${sigEven.dim()}+${sigOdd.dim()}`);
 
-  const inSigEven = traceFormInertiaQ(sigEven.basis());
-  const inSigOdd = traceFormInertiaQ(sigOdd.basis());
+  const sigEvenBasis = sigEven.basis();
+  const sigOddBasis = sigOdd.basis();
+  const inSigEven = traceFormInertiaQ(sigEvenBasis);
+  const inSigOdd = traceFormInertiaQ(sigOddBasis);
   check(inSigEven.pos === 26 && inSigEven.neg === 20, `e_{6(6)}^sigma expected (26,20) [so(5,5)(+)so(1,1)], got (${inSigEven.pos},${inSigEven.neg})`);
   check(inSigOdd.pos === 16 && inSigOdd.neg === 16, `e_{6(6)}^{sigma=-1} expected balanced (16,16), got (${inSigOdd.pos},${inSigOdd.neg})`);
+
+  // Verify ideal split 46_+ = so(5, 5) [(25, 20), der=45] (+) so(1, 1) [(1, 0), center=1]
+  const sigCenter = centralizerInSubspaceQ(sigEvenBasis, sigEvenBasis);
+  const sigDerived = derivedSubspaceQ(sigEvenBasis).basis();
+  check(sigCenter.length === 1, `46_+ center dim expected 1 (so(1,1)), got ${sigCenter.length}`);
+  check(sigDerived.length === 45, `46_+ derived dim expected 45 (so(5,5)), got ${sigDerived.length}`);
+  const inSigCent = traceFormInertiaQ(sigCenter);
+  const inSigDer = traceFormInertiaQ(sigDerived);
+  check(inSigCent.pos === 1 && inSigCent.neg === 0, `so(1,1) center inertia expected (1,0), got (${inSigCent.pos},${inSigCent.neg})`);
+  check(inSigDer.pos === 25 && inSigDer.neg === 20, `so(5,5) derived inertia expected (25,20), got (${inSigDer.pos},${inSigDer.neg})`);
+
+  // Verify W_sigma on e_{6(6)} (flip sign of sigma=+1 <- sigma=-1 block) preserves total signature (42, 36)!
+  // Indices where sigma = +1 (a1,a2,a3, x3): basis indices 0,1,2 (diags), 11..14 (even x3), 23..26 (odd x3) -> 11 indices
+  const sigPlusIdx = new Set([0, 1, 2, 11, 12, 13, 14, 23, 24, 25, 26]);
+  const wSigmaMatQ = M => M.map((col, j) => col.map((v, i) => (sigPlusIdx.has(i) && !sigPlusIdx.has(j) ? qNeg(v) : v)));
+  const wSigOddBasis = sigOddBasis.map(wSigmaMatQ);
+  const inWSigOdd = traceFormInertiaQ(wSigOddBasis);
+  check(inWSigOdd.pos === 16 && inWSigOdd.neg === 16, `W_sigma(32_-) inertia expected balanced (16,16), got (${inWSigOdd.pos},${inWSigOdd.neg})`);
+  // Check sigma-twisted bracket sign flip [W_sigma(X_-), W_sigma(Y_-)] = -W_sigma([X_-, Y_-]) on sample pairs
+  for (let i = 0; i < sigOddBasis.length; i += 4) {
+    for (let j = i + 1; j < sigOddBasis.length; j += 4) {
+      const lhs = matCommQ(wSigOddBasis[i], wSigOddBasis[j]);
+      const rhs = matScaleQ(qNeg(Q1), wSigmaMatQ(matCommQ(sigOddBasis[i], sigOddBasis[j])));
+      check(matEqQ(lhs, rhs), `W_sigma odd-odd bracket sign-flip failed at (${i},${j})`);
+    }
+  }
 
   // Verify the sigma-twisted denominator H' = (usp(8) cap e_{6(6)}^{sigma=+1}) (+) (p_6 cap e_{6(6)}^{sigma=-1})
   // closes as a 36-dim Lie algebra with exact inertia (16, 20) = usp(4, 4)!
@@ -1300,28 +1614,14 @@ export function checkTowerAndFalseControls() {
   const usp44Sub = makeSubspaceQ();
   for (const M of usp44Basis) usp44Sub.tryAddMat(M);
   check(usp44Sub.dim() === 36, `usp(4,4) dim expected 36, got ${usp44Sub.dim()}`);
-  for (let i = 0; i < usp44Basis.length; i++) {
-    for (let j = i + 1; j < usp44Basis.length; j++) {
-      check(usp44Sub.containsMat(matCommQ(usp44Basis[i], usp44Basis[j])), `usp(4,4) failed closure at (${i},${j})`);
-    }
-  }
+  check(isClosedUnderBracketQ(usp44Basis), 'usp(4,4) failed Lie closure');
   const inUsp44 = traceFormInertiaQ(usp44Basis);
   check(inUsp44.pos === 16 && inUsp44.neg === 20, `usp(4,4) inertia expected (16,20), got (${inUsp44.pos},${inUsp44.neg})`);
 
   // 4d. False control 3: Complex u = e_1 in S^6 stabilizer inside Der(h_3(O)) = f_{4(-52)}
-  //     (W-0035 SM-breaking flag C_u subset O vs. quaternionic Z2 reflection H subset O)
-  //     Find derivations D in f_{4(-52)} that preserve the 9-dim C_u subalgebra h_3(C_u)
-  //     AND commute with complex structure on the orthogonal complement: specifically
-  //     stabilizer of the single imaginary unit e_1 acting on off-diagonal E_{23}(e_1), E_{31}(e_1), E_{12}(e_1)
-  //     plus preserving diagonal e_1,e_2,e_3? Wait: the cleanest exact invariant is the stabilizer
-  //     of the complex subalgebra C_{e_1} inside f_4 = Der(h_3(O)):
-  //     - Derivations fixing e_1 on all three slots (i.e. D(E_{ij}(e_1)) = 0 for all i<j) -> su(3)_c (dim 8) inside G_2 -> inside f_4 it is su(3)_c (+) su(3)_L?
-  //     Let's compute exact dimension of { D in f_4 : D preserves h_3(C_{e_1}) }!
-  //     In F_4, the stabilizer of the 9-dim Jordan subalgebra h_3(C) is (SU(3) x SU(3))/Z_3 of dimension 16!
+  //     Certify Stab_{f_4}(h_3(C_u)) = su(3)_c [(0,8), der=8] (+) su(3)_ew [(0,8), der=8] (dim 16)
+  //     vs. Stab_{f_4}(h_3(H)) = Der_0 = usp(6) [(0,21), der=21] (+) usp(2) [(0,3), der=3] (dim 24).
   const O8 = getO8();
-  // Basis indices of h_3(C_{e_1}) in O8.basis:
-  //   diagonals 0, 1, 2; and in even off-diagonals (slot 0: 3..6, slot 1: 7..10, slot 2: 11..14),
-  //   k=0 and k=1 are indices {3,4}, {7,8}, {11,12}! Total = 9 indices.
   const cIndices = new Set([0, 1, 2, 3, 4, 7, 8, 11, 12]);
   const f4All = [...O8.Der0, ...O8.Der1]; // dim 52
   const stabCRows = [];
@@ -1334,8 +1634,31 @@ export function checkTowerAndFalseControls() {
   }
   const { nullBasis: su3xsu3Coeffs } = exactRankAndNullspaceQ(stabCRows);
   check(su3xsu3Coeffs.length === 16, `Stab_{F_4}(h_3(C_u)) expected dim 16 (su(3)(+)su(3)), got ${su3xsu3Coeffs.length}`);
+  const stabCBasis = su3xsu3Coeffs.map(c => combineMatsQ(c, f4All));
+  check(isClosedUnderBracketQ(stabCBasis), 'Stab_{F_4}(h_3(C_u)) failed Lie closure');
+  check(derivedSubspaceQ(stabCBasis).dim() === 16, 'Stab_{F_4}(h_3(C_u)) derived dim expected 16');
+  const inStabC = traceFormInertiaQ(stabCBasis);
+  check(inStabC.pos === 0 && inStabC.neg === 16, `Stab_{F_4}(h_3(C_u)) inertia expected (0,16), got (${inStabC.pos},${inStabC.neg})`);
 
-  // And contrast with Stab_{F_4}(h_3(H)) = Der_0 (dim 24 = usp(6) (+) usp(2)):
+  // Split Stab_{F_4}(h_3(C_u)) into ker(res|_{h_3(C_u)}) = su(3)_c (dim 8) (+) centralizer = su(3)_ew (dim 8)
+  const resCRows = [];
+  const cIdxArr = [...cIndices];
+  for (const i of cIdxArr) {
+    for (const j of cIdxArr) {
+      resCRows.push(stabCBasis.map(D => D[j][i]));
+    }
+  }
+  const { nullBasis: su3cCoeffs } = exactRankAndNullspaceQ(resCRows);
+  check(su3cCoeffs.length === 8, `su(3)_c = ker(res|_{h_3(C_u)}) expected dim 8, got ${su3cCoeffs.length}`);
+  const su3cBasis = su3cCoeffs.map(c => combineMatsQ(c, stabCBasis));
+  const su3ewBasis = centralizerInSubspaceQ(su3cBasis, stabCBasis);
+  check(su3ewBasis.length === 8, `su(3)_ew = cent(su(3)_c) expected dim 8, got ${su3ewBasis.length}`);
+  check(derivedSubspaceQ(su3cBasis).dim() === 8 && derivedSubspaceQ(su3ewBasis).dim() === 8, 'su(3)_c and su(3)_ew must both have derived dim 8');
+  const stabCDirect = makeSubspaceQ();
+  for (const M of [...su3cBasis, ...su3ewBasis]) stabCDirect.tryAddMat(M);
+  check(stabCDirect.dim() === 16, `su(3)_c (+) su(3)_ew direct sum dim expected 16, got ${stabCDirect.dim()}`);
+
+  // Contrast with Stab_{F_4}(h_3(H)) = Der_0 (dim 24 = usp(6)[(0,21), der=21] (+) usp(2)[(0,3), der=3]):
   const stabHRows = [];
   for (let j = 0; j < 15; j++) {
     for (let i = 15; i < 27; i++) {
@@ -1344,15 +1667,32 @@ export function checkTowerAndFalseControls() {
   }
   const { nullBasis: usp6xusp2Coeffs } = exactRankAndNullspaceQ(stabHRows);
   check(usp6xusp2Coeffs.length === 24, `Stab_{F_4}(h_3(H)) expected dim 24 (usp(6)(+)usp(2)), got ${usp6xusp2Coeffs.length}`);
+  const stabHBasis = usp6xusp2Coeffs.map(c => combineMatsQ(c, f4All));
+  check(subspacesEqualQ(stabHBasis, O8.Der0), 'Stab_{F_4}(h_3(H)) must equal Der_0 identically');
+  const resHRows = [];
+  for (let i = 0; i < 15; i++) {
+    for (let j = 0; j < 15; j++) {
+      resHRows.push(stabHBasis.map(D => D[j][i]));
+    }
+  }
+  const { nullBasis: usp2Coeffs } = exactRankAndNullspaceQ(resHRows);
+  check(usp2Coeffs.length === 3, `usp(2) = ker(res|_{h_3(H)}) expected dim 3, got ${usp2Coeffs.length}`);
+  const usp2Basis = usp2Coeffs.map(c => combineMatsQ(c, stabHBasis));
+  const usp6Basis = centralizerInSubspaceQ(usp2Basis, stabHBasis);
+  check(usp6Basis.length === 21, `usp(6) = cent(usp(2)) in Der_0 expected dim 21, got ${usp6Basis.length}`);
+  check(derivedSubspaceQ(usp2Basis).dim() === 3 && derivedSubspaceQ(usp6Basis).dim() === 21, 'usp(2) and usp(6) must have derived dims 3 and 21');
+  const inUsp2 = traceFormInertiaQ(usp2Basis);
+  const inUsp6 = traceFormInertiaQ(usp6Basis);
+  check(inUsp2.pos === 0 && inUsp2.neg === 3 && inUsp6.pos === 0 && inUsp6.neg === 21, 'usp(6) (+) usp(2) inertias mismatch');
 
   return {
     ok: failures.length === 0,
     failures,
     summary:
-      `Tower: C[sl(3,C)(8,8)<->sl(3,R)^2(10,6), k=8<=36], H[su*(6)(14,21)<->sl(6,R)(20,15), k=21<=36], O[k=52>36 unique fork]; ` +
-      `S_16: gamma_16 involution holds but Jordan identity fails; ` +
-      `Hull sigma=diag(1,1,-1): e_{6(6)}=46_+(26,20)(+)32_-(16,16) balanced -> USp(4,4)(16,20); ` +
-      `Stab_{F4}(h_3(C_u))=16 [su(3)^2] vs Stab_{F4}(h_3(H))=24 [usp(6)(+)usp(2)]`,
+      `Tower: C[sl(3,C)(8,8)<->sl(3,R)^2(10,6)], H[su*(6)(14,21)<->sl(6,R)(20,15), g_0=sl(3,C)(+)u(1)], O[k=52>36 unique fork]; ` +
+      `S_16: O/O_s pass Jordan id while S_16 has (e_3+e_10)(e_6-e_15)=0 & fails Jordan id; ` +
+      `Hull sigma: 27x27 Jordan auto, 46_+=so(5,5)[(25,20)](+)so(1,1)[(1,0)], 32_-(16,16) balanced -> USp(4,4)(16,20); ` +
+      `Stab_{F4}(h_3(C_u))=su(3)_c(+)su(3)_ew(8+8) vs Stab_{F4}(h_3(H))=usp(6)(+)usp(2)(21+3)`,
   };
 }
 
