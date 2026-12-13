@@ -36,6 +36,7 @@ import * as PostLob from './src/post-lob.mjs';
 import * as IntrinsicBecoming from './src/intrinsic-becoming.mjs';
 import * as OneSummitCone from './src/one-summit-cone.mjs';
 import * as MixedStateBranes from './src/mixed-state-branes.mjs';
+import * as CayleyDicksonReflection from './src/cayley-dickson-reflection.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -876,6 +877,20 @@ check('W-0041', 'Theorem 3 (5D N=2 black-hole attractor = Jordan–Lüders white
 
 check('W-0041', 'Theorem 4 (cubic Bekenstein–Hawking entropy S_BH=π√det(X) vs Jordan von Neumann entropy S_vN & Peirce Second Law): S_BH is E₆(−26)-invariant and blind to rank 1 vs rank 2 (S_BH=0 vs S_vN=0, ln 2), preserved by unit-det Lüders boosts while Tr and S_vN change; octonionic Hadamard / Peirce Second Law det(Φ(X))=x₁₁x₂₂x₃₃ > det(X) & ΔS_vN > 0 holds on 2,000 dense interior trials across 𝔥₃(ℝ,ℂ,ℍ,𝕆)⁺ (with cubic Vieta check), while non-BPS (+,−,−) gives det 1→0 & 3→−1 and split 𝔥₃(𝕆_s) with diagonal (1,1,1) drops det 2→1',
   () => MixedStateBranes.checkCubicVsVonNeumannEntropyAndPeirceSecondLaw().ok);
+
+section('exploratory', '— Thread P Track 2B: Cayley–Dickson Z2-Reflection & E6(6) <-> E6(-26) Real-Form Bridge (OP-12; W-0042) —');
+
+check('W-0042', 'Theorem 1 (exact Z2-grading of h_3(O), h_3(O_s), e_{6(-26)}, e_{6(6)} under Cayley–Dickson gamma): Pistol FANO table matches Cayley–Dickson eps=-1 on all 64 pairs; gamma splits 27=15_+ (+) 12_- preserving Tr, o, #, det; e_6=(24 Der_0+14 L_0) (+) (28 Der_1+12 L_1)=38(+)40; g_0(O)==g_0(O_s) identically in gl(27,Q) = su*(6)[(14,21)] (+) su(2)[(0,3)]',
+  () => CayleyDicksonReflection.checkCayleyDicksonGrading().ok);
+
+check('W-0042', 'Theorem 2 (exact Weyl–Berger reflection W([A,B;C,D])=[A,-B;C,D] & compactness swap): W maps e_{6(-26)}<->e_{6(6)} bijectively over Q with sign flip on [g_1,g_1]; exact Q[i] det_O(T_gamma X)=det_{O_s}(X); exact LDL^T trace-form inertias swap g_1 (12,28)<->(28,12) and e_6 (26,52)<->(42,36); usp(8)=Der_0(+)L_1^s closes (0,36) vs f_{4(4)} (28,24) and p_6 (42,0); dim F_4 = 52 > 36 = dim USp(8)',
+  () => CayleyDicksonReflection.checkWeylBergerCompactnessSwap().ok);
+
+check('W-0042', 'Theorem 3 (action of gamma & W on Track 2 / W-0041 OP-12 observables): at h in h_3(H)^+, GST metric is block-diagonal, identical (15,0) on J_0 and negated (+12<->-12) on J_1; W-0041 orbit-collapsing generator L_{E_{12}(e_4)} has Tr_{27}(L_A^2)=3(A,A)=-6 in compact usp(8) (rotation I->diag(-1,-1,1)) vs +6 in noncompact e_{6(-26)}/f_4 (hyperbolic boost staying in (+,+,+)); non-BPS V_{1/2}(e_1)=8_+ (+) 8_-; Peirce Second Law flips strictly on J_1^s',
+  () => CayleyDicksonReflection.checkReflectionOnOp12Physics().ok);
+
+check('W-0042', 'Theorem 4 (Cayley–Dickson tower d=2,4,8 & standing false controls): C[sl(3,C)(8,8)<->sl(3,R)^2(10,6), k=8<=36], H[su*(6)(14,21)<->sl(6,R)(20,15), k=21<=36], O[k=52>36 unique fork]; sedenion S_16 keeps gamma_16 involution but breaks Jordan identity; Hull Peirce/timelike sigma=diag(1,1,-1) splits e_{6(6)}=46_+(26,20)(+)32_-(16,16) balanced giving USp(4,4)(16,20); Stab_{F_4}(h_3(C_u))=16 vs Stab_{F_4}(h_3(H))=24',
+  () => CayleyDicksonReflection.checkTowerAndFalseControls().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;

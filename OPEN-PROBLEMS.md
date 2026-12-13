@@ -168,11 +168,31 @@ until the destination-phase spec treats them.*
      exclusively on compact `𝔥₃(𝕂)⁺` (broken on non-BPS `(+, −, −)` and split
      `𝔥₃(𝕆_s)`; `examples/run.mjs` [W-0041], red-legged in
      `reviews/mixed-state-branes-red-leg.md`).
-  3. *Remaining open boundary:* compact `E_{6(-26)}` octonionic magical `N = 2`
-     supergravity does **not** truncate from split `E_{6(6)}` 5D `N = 8` / 11D
-     M-theory on `T⁶` (Borsten–Duff–Lévay 2012, §4.1; Günaydin & Kidambi 2024,
-     §5 & §13); its UV M-theory origin and any gravitational reading of
-     Jordan–Petz recovery `ℛ_{ρ, ℰ}` remain open.
+  3. *Real-form reflection bridge outside truncation (Track 2B / `W-0042`, Issue
+     #27, `notes/cayley-dickson-reflection-and-real-forms.md`):* Compact
+     `E_{6(-26)}` octonionic magical `N = 2` supergravity does **not** truncate
+     from split `E_{6(6)}` 5D `N = 8` / 11D M-theory on `T⁶` (`dim F_{4(-52)} =
+     52 > 36 = dim USp(8)`; Borsten–Duff–Lévay 2012, §4.1; Günaydin & Kidambi
+     2024, §5 & §13). Instead, the Cayley–Dickson `ℤ₂`-involution `γ(a, b) =
+     (a, −b)` splits both `𝔥₃(𝕆)` and `𝔥₃(𝕆_s)` as `15_+ ⊕ 12_-` over the
+     **identical** 15-dim quaternionic spine `𝔥₃(ℍ)` and grades both 78-dim
+     structure algebras over the **identical** 38-dim even subalgebra `𝔤₀ =
+     𝔰𝔲*(6) ⊕ 𝔰𝔲(2)` (Yokota 1990, Thm. 3.5.8). The purely rational
+     Weyl–Berger reflection `𝒲([A, B; C, D]) = [A, −B; C, D]` (`M₀ + M₁ ↦
+     M₀ + i T_γ⁻¹ M₁ T_γ`, `det_𝕆(T_γ X) = det_{𝕆_s}(X)`) maps `𝔢_{6(-26)} ↔
+     𝔢_{6(6)}` bijectively while flipping `[𝔤₁, 𝔤₁]` and swapping the 40-dim
+     odd trace-form inertia `(12, 28) ↔ (28, 12)` (`(26, 52) ↔ (42, 36)`),
+     explaining both the `(15, 0) + (0, 12)` split GST metric and why
+     `L_{E₁₂(e₄)}` flips from a compact `𝔲𝔰𝔭(8)` orbit-collapsing rotation
+     (`Tr = −6`) to a noncompact `E_{6(-26)}/F₄` hyperbolic boost (`Tr = +6`).
+     The lower Cayley–Dickson rungs (`d = 2, 4`: `k = 8, 21 ≤ 36`) all truncate
+     from `E_{6(6)}`, making `𝕆` the unique real-form fork; Hull's internal
+     Peirce/timelike flip `σ = diag(1, 1, −1)` has balanced `(16, 16)` odd
+     inertia and changes only `USp(8) → USp(4, 4)` inside fixed `E_{6(6)}`.
+  4. *Remaining open boundary:* any dynamical M-theory / double-copy / ExFT UV
+     mechanism selecting the compact `E_{6(-26)}` real form (realizing `𝒲`
+     physically) and any gravitational reading of Jordan–Petz recovery
+     `ℛ_{ρ, ℰ}` remain open.
 
 ## Spec-internal
 
