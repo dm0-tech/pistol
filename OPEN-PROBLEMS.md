@@ -386,22 +386,28 @@ until the destination-phase spec treats them.*
   exists at all four division-algebra rungs (the mirror-of-ascent reading
   survives, summit-exclusivity does not); becoming = translation must
   survive W-0002's variance dictionary; the cheapest full statement is the
-  d = 3 real case. *Grade: conjectural. Thread P4; cross-references OP-13,
-  OP-14, OP-16; S7, S9, S15; W-0007;
-  `notes/direction-review-2026-08-20.md` §5.*
+  d = 3 real case. *Grade: established (all four first attacks (a)–(d)
+  resolved algebraically over exact `ℚ`/`ℤ` in `W-0043`) / open (upward
+  functor from `𝒮₂` to `𝔥₃(𝕆)`; dynamical `S₃ → ℤ/2` breaking and arrow of
+  time `OP-22`). Thread P4; cross-references OP-13, OP-14, OP-16, OP-22;
+  S7, S9, S15, S17; W-0007, W-0043;
+  `notes/direction-review-2026-08-20.md` §5,
+  `notes/triality-and-summit-triple.md`.*
   **Update (Dec 23, 2026; Thread P Track 3, `notes/triality-and-summit-triple.md`,
   `W-0043`, Issue #29):** All four first attacks (a)–(d) are now resolved
   algebraically over exact `ℚ`/`ℤ` (`examples/src/triality-summit-triple.mjs`,
-  `[W-0043]`): (a) exhaustive Dynkin search over 31 finite simple types
-  isolates `|Out(D₄)| = 6` uniquely vs. `Out(F₄) = Out(E₈) = 1`, and in
-  Barton–Sudbery's `248`-dim `𝔢₈ = 𝔏(𝕆, 𝕆)` explicit rational inner
-  exponentials `Φ_C, Φ_{T₁₂} ∈ Int(𝔢₈)` from `𝔰𝔬(3)_tri = 𝔏(ℝ, ℝ)` act as
-  simultaneous outer `S₃` triality on both `𝔰𝔬(8)` factors (triality is
-  uniquely outer at `D₄` and internalized inside `F₄ ⊂ E₈`); (b) across
-  `ℝ, ℂ, ℍ, 𝕆`, `dim 𝔱𝔯𝔦(𝕂) = (0, 2, 9, 28)` (bare-trilinear `(2, 4, 11, 30)`),
-  making `𝕆` the unique simple triality algebra (`ℍ` splits into 3 commuting
-  `𝔰𝔲(2)` ideals; `d = 3` real rung has `dim 𝔱𝔯𝔦(ℝ) = 0`), while fixing one
-  `e_k` breaks `S₃ → ℤ/2` and lifts to three `S₃`-conjugate 45-dim Lorentzian
+  `[W-0043]`, red-legged in `reviews/triality-summit-triple-red-leg.md`):
+  (a) exhaustive Dynkin search over 31 finite simple types (over `ℂ` /
+  compact real forms) isolates `|Out(D₄)| = 6` uniquely vs.
+  `Out(F₄) = Out(E₈) = 1`, and in Barton–Sudbery's `248`-dim compact
+  `𝔢_{8(-248)} = 𝔏₃(𝕆, 𝕆)` explicit rational inner exponentials
+  `Φ_C, Φ_{T₁₂} ∈ Int(𝔢₈)` from `𝔰𝔬(3)_tri = 𝔏₃(ℝ, ℝ)` act as simultaneous
+  outer `S₃` triality on both `𝔰𝔬(8)` factors (triality is uniquely outer at
+  `D₄` and internalized inside `F₄ ⊂ E₈`); (b) across `ℝ, ℂ, ℍ, 𝕆`,
+  `dim 𝔱𝔯𝔦(𝕂) = (0, 2, 9, 28)` (bare-trilinear `(2, 4, 11, 30)`), making `𝕆`
+  the unique simple triality algebra (`ℍ` splits into 3 commuting `𝔰𝔲(2)`
+  ideals; `d = 3` real rung has `dim 𝔱𝔯𝔦(ℝ) = 0`), while fixing one `e_k`
+  breaks `S₃ → ℤ/2` and lifts to three `S₃`-conjugate 45-dim Lorentzian
   subalgebras `𝔰𝔬(9, 1)_k ⊂ 𝔢_{6(-26)}`; (c) `𝒮₂` (`W-0002`, `W-0034`) is
   strictly directed and `S₃` transitivity on `{e₁, e₂, e₃}` blocks an
   invariant Lorentzian frame or time arrow (`OP-22`), so the symmetrization
@@ -410,10 +416,12 @@ until the destination-phase spec treats them.*
   keeps `28`-dim `𝔰𝔬(4, 4)` and faithful outer `S₃` (triality does not force
   positivity), sedenions `𝕊₁₆` keep flexible cyclic `Re((xy)z)` yet collapse
   to `16`-dim `𝔤₂ ⊕ 𝔲(1)²`, `d = 3` has `dim 𝔱𝔯𝔦(ℝ) = 0`, and the rootless
-  Leech lattice `Λ₂₄` (`det = 1`, `0` roots, `196,560` norm-4 vectors) proves
-  bare `3 × 8` lattice tripling yields zero roots (`S17`). What remains open
-  is an upward categorical functor from `𝒮₂` to `𝔥₃(𝕆)` and any dynamical
-  mechanism breaking `S₃ → ℤ/2` (`OP-22`).
+  Leech lattice `Λ₂₄` (`det(G) = 1`, `0` roots, `196,560` norm-4 vectors)
+  proves rank-24 even unimodularity does not force roots (23 of 24 Niemeier
+  lattices have roots, e.g. `E₈³` has 720, whereas `Λ₂₄` has zero roots and
+  trivial Weyl group; `S17`). What remains open is an upward categorical
+  functor from `𝒮₂` to `𝔥₃(𝕆)` and any dynamical mechanism breaking
+  `S₃ → ℤ/2` (`OP-22`).
 
 ## Foil session (Sept 24, 2026; `notes/no-nothing-no-thing.md`)
 
