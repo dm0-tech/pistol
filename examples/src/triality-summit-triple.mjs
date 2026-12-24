@@ -13,7 +13,8 @@
 //              pairwise/triple intersection = tri(O) = so(8), breaking S_3 -> Z/2 via certified
 //              T_{12} = C^2 T_{23} (preserving V_0(e_3) setwise and swapping P_1(O) <-> P_2(O)),
 //              exact 45-dim Lorentzian closure so(9,1)_k (inertia (9, 36)) inside e_{6(-26)},
-//              and W-0035 u in S^6 link.
+//              and W-0035 u in S^6 link (exact S_3-equivariance Ad_G(D(h)) = D(G.h), exact inner
+//              time reversal Ad_{T13}(D(1,2,3)) = -D(1,2,3), and c=-1 / single-slot mutation controls).
 //   Theorem 3: Exhaustive finite simple Dynkin Out(g) classification (31 Cartan matrices;
 //              unique |Aut(D_4)| = 6 vs. Out(F_4) = Out(E_8) = 1), exact-Q Barton-Sudbery
 //              compact magic square L_3(K_1, K_2) including 248-dim e_{8(-248)} = L_3(O, O)
@@ -1150,10 +1151,93 @@ export function checkThreeSpin9SubgroupsSymmetryBreakingAndLorentzianLift() {
     ...so91Basis.map(M => flattenMat(matComm(M, wrongBoost))),
   ], 27 * 27) > 46;
 
-  // 6. W-0035 u in S^6 slice link & S_3-forced modular frequency sum beta_1 + beta_2 + beta_3 = 0
+  // 6. W-0035 u in S^6 slice link, exact S_3-equivariance Ad_G(D(h)) = D(G.h),
+  //    exact inner time reversal Ad_{T13}(D(1,2,3)) = -D(1,2,3), and logical-split mutation controls
   const w35Break = checkClassicalDirectionSymmetryBreaking();
   const w35Freq = checkOctonionicTrialityModularFrequencies();
-  const w35Linked = w35Break.ok && w35Freq.ok;
+
+  // Left multiplication J_u = L_{e_1} on O from TAB_O: J_u[p][q] = (e_1 * e_q)_p, J_u^2 = -I_8
+  const Ju = matZero(8);
+  for (let q = 0; q < 8; q++) {
+    const [sgn, p] = TAB_O[1][q];
+    Ju[p][q] = Q(sgn);
+  }
+  const Ju2 = matMul(Ju, Ju);
+  const juIsComplexStruct = matEq(Ju2, matScale(Q(-1), matId(8)));
+
+  // D_c(h_1, h_2, h_3): acts as alpha_k * J_u on C_u = {0,1} (alpha = (h2-h3, h3-h1, h1-h2))
+  // and c * beta_k * J_u on C_u^perp = {2..7} (beta_k = hbar - h_k).
+  const makeModularD = (h1, h2, h3, cScale = Q1) => {
+    const alphas = [qSub(h2, h3), qSub(h3, h1), qSub(h1, h2)];
+    const hbar = qDiv(qAdd(qAdd(h1, h2), h3), Q(3));
+    const betas = [qSub(hbar, h1), qSub(hbar, h2), qSub(hbar, h3)].map(b => qMul(cScale, b));
+    const M = matZero(27);
+    for (let s = 0; s < 3; s++) {
+      const off = 3 + s * 8;
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          if (i < 2 && j < 2) M[off + i][off + j] = qMul(alphas[s], Ju[i][j]);
+          else if (i >= 2 && j >= 2) M[off + i][off + j] = qMul(betas[s], Ju[i][j]);
+        }
+      }
+    }
+    return M;
+  };
+
+  const I27 = matId(27);
+  const T13 = matMul(Cinv, T23);
+  const s3Pairs = [
+    [I27, I27],
+    [C, Cinv],
+    [Cinv, C],
+    [T23, T23],
+    [T12, T12],
+    [T13, T13],
+  ];
+  const inTriO = M => rankQ([...triVecs, flattenMat(M)], 27 * 27) === 28;
+  const conjBy = (G, Ginv, M) => matMul(G, matMul(M, Ginv));
+  const actDiag = (G, h) => {
+    const vH = Array.from({ length: 27 }, (_, i) => (i < 3 ? h[i] : Q0));
+    return matVec(G, vH).slice(0, 3);
+  };
+
+  const hGeneric = [Q(1), Q(4), Q(10)];
+  const Dgen = makeModularD(hGeneric[0], hGeneric[1], hGeneric[2]);
+  const w35DinTriO = inTriO(Dgen) && isH3Derivation(Dgen, 8, EPS_O);
+  const w35S3Equivariant = s3Pairs.every(([G, Ginv]) => {
+    const gH = actDiag(G, hGeneric);
+    return matEq(conjBy(G, Ginv, Dgen), makeModularD(gH[0], gH[1], gH[2]));
+  });
+
+  // Exact inner time reversal: for h = (1, 2, 3), T13 maps (1, 2, 3) -> (3, 2, 1),
+  // reversing D(1, 2, 3) -> D(3, 2, 1) = -D(1, 2, 3) via an inner F_4 automorphism!
+  const Dsym = makeModularD(Q(1), Q(2), Q(3));
+  const negDsym = matScale(Q(-1), Dsym);
+  const w35TimeReversal = inTriO(Dsym) && matEq(conjBy(T13, T13, Dsym), negDsym);
+
+  // Logical-split mutation controls:
+  //   (i) Uniform scale mutation c = -1 (beta_k -> -beta_k): STILL S_3-equivariant for all 6 G in S_3,
+  //       yet REJECTED by tri(O) membership and Leibniz derivation (proving S_3-equivariance forces
+  //       beta_k = c(hbar - h_k) and sum beta_k = 0, while tri(O) membership alpha_1 + beta_2 - beta_3 = 0
+  //       uniquely pins c = +1).
+  //   (ii) Single-slot sign flip (negating beta_1 only): rejected by tri(O), Leibniz, AND S_3-equivariance.
+  const DnegBeta = makeModularD(hGeneric[0], hGeneric[1], hGeneric[2], Q(-1));
+  const w35UniformMutEquivButNotTri = !inTriO(DnegBeta) && !isH3Derivation(DnegBeta, 8, EPS_O) &&
+    s3Pairs.every(([G, Ginv]) => {
+      const gH = actDiag(G, hGeneric);
+      return matEq(conjBy(G, Ginv, DnegBeta), makeModularD(gH[0], gH[1], gH[2], Q(-1)));
+    });
+  const badSingleSlot = makeModularD(hGeneric[0], hGeneric[1], hGeneric[2]);
+  for (let i = 2; i < 8; i++) {
+    for (let j = 2; j < 8; j++) badSingleSlot[3 + i][3 + j] = qNeg(badSingleSlot[3 + i][3 + j]);
+  }
+  const cH = actDiag(C, hGeneric);
+  const w35SingleSlotMutRejected = !inTriO(badSingleSlot) && !isH3Derivation(badSingleSlot, 8, EPS_O) &&
+    !matEq(conjBy(C, Cinv, badSingleSlot), makeModularD(cH[0], cH[1], cH[2]));
+
+  const w35Linked = w35Break.ok && w35Freq.ok && juIsComplexStruct &&
+    w35DinTriO && w35S3Equivariant && w35TimeReversal &&
+    w35UniformMutEquivButNotTri && w35SingleSlotMutRejected;
 
   return {
     ok: f4Rank52 && allF4AreDer && f4Closed && stabResults.every(s => s.ok) && pairwiseIntersections28 &&
@@ -1177,6 +1261,10 @@ export function checkThreeSpin9SubgroupsSymmetryBreakingAndLorentzianLift() {
     threeSo91Conjugate,
     wrongBoostRejected,
     w35Linked,
+    w35S3Equivariant,
+    w35TimeReversal,
+    w35UniformMutEquivButNotTri,
+    w35SingleSlotMutRejected,
   };
 }
 
