@@ -37,6 +37,7 @@ import * as IntrinsicBecoming from './src/intrinsic-becoming.mjs';
 import * as OneSummitCone from './src/one-summit-cone.mjs';
 import * as MixedStateBranes from './src/mixed-state-branes.mjs';
 import * as CayleyDicksonReflection from './src/cayley-dickson-reflection.mjs';
+import * as TrialitySummitTriple from './src/triality-summit-triple.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -891,6 +892,20 @@ check('W-0042', 'Theorem 3 (action of gamma & W on Track 2 / W-0041 OP-12 observ
 
 check('W-0042', 'Theorem 4 (Cayley–Dickson tower d=2,4,8 & standing false controls): C[sl(3,C)(8,8)<->sl(3,R)^2(10,6)] & H[su*(6)(14,21)<->sl(6,R)(20,15), g_0=sl(3,C)[(8,8),der=16](+)u(1)[(0,1),center=1]] with full closure, W-bracket twist & explicit chain SL(3,R) subset SL(3,C) subset SU*(6) subset (E_{6(6)})^gamma vs O[k=52>36 unique fork]; O/O_s pass Jordan id while S_16 has (e_3+e_10)(e_6-e_15)=0 & breaks Jordan id; Hull 27x27 Jordan auto sigma=diag(1,1,-1) splits e_{6(6)}=46_+(so(5,5)[(25,20)](+)so(1,1)[(1,0)])(+)32_-(16,16) balanced giving USp(4,4)(16,20); Stab_{F_4}(h_3(C_u))=su(3)_c(+)su(3)_ew(8+8) vs Stab_{F_4}(h_3(H))=usp(6)(+)usp(2)(21+3)',
   () => CayleyDicksonReflection.checkTowerAndFalseControls().ok);
+
+section('exploratory', '— Thread P Track 3: Triality, the Freudenthal Cubic Triple & Symmetrization Ladder (OP-17; W-0043) —');
+
+check('W-0043', 'Theorem 1 (exact triality algebra tri(K) = Stab_{Der(h_3(K))}(e_1,e_2,e_3) across R,C,H,O & faithful outer S_3 = Out(so(8))): exact Q dimensions (0,2,9,28), centers (0,2,0,0), compact inertias, projection ranks (0,1,6,28), bare-trilinear dims (2,4,11,30) (+2 scalar torus), H non-simple (3 commuting 3-dim ideals), unique simple D_4 = so(8) at O; exact 27x27 inner S_3 = <C, T_23> < F_4 preserving Tr,#,det (unconjugated T_23 rejected) acting via Ad_C(T_1,T_2,T_3)=(T_3,T_1,T_2) & Ad_{T_23}=(KT_1K,KT_3K,KT_2K) with Hom_{tri(O)}(rho_i,rho_j)=delta_{ij}',
+  () => TrialitySummitTriple.checkTrialityAlgebraAndOuterS3AcrossFourAlgebras().ok);
+
+check('W-0043', 'Theorem 2 (three S_3-conjugate Spin(9)_k < F_4, S_3 -> Z/2 breaking & 45-dim Lorentzian so(9,1)_k lift): exact 52-dim f_4 = so(8) (+) m_1 (+) m_2 (+) m_3; each s_k = Stab_{f_4}(e_k) has dim 36, inertia (0,36), pairwise/triple intersections = 28-dim tri(O), permuted transitively by S_3; fixing e_3 leaves Stab_{S_3}(e_3) = <T_12> = Z/2, and adjoining 9-dim traceless L_{V_0(e_3)_0} closes 45-dim so(9,1)_3 (inertia (9,36), [b,b] subset so(9)_3, preserves V_0/V_{1/2} & Minkowski det_2, S_3-conjugate to so(9,1)_{1,2}, wrong-slot boost rejected) + W-0035 u in S^6 link',
+  () => TrialitySummitTriple.checkThreeSpin9SubgroupsSymmetryBreakingAndLorentzianLift().ok);
+
+check('W-0043', 'Theorem 3 (exhaustive Dynkin Out(g) classification, Barton–Sudbery magic square & E_8 innerness obstruction OP-17(a)): 31 simple Cartan matrices through rank 8 (all PD verified) isolate |Aut(D_4)| = 6 uniquely vs Out(F_4) = Out(E_8) = 1; exact 248-dim e_8 = L(O,O) Jacobi identity (cDiag = -1 mutation rejected) & closed 52-dim f_4 = L(R,O) subalgebra; explicit rational inner exponentials Phi_C = I + 3/4 D_C + 5/8 D_C^2 + 1/12 D_C^3 + 1/24 D_C^4 and Phi_{T_12} = I + 4/3 D_{12}^2 + 1/6 D_{12}^4 in Int(e_8) (minimal polys verified on all 248 basis elts) generate S_3 acting simultaneously as outer triality on BOTH so(8) factors + OP^2 Cartan involution exp(pi ad(J_3))',
+  () => TrialitySummitTriple.checkDynkinOutE8ObstructionAndMagicSquare().ok);
+
+check('W-0043', 'Theorem 4 (symmetrization ladder vs W-0002/W-0034/OP-22 & 4 standing false controls): S_2 base directed (flat != sharp, sharp o shape != shape o sharp) & S_3 transitivity on {e_1,e_2,e_3} blocks an invariant time/frame choice; FC1 split h_3(O_s) keeps dim 28, inertia (16,12) = so(4,4) & faithful outer S_3; FC2 sedenions S_16 keep flexible cyclic Re((xy)z) on all 4,096 basis triples yet tri(S_16) collapses to dim 16 = g_2 (+) u(1)^2 (rank 16 << 120); FC3 d=3 real rung (W-0007) has dim tri(R)=0, Out(A_1)=1; FC4 rootless Leech lattice Lambda_24 via [24,12,8] Golay code G_24 (4,096 codewords, exact HNF unimodular det(G)=1, 0 norm-2 roots, all 196,560 norm-4 vectors verified through inLeech8, mutated Golay rejected)',
+  () => TrialitySummitTriple.checkSymmetrizationLadderAndFourFalseControls().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;
