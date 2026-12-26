@@ -38,6 +38,7 @@ import * as OneSummitCone from './src/one-summit-cone.mjs';
 import * as MixedStateBranes from './src/mixed-state-branes.mjs';
 import * as CayleyDicksonReflection from './src/cayley-dickson-reflection.mjs';
 import * as TrialitySummitTriple from './src/triality-summit-triple.mjs';
+import * as ClassicalInterfaceSelection from './src/classical-interface-selection.mjs';
 
 const mode = process.argv[2] || 'all';
 const MODES = ['core', 'exploratory', 'all'];
@@ -906,6 +907,11 @@ check('W-0043', 'Theorem 3 (exhaustive Dynkin Out(g) classification over C/compa
 
 check('W-0043', 'Theorem 4 (symmetrization ladder vs W-0002/W-0034/OP-22 & 4 standing false controls): S_2 base directed (flat != sharp, sharp o shape != shape o sharp) & S_3 transitivity on {e_1,e_2,e_3} blocks an invariant time/frame choice; FC1 split h_3(O_s) keeps dim 28 certified Jordan derivations, C/T_23/T_12 Jordan autos, inertia (16,12) = so(4,4) & faithful outer S_3; FC2 sedenions S_16 keep flexible cyclic Re((xy)z) on all 4,096 triples yet tri(S_16) collapses to dim 16 = g_2 (+) u(1)^2 (derived 14-dim ideal certified equal to diagonal Der(O) = g_2, direct Jordan-id failure witness); FC3 d=3 real rung (W-0007) has dim tri(R)=0, direct dim Der(h_3(R))=3, Out(A_1)=1; FC4 rootless Leech lattice Lambda_24 via [24,12,8] Golay code G_24 (4,096 codewords, exact upper-triangular HNF unimodular G=(1/8)BB^T with det(G)=1, exhaustive square-partition check for norms 16 & 32, 0 norm-2 roots, all 196,560 norm-4 vectors genuinely verified via norm2===32 && inLeech8, mutated Golay rejected)',
   () => TrialitySummitTriple.checkSymmetrizationLadderAndFourFalseControls().ok);
+
+section('exploratory', '— Thread P Track 4A: Classical Interface, BGW Axiom Audit, Selection Principle & Gauge-Observable Boundary (OP-24 × OP-21 × OP-22; W-0044) —');
+
+check('W-0044', 'Theorem 1 (OP-24 BGW axiom-by-axiom audit & sharp obstruction boundary over exact Q): symInertiaQ regressions & Fano match; sharpened Prop. 4.14 drops Def. 4.1(b) dagger, Def. 4.1(c) generation & local tomography (52-dim f_4=Der(h_3(O)) certified via 1,404 exact [D,L_{B_a}]=L_{D(B_a)} identities, D(I_3)=0 & Tr(D(B_a))=0 forcing Tr(x_p-x_p^2)=0, Peirce domination on rational octonionic projections, Glennie G_8=(-2,0,2) vs 0 on h_3(H), non-idempotent & non-derivation mutation controls); classical B=R^n control (zero entanglement C_min=C_max, Aut(R^n)_0=1); dropping ONLY Layer 2(a) non-compact boosts admits F_4xPU(2)-equivariant spectrahedral EJA composite pi(X,Y)=L_X(x)Y in h_54(C) (exact LDL^T inertias, product-state surjectivity, genuine entanglement <W_ent,omega_Psi>=-1/6<0, sole failure Tr_{27}(L_p-L_p^2)=4 & patched-projection mutation rejected); dropping ONLY Layer 1 admits dynamical/dagger/locally-tomographic GPT cones C_min!=C_max (calibrated W_bad=-1/2 rejected); non-locally-tomographic h_2(R)(x)~h_2(R)=h_4(R) (dim 10>9) & h_2(C)(x)~h_2(C)=h_4(C)(+)h_4(C) (dim 32>16); FC1 split h_3(O_s) (trace (15,12,0), M^s_{E11} (9,8,10), nilpotent) & FC2 square gbit C_sq (non-self-dual, PR-box CHSH=4>2)',
+  () => ClassicalInterfaceSelection.checkBGWAxiomAuditAndBoundaryWitnesses().ok);
 
 for (const group of ['core', 'exploratory']) {
   if (!enabled(group)) continue;
