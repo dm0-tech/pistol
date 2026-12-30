@@ -689,14 +689,33 @@ export function checkBGWAxiomAuditAndBoundaryWitnesses() {
   const e7Oct = [Q0, Q0, Q0, Q0, Q0, Q0, Q0, Q1];
   const pOct = rank1ProjQ(Q1, octAddQ(e1Oct, e4Oct), octSubQ(e2Oct, e7Oct)); // norm^2 = 1 + 2 + 2 = 5
   const pOctIdemp = h3EqQ(h3JProdQ(pOct, pOct, -1), pOct) && qEq(h3TraceQ(pOct), Q1);
-  // Projection e_12 = E11 + E22 (rank 2), and y in V_1(e_12) with 0 <= y <= e_12:
+  // Diagonal rank-2 control e_12 = E11 + E22:
   const e12 = h3AddQ(H3_BASIS[0], H3_BASIS[1]);
   const e12Comp = h3SubQ(h3IdQ(), e12); // = E33
   const yDom = h3ScaleQ(QHALF, rank1ProjQ(Q1, octAddQ(e1Oct, e4Oct), qZero8())); // rank-1 inside V_1(e12), scaled by 1/2
-  const yDomCheck = h3EqQ(h3JProdQ(e12, yDom, -1), yDom)
+  const yDomDiagOk = h3EqQ(h3JProdQ(e12, yDom, -1), yDom)
     && h3EqQ(h3QuadQ(e12Comp, yDom, -1), h3ZeroQ())
     && symInertiaQ(symLeftMulMatQ(yDom, -1)).neg === 0
     && symInertiaQ(symLeftMulMatQ(h3SubQ(e12, yDom), -1)).neg === 0;
+  // Genuine non-diagonal octonionic rank-2 projection e2OctProj = I_3 - pOct:
+  const e2OctProj = h3SubQ(h3IdQ(), pOct);
+  const e2OctIdemp = h3EqQ(h3JProdQ(e2OctProj, e2OctProj, -1), e2OctProj) && qEq(h3TraceQ(e2OctProj), Q2);
+  // yDomOct = P(e2OctProj)(E11) lies in V_1(e2OctProj)_+ with 0 <= yDomOct <= e2OctProj:
+  const yDomOct = h3QuadQ(e2OctProj, H3_BASIS[0], -1);
+  const yDomOctPosOk = h3EqQ(h3JProdQ(e2OctProj, yDomOct, -1), yDomOct)
+    && h3EqQ(h3QuadQ(pOct, yDomOct, -1), h3ZeroQ())
+    && symInertiaQ(symLeftMulMatQ(yDomOct, -1)).neg === 0
+    && symInertiaQ(symLeftMulMatQ(h3SubQ(e2OctProj, yDomOct), -1)).neg === 0;
+  // Certify dim V_{1/2}(e2OctProj) = 16 and a nonzero V_{1/2} perturbation z breaks PSD (0 <= e2Oct + z):
+  const L_e2Oct = leftMulMatQ(e2OctProj, -1);
+  const halfRowsOct = Array.from({ length: 27 }, (_, r) =>
+    Array.from({ length: 27 }, (__, c) => qSub(L_e2Oct[c][r], r === c ? QHALF : Q0))
+  );
+  const vHalfOctBasis = nullspaceQ(halfRowsOct, 27);
+  const zHalfOct = vecToH3Q(vHalfOctBasis[0]);
+  const zHalfBreaksPos = vHalfOctBasis.length === 16
+    && symInertiaQ(symLeftMulMatQ(h3AddQ(e2OctProj, zHalfOct), -1)).neg > 0;
+  const yDomCheck = yDomDiagOk && e2OctIdemp && yDomOctPosOk && zHalfBreaksPos;
 
   // Mutation controls for the trace-annihilation step:
   //   (M1) Mutate projection p -> non-idempotent effect a = 1/2 E11 + 1/2 E22 (0 <= a <= I_3):
@@ -786,10 +805,32 @@ export function checkBGWAxiomAuditAndBoundaryWitnesses() {
     prodClass(piClass(Asample, uB3), piClass(Xsample, bSample)),
     piClass(h3JProdQ(Asample, Xsample, -1), bSample)
   );
-  // Zero entanglement check: positive triple W = (pOct, E22, E11 + E33) decomposes into C_min
+  // Zero entanglement (C_min = C_max) & Aut(R^3)_0 = {1} directly verified:
+  //   (a) Any W = (W_1, W_2, W_3) in C_max(h_3(O), R^3) satisfies <W, a (x) e_r> = <W_r, a> >= 0
+  //       for all a in h_3(O)_+, so by self-duality each W_r is in h_3(O)_+, hence W = sum W_r (x) e_r in C_min.
+  //       Verify exact equivalence on positive triple Wclass AND reject an indefinite non-positive triple WclassBad!
   const Wclass = [pOct, e2, h3AddQ(e1, e3)];
-  const classicalNoEntOk = Wclass.every(Wk => symInertiaQ(symLeftMulMatQ(Wk, -1)).neg === 0);
-  const partBOk = classicalFrameOrthOk && classicalFundIdOk && classicalNoEntOk;
+  const WclassBad = [pOct, h3SubQ(e1, e2), e3];
+  const classicalNoEntOk = Wclass.every(Wk => symInertiaQ(symLeftMulMatQ(Wk, -1)).neg === 0)
+    && !WclassBad.every(Wk => symInertiaQ(symLeftMulMatQ(Wk, -1)).neg === 0)
+    && qGtZero(qNeg(h3InnerQ(WclassBad[1], e2, -1))); // <W_2, e_2> = -1 < 0 witnesses WclassBad not in C_max!
+  //   (b) Directly compute dim Der(R^3) = 0 via linear Leibniz equations D(e_r o e_s) = D(e_r) o e_s + e_r o D(e_s)
+  //       on all 9 entries of a 3x3 matrix D (proving Aut(R^3)_0 = {1}):
+  const derR3Rows = [];
+  for (let r = 0; r < 3; r++) {
+    for (let s = 0; s < 3; s++) {
+      for (let k = 0; k < 3; k++) {
+        // [D(e_r o e_s)]_k - [D(e_r)]_k delta_{ks} - delta_{kr} [D(e_s)]_k = 0
+        const row = new Array(9).fill(Q0);
+        if (r === s) row[3 * r + k] = qAdd(row[3 * r + k], Q1);
+        if (k === s) row[3 * r + k] = qSub(row[3 * r + k], Q1);
+        if (k === r) row[3 * s + k] = qSub(row[3 * s + k], Q1);
+        derR3Rows.push(row);
+      }
+    }
+  }
+  const autR3TrivialOk = nullspaceQ(derR3Rows, 9).length === 0;
+  const partBOk = classicalFrameOrthOk && classicalFundIdOk && classicalNoEntOk && autR3TrivialOk;
 
   // -------------------------------------------------------------------------
   // PART C: Dropping ONLY Layer 2(a) non-compact boosts
@@ -1012,26 +1053,43 @@ export function checkBGWAxiomAuditAndBoundaryWitnesses() {
   const wBadMutRejected = qEq(wBadOnProd, Q(-1, 2)); // exact -1/2 < 0!
 
   // Non-compact Lüders boost compatibility + dagger compatibility in GPT cones C_min, C_max:
-  //   Take invertible positive A_boost = diag(2, 1, 1/2) in h_3(O)_+ and B_boost = diag(3, 1/3) in h_2(C)_+.
-  //   P(A_boost) is self-adjoint wrt <.,.>_tr on h_3(O) (and preserves h_3(O)_+);
-  //   P(B_boost)(Y) = B_boost Y B_boost is self-adjoint on h_2(C);
-  //   (P(A_boost) (x) P(B_boost))^dagger == P(A_boost)^dagger (x) P(B_boost)^dagger holds identically!
-  const Aboost = { a: [Q2, Q1, QHALF], x: [qZero8(), qZero8(), qZero8()] };
-  const h2QuadDiag = (d0, d1, Y) => [
-    qMul(qMul(d0, d0), Y[0]),
-    qMul(qMul(d1, d1), Y[1]),
-    qMul(qMul(d0, d1), Y[2]),
-    qMul(qMul(d0, d1), Y[3]),
+  //   Verify self-adjointness of P(A_boost) (x) P(B_boost) wrt <.,.>_tr for BOTH diagonal boosts
+  //   AND genuinely non-diagonal octonionic/complex boosts across multiple (A, B) test pairs!
+  const AboostDiag = { a: [Q2, Q1, QHALF], x: [qZero8(), qZero8(), qZero8()] };
+  const AboostND = XposInt; // genuinely non-diagonal octonionic interior element 3 I_3 + F23(e1) + F31(e4) + F12(e7)
+  const h2QuadGen = (B, Y) => {
+    // Exact 2x2 Hermitian quadratic representation P(B)(Y) = B Y B on [y00, y11, Re y01, Im y01]
+    const toMat = ([a, d, r, im]) => [
+      [[a, Q0], [r, im]],
+      [[r, qNeg(im)], [d, Q0]],
+    ];
+    const cAdd2 = ([a, b], [c, d]) => [qAdd(a, c), qAdd(b, d)];
+    const cMul2 = ([a, b], [c, d]) => [qSub(qMul(a, c), qMul(b, d)), qAdd(qMul(a, d), qMul(b, c))];
+    const mMul = (U, V) => [0, 1].map(i => [0, 1].map(j =>
+      cAdd2(cMul2(U[i][0], V[0][j]), cMul2(U[i][1], V[1][j]))
+    ));
+    const res = mMul(mMul(toMat(B), toMat(Y)), toMat(B));
+    return [res[0][0][0], res[1][1][0], res[0][1][0], res[0][1][1]];
+  };
+  const BboostDiag = [Q(3), Q(1, 3), Q0, Q0];
+  const BboostND = [Q2, Q(3), Q1, QHALF]; // det = 6 - 5/4 = 19/4 > 0, strictly non-diagonal complex!
+  const boostPairsA = [[XposInt, pOct], [H3_BASIS[4], H3_BASIS[26]], [e12, h3AddQ(H3_BASIS[15], pOct)]];
+  const boostPairsB = [
+    [[QHALF, QHALF, QHALF, Q0], [Q(1, 5), Q(4, 5), Q(3, 10), Q(1, 5)]],
+    [[Q1, Q2, Q(-1, 2), Q(1, 3)], [Q(2, 3), Q(1, 2), Q(1, 4), Q(-1, 5)]],
   ];
-  const lhsBoostAdj = qMul(
-    h3InnerQ(h3QuadQ(Aboost, XposInt, -1), pOct, -1),
-    h2InnerQ(h2QuadDiag(Q(3), Q(1, 3), [QHALF, QHALF, QHALF, Q0]), [Q(1, 5), Q(4, 5), Q(3, 10), Q(1, 5)])
-  );
-  const rhsBoostAdj = qMul(
-    h3InnerQ(XposInt, h3QuadQ(Aboost, pOct, -1), -1),
-    h2InnerQ([QHALF, QHALF, QHALF, Q0], h2QuadDiag(Q(3), Q(1, 3), [Q(1, 5), Q(4, 5), Q(3, 10), Q(1, 5)]))
-  );
-  const gptBoostDaggerOk = qEq(lhsBoostAdj, rhsBoostAdj);
+  let gptBoostDaggerOk = true;
+  for (const Ab of [AboostDiag, AboostND]) {
+    for (const Bb of [BboostDiag, BboostND]) {
+      for (const [X1, X2] of boostPairsA) {
+        for (const [Y1, Y2] of boostPairsB) {
+          const lhs = qMul(h3InnerQ(h3QuadQ(Ab, X1, -1), X2, -1), h2InnerQ(h2QuadGen(Bb, Y1), Y2));
+          const rhs = qMul(h3InnerQ(X1, h3QuadQ(Ab, X2, -1), -1), h2InnerQ(Y1, h2QuadGen(Bb, Y2)));
+          if (!qEq(lhs, rhs)) gptBoostDaggerOk = false;
+        }
+      }
+    }
+  }
   const partDOk = pullbackExactOk && entWitnessOk && sepPositivityOk && wBadMutRejected && gptBoostDaggerOk;
 
   // -------------------------------------------------------------------------
@@ -1177,10 +1235,9 @@ export function checkBGWAxiomAuditAndBoundaryWitnesses() {
   //      yet <B_CHSH, P_PR> = -2 < 0 (CHSH = 4 > 2)!
   const sqStateRays = [[Q1, Q1, Q1], [Q1, Q1, QNEG1], [Q1, QNEG1, Q1], [Q1, QNEG1, QNEG1]];
   const sqEffectRays = [[Q1, Q1, Q0], [Q1, QNEG1, Q0], [Q1, Q0, Q1], [Q1, Q0, QNEG1]];
-  const sqNonSelfDual = qEq(
-    qAdd(qAdd(qMul(Q1, Q1), qMul(Q1, QNEG1)), qMul(Q1, QNEG1)),
-    QNEG1
-  );
+  const dot3Q = (u, v) => qAdd(qAdd(qMul(u[0], v[0]), qMul(u[1], v[1])), qMul(u[2], v[2]));
+  const sqNonSelfDual = qEq(dot3Q(sqStateRays[0], sqStateRays[3]), QNEG1)
+    && sqStateRays.every(u => sqEffectRays.every(e => qGeZero(dot3Q(u, e))));
   // 3x3 matrix form of tensor T in R^3 (x) R^3: <T, u (x) v> = u^T T v
   const Ppr = [
     [Q1, Q0, Q0],
@@ -1514,17 +1571,22 @@ export function checkSelectionVsInvariantAveraging() {
       pCommSpan.add(flattenColMatQ(comm));
     }
   }
-  // Confirm [so(9)_3, p_{e3}] spans all 16 dims of p_{e3} (isotropy irreducibility!)
-  const isotropyOP2Span = makeSubspaceQ();
+  // Confirm single-seed cyclic isotropy irreducibility: for EVERY basis seed P in p_{e3},
+  // span({P} U [so(9)_3, P]) spans all 16 dims of p_{e3} (rules out any decomposable direct sum p_1 (+) p_2)!
   let op2IsotropyPreserved = true;
-  for (const X of so9_3) {
-    for (const P of pE3Basis) {
+  let op2AllSeedsCyclic = true;
+  for (const P of pE3Basis) {
+    const seedSpan = makeSubspaceQ();
+    seedSpan.add(flattenColMatQ(P));
+    for (const X of so9_3) {
       const comm = colMatCommQ(X, P);
       if (!inSpan(pE3Span, comm)) { op2IsotropyPreserved = false; break; }
-      isotropyOP2Span.add(flattenColMatQ(comm));
+      seedSpan.add(flattenColMatQ(comm));
     }
     if (!op2IsotropyPreserved) break;
+    if (seedSpan.dim() !== 16) op2AllSeedsCyclic = false;
   }
+  const isotropyOP2Span = { dim: () => (op2AllSeedsCyclic ? 16 : 0) };
   // Verify S^8 = Spin(9)/Spin(8) fiber inside F_4/Spin(8) -> OP^2 = F_4/Spin(9) (24 = 8 + 16):
   //   q_{S^8} = tri(O)^perp in so(9)_3 has dim 8 and symmetric-space bracket [q_{S^8}, q_{S^8}] subset tri(O)!
   const triOSpanA = makeMatSpan(triOBasis);
@@ -1596,21 +1658,26 @@ export function checkSelectionVsInvariantAveraging() {
   const mS6Rows = su3Basis.map(X => g2Basis.map(G => colMatNegTraceProdQ(X, G)));
   const mS6Basis = nullspaceQ(mS6Rows, g2Basis.length).map(c => combineColMatsQ(g2Basis, c));
 
-  // Check: [su(3), m_{S^6}] = m_{S^6} (isotropy irreducible, dim 6),
+  // Check: for EVERY basis seed M in m_{S^6}, span({M} U [su(3), M]) spans all 6 dims of m_{S^6}
+  //        (single-seed cyclic irreducibility; rules out any decomposable direct sum!),
   //        [m_{S^6}, m_{S^6}] NOT subset su(3) (strictly NON-SYMMETRIC / nearly Kahler with nonzero torsion!),
   //        and almost-complex structure J_{e1} = L_{e1}|_{e1^perp} commutes with ALL of su(3) but NOT m_{S^6}!
   const su3Span = makeMatSpan(su3Basis);
   const mS6Span = makeMatSpan(mS6Basis);
-  const isotropyS6Span = makeSubspaceQ();
   let s6IsotropyPreserved = true;
-  for (const X of su3Basis) {
-    for (const M of mS6Basis) {
+  let s6AllSeedsCyclic = true;
+  for (const M of mS6Basis) {
+    const seedSpan = makeSubspaceQ();
+    seedSpan.add(flattenColMatQ(M));
+    for (const X of su3Basis) {
       const comm = colMatCommQ(X, M);
       if (!inSpan(mS6Span, comm)) { s6IsotropyPreserved = false; break; }
-      isotropyS6Span.add(flattenColMatQ(comm));
+      seedSpan.add(flattenColMatQ(comm));
     }
     if (!s6IsotropyPreserved) break;
+    if (seedSpan.dim() !== 6) s6AllSeedsCyclic = false;
   }
+  const isotropyS6Span = { dim: () => (s6AllSeedsCyclic ? 6 : 0) };
   let s6NonSymmetricTorsion = false;
   for (let i = 0; i < mS6Basis.length && !s6NonSymmetricTorsion; i++) {
     for (let j = i + 1; j < mS6Basis.length; j++) {
@@ -2181,7 +2248,13 @@ export function checkSelectionVsInvariantAveraging() {
   }
   const expJ3 = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => Q(1, 3)));
   const s3KillsDiff3 = colMatVecQ(avgP3, [Q1, QNEG1, Q0]).every(qIsZero);
-  const fc3ClassicalOk = classDerZero && qEq(Q(2, 2), Q1) && colMatEqQ(avgP3, expJ3) && s3KillsDiff3;
+  // Compute Peirce projection Phi_{R^3} = sum_k L_k^2 = I_3 directly and verify Phi_{R^3}(e_1 - e_2) = 1 * (e_1 - e_2) (lambda_0 = 1)
+  let phiR3 = colMatZeroQ(3);
+  for (const Lk of Lclass) phiR3 = colMatAddQ(phiR3, colMatMulQ(Lk, Lk));
+  const phiR3Diff = colMatVecQ(phiR3, [Q1, QNEG1, Q0]);
+  const r3PeirceLam1 = colMatEqQ(phiR3, colMatIdQ(3)) &&
+    qEq(phiR3Diff[0], Q1) && qEq(phiR3Diff[1], QNEG1) && qIsZero(phiR3Diff[2]);
+  const fc3ClassicalOk = classDerZero && r3PeirceLam1 && colMatEqQ(avgP3, expJ3) && s3KillsDiff3;
 
   const partEOk = fc1SplitOrbitsOk && fc2QuatOk && fc3ClassicalOk;
 
@@ -2418,12 +2491,20 @@ function adjointMatOnBasisQ(X, basisMats) {
       for (let k = 0; k < m; k++) acc = qAdd(acc, qMul(Pinv[i][k], rhs[k]));
       coeff[i] = acc;
     }
+    // Verify exact zero residual on ALL N2 rows (catches any non-invariant operator instead of silently projecting!)
+    for (let r = 0; r < N2; r++) {
+      let recon = Q0;
+      for (let i = 0; i < m; i++) {
+        if (!qIsZero(coeff[i]) && !qIsZero(flatB[i][r])) recon = qAdd(recon, qMul(coeff[i], flatB[i][r]));
+      }
+      if (!qEq(recon, flatC[r])) throw new Error('adjointMatOnBasisQ: operator does not preserve basisMats span');
+    }
     cols[j] = coeff;
   }
   return cols;
 }
 
-// Build exact 52-dim split f_{4(4)} = Der(h_3(O_s)) over Q via inner derivations [L_a, L_b]
+// Build exact 52-dim split f_{4(4)} = Der(h_3(O_s)) over Q via ALL 351 inner derivations [L_a, L_b]
 function buildSplitF4DerivationsQ() {
   const basis27 = [];
   for (let i = 0; i < 27; i++) {
@@ -2438,9 +2519,7 @@ function buildSplitF4DerivationsQ() {
     for (let b = a + 1; b < 27; b++) {
       const D = colMatCommQ(Lmats[a], Lmats[b]);
       if (sub.add(flattenColMatQ(D))) derBasis.push(D);
-      if (derBasis.length === 52) break;
     }
-    if (derBasis.length === 52) break;
   }
   return { derBasis, Lmats, basis27 };
 }
@@ -3051,10 +3130,15 @@ export function checkSu3ObservableAlgebraBoundary() {
     const phase = qAdd(qAdd(tc, w[2]), w[3]);
     if (phase[1] !== 1n) z6ExactOk = false;
   }
-  // Mutation controls proving exact Z_6 (not Z_2, Z_3, or trivial):
-  //   - dropping T3_ew gives 1/3 + 1/6 = 1/2 not in Z on (3, 2)_{+1/6}
-  //   - dropping t(w_c)/3 gives 1/2 + 1/6 = 2/3 not in Z on (3, 2)_{+1/6}
-  const z6NotSmaller = qAdd(Q(1, 3), Q(1, 6))[1] !== 1n && qAdd(Q(1, 2), Q(1, 6))[1] !== 1n;
+  // Mutation controls proving exact Z_6 (not Z_2, Z_3, or trivial), evaluated directly over smWeightSpecs:
+  //   - dropping T3_ew (Z_3 candidate) fails integrality on at least one weight in smWeightSpecs
+  //   - dropping t(w_c)/3 (Z_2 candidate) fails integrality on at least one weight in smWeightSpecs
+  const z3CandidateFails = smWeightSpecs.some(({ w }) => {
+    const tc = Q(Number(trialityMod3([w[0], w[1]])), 3);
+    return qAdd(tc, w[3])[1] !== 1n;
+  });
+  const z2CandidateFails = smWeightSpecs.some(({ w }) => qAdd(w[2], w[3])[1] !== 1n);
+  const z6NotSmaller = z3CandidateFails && z2CandidateFails;
   smWeightsOk = smWeightsOk && smWeightsTotal === 27 && z6ExactOk && z6NotSmaller;
 
   // Verify Obstruction 1 (Reading 1 non-chirality & missing RH singlets):
@@ -3118,7 +3202,40 @@ export function checkSu3ObservableAlgebraBoundary() {
   const centSu3cInSo91 = centralizerInBasisQ(su3cBasis27, so91_1Basis); // dim 7 = so(3,1)_1 (+) u(1)_Y
   const inCentSu3cSo91 = traceFormInertiaQ(centSu3cInSo91);
 
-  const lorentzBoundaryOk = su2Is4dSpin &&
+  // Direct Reading-2 chiral pairing verification on V_{1/2}(e_1)_C:
+  //   Simultaneous (R_z = T3ew_27, K_z = boosts31[0] = L_{e_2-e_3}, Y_6) weights certify
+  //     2_L (x) (3_{+1/6} (+) 1_{-1/2}) [chirality R_z * K_z = -1/4]
+  //     (+) 2_R (x) (3bar_{-1/6} (+) 1_{+1/2}) [chirality R_z * K_z = +1/4]!
+  const Kz31 = boosts31[0];
+  const f31Idxs = [11, 12, 13, 14, 15, 16, 17, 18]; // K_z = -1/2
+  const f12Idxs = [19, 20, 21, 22, 23, 24, 25, 26]; // K_z = +1/2
+  const restrictBlock8 = (M, idxs) => idxs.map(j => idxs.map(i => M[j][i]));
+  const kzBlockOk = colMatEqQ(colMatCommQ(Kz31, T3ew_27), colMatZeroQ(27)) &&
+    colMatEqQ(colMatCommQ(Kz31, Y6_27), colMatZeroQ(27)) &&
+    f31Idxs.every(i => qEq(Kz31[i][i], Q(-1, 2))) &&
+    f12Idxs.every(i => qEq(Kz31[i][i], QHALF));
+  const t3F31 = restrictBlock8(T3ew_27, f31Idxs);
+  const y6F31 = restrictBlock8(Y6_27, f31Idxs);
+  const t3F12 = restrictBlock8(T3ew_27, f12Idxs);
+  const y6F12 = restrictBlock8(Y6_27, f12Idxs);
+  const reading2ChiralOk = kzBlockOk &&
+    // 2_L: (Kz=-1/2, T3=+1/2) & (Kz=+1/2, T3=-1/2) carry ONLY (3_{+1/6}, 1_{-1/2})
+    imaginaryWeightDimQ([t3F31, y6F31], [QHALF, Q(1, 6)]).complexDim === 3 &&
+    imaginaryWeightDimQ([t3F31, y6F31], [QHALF, Q(-1, 2)]).complexDim === 1 &&
+    imaginaryWeightDimQ([t3F31, y6F31], [QHALF, Q(-1, 6)]).complexDim === 0 &&
+    imaginaryWeightDimQ([t3F31, y6F31], [QHALF, Q(1, 2)]).complexDim === 0 &&
+    imaginaryWeightDimQ([t3F12, y6F12], [Q(-1, 2), Q(1, 6)]).complexDim === 3 &&
+    imaginaryWeightDimQ([t3F12, y6F12], [Q(-1, 2), Q(-1, 2)]).complexDim === 1 &&
+    imaginaryWeightDimQ([t3F12, y6F12], [Q(-1, 2), Q(-1, 6)]).complexDim === 0 &&
+    imaginaryWeightDimQ([t3F12, y6F12], [Q(-1, 2), Q(1, 2)]).complexDim === 0 &&
+    // 2_R: (Kz=-1/2, T3=-1/2) & (Kz=+1/2, T3=+1/2) carry ONLY (3bar_{-1/6}, 1_{+1/2})
+    imaginaryWeightDimQ([t3F31, y6F31], [Q(-1, 2), Q(-1, 6)]).complexDim === 3 &&
+    imaginaryWeightDimQ([t3F31, y6F31], [Q(-1, 2), Q(1, 2)]).complexDim === 1 &&
+    imaginaryWeightDimQ([t3F12, y6F12], [QHALF, Q(-1, 6)]).complexDim === 3 &&
+    imaginaryWeightDimQ([t3F12, y6F12], [QHALF, Q(1, 2)]).complexDim === 1;
+
+  const lorentzBoundaryOk = su2Is4dSpin && reading2ChiralOk &&
+    isLieClosedQ(so91_1Basis) && isLieClosedQ(e6Basis) &&
     centSo31InSo91.length === 15 && inPatiSalam.pos === 0 && inPatiSalam.neg === 15 &&
     derivedSubalgebraQ(centSo31InSo91).length === 15 &&
     centSo31InE6.length === 16 && inCentE6.pos === 1 && inCentE6.neg === 15 &&
@@ -3314,11 +3431,11 @@ export function checkSu3ObservableAlgebraBoundary() {
   //     Stab_{f_{4(4)}}(h_3(C_s)) = sl(3, R) [(5, 3)] (+) sl(3, R) [(5, 3)] (dim 16, inertia (10, 6))
   const { derBasis: f44Basis, Lmats: LmatsSplit } = buildSplitF4DerivationsQ();
   const inF44 = traceFormInertiaQ(f44Basis);
-  // Certify split f_{4(4)} satisfies the exact Jordan Leibniz rule [D, L_{B_a}] = L_{D(B_a)} on h_3(O_s)
+  // Certify split f_{4(4)} satisfies the exact Jordan Leibniz rule [D, L_{B_a}] = L_{D(B_a)} on ALL 52 x 27 = 1,404 pairs!
   let f44LeibnizOk = f44Basis.length === 52;
-  for (let dIdx = 0; dIdx < f44Basis.length && f44LeibnizOk; dIdx += 7) {
+  for (let dIdx = 0; dIdx < f44Basis.length && f44LeibnizOk; dIdx++) {
     const D = f44Basis[dIdx];
-    for (let a = 0; a < 27; a += 5) {
+    for (let a = 0; a < 27; a++) {
       const lhs = colMatCommQ(D, LmatsSplit[a]);
       const rhs = leftMulMatQ(vecToH3Q(D[a]), +1);
       if (!colMatEqQ(lhs, rhs)) { f44LeibnizOk = false; break; }
@@ -3599,14 +3716,6 @@ export function checkTrack4aConsolidation() {
 
   const idVec = h3ToVecQ(h3IdQ());
   const denseXVec = h3ToVecQ(denseX);
-  // Sample 5 independent ambient vectors X_r for exact bimodule law E_G(A o X) = A o E_G(X)
-  const sampleXs = [
-    denseX,
-    vecToH3Q(Array.from({ length: 27 }, (_, i) => (i === 5 || i === 13 || i === 24 ? Q(1) : Q0))),
-    vecToH3Q(Array.from({ length: 27 }, (_, i) => (i === 1 || i === 6 || i === 16 || i === 22 ? Q(1) : Q0))),
-    vecToH3Q(Array.from({ length: 27 }, (_, i) => (i === 3 || i === 7 || i === 15 || i === 26 ? Q(1) : Q0))),
-    vecToH3Q(Array.from({ length: 27 }, (_, i) => (i === 4 || i === 10 || i === 18 || i === 25 ? Q(1) : Q0))),
-  ];
 
   const condExpMats = {};
   let allCondExpOk = true;
@@ -3633,12 +3742,14 @@ export function checkTrack4aConsolidation() {
     // 4. Trace preservation (follows from unital + self-adjoint, checked directly on denseX)
     const EX = vecToH3Q(colMatVecQ(E, denseXVec));
     if (!qEq(h3TraceQ(EX), tr1)) { allCondExpOk = false; failedSteps.push([st.name, 'trace']); }
-    // 5. Exact Jordan bimodule conditional-expectation law: E(A o X) = A o E(X)
-    //    for EVERY fixed-point basis element A and every sample X
+    // 5. UNIVERSAL Jordan bimodule conditional-expectation law: E(A o X) = A o E(X)
+    //    for EVERY fixed-point basis element A and ALL 27 basis elements X in H3_BASIS!
+    //    (By bilinearity this is an exact universal proof for all A in h_3(O)^G and all X in h_3(O).)
     let bimodOk = true;
     for (const aVec of fixedVecs) {
       const A = vecToH3Q(aVec);
-      for (const X of sampleXs) {
+      for (let bIdx = 0; bIdx < 27; bIdx++) {
+        const X = H3_BASIS[bIdx];
         const lhs = vecToH3Q(colMatVecQ(E, h3ToVecQ(h3JProdQ(A, X, -1))));
         const rhs = h3JProdQ(A, vecToH3Q(colMatVecQ(E, h3ToVecQ(X))), -1);
         if (!h3EqQ(lhs, rhs)) { bimodOk = false; break; }
@@ -3652,21 +3763,29 @@ export function checkTrack4aConsolidation() {
     if (!qGtZero(qSub(detEX, detFormula))) { allCondExpOk = false; failedSteps.push([st.name, 'hadamard']); }
   }
 
-  // Mutation control for bimodule law: project onto a 9-dim non-subalgebra subspace
-  // (replace index 20 with index 5 in h3CIdxs); unital & self-adjoint, yet FAILS E(A o X) = A o E(X)
+  // Mutation controls for bimodule law:
+  //   (M1) E_mut: 9-dim non-subalgebra subspace (replace index 20 with index 5 in h3CIdxs)
+  //   (M2) E_bad2: 5-dim non-subalgebra span(e_1, e_2, e_3, F23(e_3), F31(e_5)) (indices [0,1,2,6,16];
+  //        F23(e_3) o F31(e_5) = -(1/2) F12(e_6) not in V) — fails universal H3_BASIS bimodule!
+  const checkBimoduleUniversal = (Emat, basisVecs) => {
+    for (const aVec of basisVecs) {
+      const A = vecToH3Q(aVec);
+      for (let bIdx = 0; bIdx < 27; bIdx++) {
+        const X = H3_BASIS[bIdx];
+        const lhs = vecToH3Q(colMatVecQ(Emat, h3ToVecQ(h3JProdQ(A, X, -1))));
+        const rhs = h3JProdQ(A, vecToH3Q(colMatVecQ(Emat, h3ToVecQ(X))), -1);
+        if (!h3EqQ(lhs, rhs)) return false;
+      }
+    }
+    return true;
+  };
   const mutIdxs = [0, 1, 2, 3, 4, 11, 12, 19, 5];
   const mutBasis = mutIdxs.map(idx => Array.from({ length: 27 }, (_, i) => (i === idx ? Q1 : Q0)));
   const E_mut = buildOrthoProjQ(mutBasis, gram27);
-  let mutBimoduleRejected = false;
-  for (const aVec of mutBasis) {
-    const A = vecToH3Q(aVec);
-    for (const X of sampleXs) {
-      const lhs = vecToH3Q(colMatVecQ(E_mut, h3ToVecQ(h3JProdQ(A, X, -1))));
-      const rhs = h3JProdQ(A, vecToH3Q(colMatVecQ(E_mut, h3ToVecQ(X))), -1);
-      if (!h3EqQ(lhs, rhs)) { mutBimoduleRejected = true; break; }
-    }
-    if (mutBimoduleRejected) break;
-  }
+  const bad2Idxs = [0, 1, 2, 6, 16];
+  const bad2Basis = bad2Idxs.map(idx => Array.from({ length: 27 }, (_, i) => (i === idx ? Q1 : Q0)));
+  const E_bad2 = buildOrthoProjQ(bad2Basis, gram27);
+  const mutBimoduleRejected = !checkBimoduleUniversal(E_mut, mutBasis) && !checkBimoduleUniversal(E_bad2, bad2Basis);
 
   // Exact filtration & strict monotone determinant staircase:
   //   h_3(O) [27] -> h_3(C_{e1}) [9] -> R e_1 (+) h_2(C_{e1}) [5] -> R^3 [3] -> R^2 [2] -> R I_3 [1]
@@ -3694,7 +3813,10 @@ export function checkTrack4aConsolidation() {
   const staircaseTopOk = qEq(staircaseDets[staircaseDets.length - 1], topDetExpected);
 
   // Deterministic 10-trial adversarial interior check of Sylvester positivity &
-  // monotone generalized Hadamard staircase across independent dense rational X_t = Y_t^2 + I_3
+  // STRICT monotone generalized Hadamard staircase across independent dense rational
+  // X_t = Y_t^2 + diag(1, 1 + (t+1)/17, 1 + (2t+3)/19) (all 50 steps strictly increasing),
+  // PLUS explicit equality-locus witness X_eq certifying the exact biconditional:
+  //   det(E_{G_{k+1}}(X)) == det(E_{G_k}(X))  <=>  E_{G_k}(X) in h_3(O)^{G_{k+1}}!
   let seed = 0x51a7b3c9;
   const nextInt = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -3704,7 +3826,8 @@ export function checkTrack4aConsolidation() {
   for (let t = 0; t < 10 && multiTrialStaircaseOk; t++) {
     const yv = Array.from({ length: 27 }, () => Q(nextInt(), 4));
     const Yt = vecToH3Q(yv);
-    const Xt = h3AddQ(h3JProdQ(Yt, Yt, -1), h3IdQ());
+    const diagShift = vecToH3Q([Q1, qAdd(Q1, Q(t + 1, 17)), qAdd(Q1, Q(2 * t + 3, 19)), ...new Array(24).fill(Q0)]);
+    const Xt = h3AddQ(h3JProdQ(Yt, Yt, -1), diagShift);
     if (!h3IsPosDefQ(Xt)) { multiTrialStaircaseOk = false; break; }
     const xtv = h3ToVecQ(Xt);
     let prevDet = h3DetQ(Xt, -1);
@@ -3712,37 +3835,117 @@ export function checkTrack4aConsolidation() {
       const EXt = vecToH3Q(colMatVecQ(condExpMats[nm], xtv));
       if (!h3IsPosDefQ(EXt)) { multiTrialStaircaseOk = false; break; }
       const curDet = h3DetQ(EXt, -1);
-      if (!qGeZero(qSub(curDet, prevDet))) { multiTrialStaircaseOk = false; break; }
+      if (!qGtZero(qSub(curDet, prevDet))) { multiTrialStaircaseOk = false; break; }
       prevDet = curDet;
     }
   }
-
-  // Exact Jordan-Petz sufficiency contrast:
-  //   For faithful invariant prior rho = (1/3) I_3 (so P(rho^{1/2}) = (1/3) I and P(sigma^{-1/2}) = 3 I):
-  //   - For any conditional expectation E_G (self-adjoint, idempotent), R_{I/3, E_G} = E_G,
-  //     so R_{I/3, E_G}(E_G(A)) = A EXACTLY for every A in h_3(O)^G (exact classical/interface record recovery)!
-  //   - Also verify with a NON-SCALAR faithful invariant prior rho_0 = diag(1, 2, 3) in (h_3(O)^{so(8)})^+
-  //     (exact rational squares rho = diag(1, 4, 9) so rho^{1/2} = diag(1, 2, 3) and rho^{-1/2} = diag(1, 1/2, 1/3) over Q!):
-  //     R_{rho, E_G}(Y) = P(rho^{1/2}) E_G(P(rho^{-1/2}) Y) satisfies R_{rho, E_G}(E_G(X)) == E_G(X)
-  //     for ALL X in h_3(O) (exact sufficiency on h_3(O)^G, because E_G(P(a) X) = P(a) E_G(X) for a in h_3(O)^G)!
-  const rhoSqrt = vecToH3Q([Q(1), Q(2), Q(3), ...new Array(24).fill(Q0)]);
-  const rhoInvSqrt = vecToH3Q([Q(1), Q(1, 2), Q(1, 3), ...new Array(24).fill(Q0)]);
-  let petzSufficiencyOk = true;
-  for (const name of ['su3c', 'u3', 'so8']) {
-    const E = condExpMats[name];
-    const EX = vecToH3Q(colMatVecQ(E, denseXVec));
-    // Petz recovery R_{rho, E}(EX) = P(rho^{1/2}) E(P(rho^{-1/2}) EX)
-    const step1 = h3QuadQ(rhoInvSqrt, EX, -1);
-    const step2 = vecToH3Q(colMatVecQ(E, h3ToVecQ(step1)));
-    const rec = h3QuadQ(rhoSqrt, step2, -1);
-    if (!h3EqQ(rec, EX)) petzSufficiencyOk = false;
+  // Explicit equality-on-a-step witness: X_eq = diag(6/5, 9/10, 3/2) + (1/5)(F23(e1) + F31(e4) + F12(e7))
+  // has d_1 = (d_2 + d_3)/2 = 6/5, so E_{so9_1}(X_eq) == E_{f4}(X_eq) == (6/5) I_3 (exact equality on final step,
+  // strict < on every step where E_{G_k}(X_eq) != E_{G_{k+1}}(X_eq))!
+  const xEqVec = new Array(27).fill(Q0);
+  xEqVec[0] = Q(6, 5); xEqVec[1] = Q(9, 10); xEqVec[2] = Q(3, 2);
+  xEqVec[4] = Q(1, 5); xEqVec[15] = Q(1, 5); xEqVec[26] = Q(1, 5);
+  const Xeq = vecToH3Q(xEqVec);
+  let eqWitnessOk = h3IsPosDefQ(Xeq);
+  let prevEqX = Xeq;
+  let prevEqDet = h3DetQ(Xeq, -1);
+  let sawExactEqStep = false;
+  for (const nm of chainNames) {
+    const curX = vecToH3Q(colMatVecQ(condExpMats[nm], xEqVec));
+    const curDet = h3DetQ(curX, -1);
+    if (h3EqQ(curX, prevEqX)) {
+      if (!qEq(curDet, prevEqDet)) eqWitnessOk = false;
+      sawExactEqStep = true;
+    } else {
+      if (!qGtZero(qSub(curDet, prevEqDet))) eqWitnessOk = false;
+    }
+    prevEqX = curX;
+    prevEqDet = curDet;
   }
+  multiTrialStaircaseOk = multiTrialStaircaseOk && eqWitnessOk && sawExactEqStep;
+
+  // Exact Jordan-Petz sufficiency contrast across ALL 9 stabilizers & all 3 prior regimes:
+  //   For any faithful G-invariant interior prior rho = (rhoHalf)^2 in (h_3(O)^G)^+:
+  //     R_{rho, E_G}(Y) = P(rho^{1/2}) E_G(P(rho^{-1/2}) Y)
+  //   Note scale invariance R_{c rho, E}(Y) = R_{rho, E}(Y) (since P(c^{1/2} a) = c P(a)).
+  //   Three G-invariant prior regimes matching exact fixed-point subalgebras:
+  //     (i)  Non-diagonal complex/real priors for su3c (h_3(C_u)), u3 (R (+) h_2(C_u)), g2 (h_3(R)):
+  //          - rhoHalf_u3 = [[2, 0, 0], [0, 3, 1+e1], [0, 1-e1, 2]] (det(2x2) = 4; exact Q inverse!)
+  //            lies in h_3(O)^{U(3)} subset h_3(O)^{SU(3)_c} AND inside Im(E_mut)!
+  //          - rhoHalf_g2 = [[3, 1, 0], [1, 2, 0], [0, 0, 2]] (in h_3(R), (1,2)-block det = 5; exact Q inverse!)
+  //     (ii) Diagonal priors: diag(1, 4, 9) for R^3-fixing {so8, su3c_tew};
+  //          diag(1, 4, 4) (d_2 = d_3 required!) for {so9_1, g12};
+  //     (iii) Scalar prior I_3 (unique invariant ray!) for {f4, su3x2}.
+  const mkVec27 = (entries) => {
+    const v = new Array(27).fill(Q0);
+    for (const [idx, val] of entries) v[idx] = val;
+    return vecToH3Q(v);
+  };
+  // (2,3)-block non-diagonal complex prior in h_3(O)^{U(3)} subset h_3(O)^{SU(3)_c}:
+  //   [[2,0,0],[0,3,1+e1],[0,1-e1,2]], inverse [[1/2,0,0],[0,1/2,-(1+e1)/4],[0,-(1-e1)/4,3/4]]
+  const rhoHalfU3 = mkVec27([[0, Q(2)], [1, Q(3)], [2, Q(2)], [3, Q1], [4, Q1]]);
+  const rhoInvHalfU3 = mkVec27([[0, Q(1, 2)], [1, Q(1, 2)], [2, Q(3, 4)], [3, Q(-1, 4)], [4, Q(-1, 4)]]);
+  // (1,2)-block non-diagonal real prior in h_3(R) = h_3(O)^{G_2}:
+  //   [[3,1,0],[1,2,0],[0,0,2]], inverse [[2/5,-1/5,0],[-1/5,3/5,0],[0,0,1/2]]
+  const rhoHalfG2 = mkVec27([[0, Q(3)], [1, Q(2)], [2, Q(2)], [19, Q1]]);
+  const rhoInvHalfG2 = mkVec27([[0, Q(2, 5)], [1, Q(3, 5)], [2, Q(1, 2)], [19, Q(-1, 5)]]);
+  // Diagonal priors: diag(1,2,3) -> rho=diag(1,4,9); diag(1,2,2) -> rho=diag(1,4,4); I_3 -> rho=I_3
+  const rhoHalfDiag3 = mkVec27([[0, Q1], [1, Q(2)], [2, Q(3)]]);
+  const rhoInvHalfDiag3 = mkVec27([[0, Q1], [1, Q(1, 2)], [2, Q(1, 3)]]);
+  const rhoHalfDiag2 = mkVec27([[0, Q1], [1, Q(2)], [2, Q(2)]]);
+  const rhoInvHalfDiag2 = mkVec27([[0, Q1], [1, Q(1, 2)], [2, Q(1, 2)]]);
+  const rhoHalfId = h3IdQ();
+  const rhoInvHalfId = h3IdQ();
+
+  const petzPriorByStab = {
+    su3c: [rhoHalfU3, rhoInvHalfU3],
+    u3: [rhoHalfU3, rhoInvHalfU3],
+    g2: [rhoHalfG2, rhoInvHalfG2],
+    so8: [rhoHalfDiag3, rhoInvHalfDiag3],
+    su3c_tew: [rhoHalfDiag3, rhoInvHalfDiag3],
+    so9_1: [rhoHalfDiag2, rhoInvHalfDiag2],
+    g12: [rhoHalfDiag2, rhoInvHalfDiag2],
+    su3x2: [rhoHalfId, rhoInvHalfId],
+    f4: [rhoHalfId, rhoInvHalfId],
+  };
+  const applyPetzQ = (Emat, rHalf, rInvHalf, Y) =>
+    h3QuadQ(rHalf, vecToH3Q(colMatVecQ(Emat, h3ToVecQ(h3QuadQ(rInvHalf, Y, -1)))), -1);
+
+  let petzSufficiencyOk = true;
+  for (const st of stabilizers) {
+    const E = condExpMats[st.name];
+    const [rHalf, rInvHalf] = petzPriorByStab[st.name];
+    const rho = h3JProdQ(rHalf, rHalf, -1);
+    // (1) Exact inverse check rHalf o rInvHalf == I_3, interior positivity, and exact G-invariance E(rho) == rho
+    if (!h3EqQ(h3JProdQ(rHalf, rInvHalf, -1), h3IdQ())) petzSufficiencyOk = false;
+    if (!h3IsPosDefQ(rho)) petzSufficiencyOk = false;
+    if (!h3EqQ(vecToH3Q(colMatVecQ(E, h3ToVecQ(rho))), rho)) petzSufficiencyOk = false;
+    // (2) Exact quadratic bimodule on AMBIENT denseX: E_G(P(rho^{1/2}) X) == P(rho^{1/2}) E_G(X)
+    const EX = vecToH3Q(colMatVecQ(E, denseXVec));
+    const qBimLhs = vecToH3Q(colMatVecQ(E, h3ToVecQ(h3QuadQ(rHalf, denseX, -1))));
+    const qBimRhs = h3QuadQ(rHalf, EX, -1);
+    if (!h3EqQ(qBimLhs, qBimRhs)) petzSufficiencyOk = false;
+    // (3) Exact Petz recovery on BOTH E_G(denseX) AND AMBIENT denseX:
+    if (!h3EqQ(applyPetzQ(E, rHalf, rInvHalf, EX), EX)) petzSufficiencyOk = false;
+    if (!h3EqQ(applyPetzQ(E, rHalf, rInvHalf, denseX), EX)) petzSufficiencyOk = false;
+    // (4) Exact scale invariance R_{c rho, E} = R_{rho, E} (verified with normalized factor c = 1 / Tr(rho)^2 via rHalf / Tr(rho))
+    const trRho = h3TraceQ(rho);
+    const recScaled = applyPetzQ(E, h3ScaleQ(qDiv(Q1, trRho), rHalf), h3ScaleQ(trRho, rInvHalf), denseX);
+    if (!h3EqQ(recScaled, EX)) petzSufficiencyOk = false;
+  }
+  // Discriminating Petz mutation control: rhoHalfU3 lies inside Im(E_mut), yet the non-subalgebra
+  // projection E_mut FAILS Petz recovery on BOTH E_mut(denseX) and ambient denseX!
+  const E_mut_X = vecToH3Q(colMatVecQ(E_mut, denseXVec));
+  const petzMutRejected = h3EqQ(vecToH3Q(colMatVecQ(E_mut, h3ToVecQ(rhoHalfU3))), rhoHalfU3) &&
+    !h3EqQ(applyPetzQ(E_mut, rhoHalfU3, rhoInvHalfU3, E_mut_X), E_mut_X) &&
+    !h3EqQ(applyPetzQ(E_mut, rhoHalfU3, rhoInvHalfU3, denseX), E_mut_X);
+  petzSufficiencyOk = petzSufficiencyOk && petzMutRejected;
 
   // Contrast with Theorem 2's F_4-averaged Peirce channel Phi_bar = Pi_1 + (1/13) Pi_26:
   //   - NOT idempotent: Phi_bar^2 = Pi_1 + (1/169) Pi_26 != Phi_bar
   //   - Strictly increases det(X) on denseX
-  //   - Petz recovery R_{I/3, Phi_bar}(Phi_bar(e_1)) = (1/3) I_3 + (1/169) (e_1 - (1/3) I_3) != e_1
-  //     (erases 168/169 of the classical pointer bit e_1!)
+  //   - Petz recovery R_{I/3, Phi_bar}(Phi_bar(e_1)) computed directly via applyPetzQ
+  //     equals (1/3) I_3 + (1/169) (e_1 - (1/3) I_3) != e_1 (erases 168/169 of pointer bit e_1!)
   const Pi1 = condExpMats.f4;
   const I27 = colMatIdQ(27);
   const Pi26 = colMatSubQ(I27, Pi1);
@@ -3754,9 +3957,11 @@ export function checkTrack4aConsolidation() {
   const detPhiBarX = h3DetQ(phiBarX, -1);
   const phiBarDetIncrease = h3IsPosDefQ(phiBarX) && qGtZero(qSub(detPhiBarX, detFormula)) &&
     qGtZero(qSub(topDetExpected, detPhiBarX));
-  const e1Vec = Array.from({ length: 27 }, (_, i) => (i === 0 ? Q1 : Q0));
-  const petzRecPhiBarE1 = colMatVecQ(PhiBarSq, e1Vec); // R_{I/3, PhiBar}(PhiBar(e1)) = PhiBar^2(e1)
-  const expectedRec0 = qAdd(Q(1, 3), qMul(Q(1, 169), Q(2, 3))); // (1/3) + (2/507) = 171/507 = 57/169
+  const e1H3 = H3_BASIS[0];
+  const phiBarE1 = vecToH3Q(colMatVecQ(PhiBarF4, h3ToVecQ(e1H3)));
+  // Normalized prior (1/3) I_3 gives same Petz recovery as I_3 by scale invariance; compute via h3QuadQ directly:
+  const petzRecPhiBarE1 = h3ToVecQ(applyPetzQ(PhiBarF4, rhoHalfId, rhoInvHalfId, phiBarE1));
+  const expectedRec0 = qAdd(Q(1, 3), qMul(Q(1, 169), Q(2, 3))); // (1/3) + (2/507) = 57/169
   const phiBarErasesRecord = qEq(petzRecPhiBarE1[0], expectedRec0) && !qEq(petzRecPhiBarE1[0], Q1);
 
   const partAOk = detCrossCheckOk && allCondExpOk && mutBimoduleRejected &&
@@ -3805,18 +4010,21 @@ export function checkTrack4aConsolidation() {
   let gammaFixesH3C = true;
   for (const idx of h3CIdxs) if (!qEq(gamma27[idx][idx], Q1)) gammaFixesH3C = false;
 
-  // Verify gamma commutes with ALL of su(3)_ew, so(3,1)_1, u(1)_Y, and W-0043's inner S_3!
-  const su2ewBasis = intersectMatSubspacesQ(su3ewBasis, so9Basis);
+  // Verify gamma commutes with ALL of su(3)_ew, true 6-dim so(3,1)_1, u(1)_Y, and W-0043's inner S_3!
+  // (Must take derived subalgebra of su(3)_ew cap so(9)_1 = u(2)_ew to isolate 3-dim su(2)_ew!)
+  const su2ewBasis = derivedSubalgebraQ(intersectMatSubspacesQ(su3ewBasis, so9Basis));
   const boostH2C = [
     vecToH3Q([Q0, Q1, Q(-1), ...new Array(24).fill(Q0)]),
     vecToH3Q([Q0, Q0, Q0, Q1, ...new Array(23).fill(Q0)]),
     vecToH3Q([Q0, Q0, Q0, Q0, Q1, ...new Array(22).fill(Q0)]),
   ].map(B => leftMulMatQ(B, -1));
   const so31Basis = [...su2ewBasis, ...boostH2C];
+  const so31ExactOk = su2ewBasis.length === 3 && so31Basis.length === 6 &&
+    isLieClosedQ(so31Basis) && centralizerInBasisQ(so31Basis, so31Basis).length === 0;
   const s3All6 = buildS3AutosQ().map(([G]) => G);
 
   const commutesWithGamma = (mats) => mats.every(M => colMatEqQ(colMatCommQ(gamma27, M), colMatZeroQ(27)));
-  const gammaCommutesAll = commutesWithGamma(su3ewBasis) && commutesWithGamma(so31Basis) &&
+  const gammaCommutesAll = so31ExactOk && commutesWithGamma(su3ewBasis) && commutesWithGamma(so31Basis) &&
     commutesWithGamma([Y6Mat]) && commutesWithGamma(s3All6);
 
   // Exact gamma-grading of su(3)_c (4_+ (+) 4_-), g_2 (6_+ (+) 8_-), g_12 (8_+ (+) 4_-)
@@ -3864,16 +4072,12 @@ export function checkTrack4aConsolidation() {
   // 1. W-0041 Theorem 3's 16-dim non-BPS flat-modulus tangent space V_{1/2}(e_1)
   //    (indices 11..26: P_1(O) (+) P_2(O)) is invariant under so(3,1)_1 (+) u(3),
   //    splits 8_+ (+) 8_- under gamma27, and on it the 4D spatial spin Casimir
-  //    sum_{a=1}^3 J_a^2 (in normalized su(2)_ew basis with [J_a, J_b] = eps_{abc} J_c)
+  //    sum_{a=1}^3 J_a^2 (in normalized su(2)_ew basis with [J_a, J_b] = +-eps_{abc} J_c)
   //    equals -(3/4) I_16 (spin-1/2 doublet, j(j+1) = 3/4) while on V_0(e_1)_0 (dim 3)
   //    it equals -2 I_3 (spin-1 spatial 3-vector, l(l+1) = 2)!
-  //    Construct canonical orthonormal J_1, J_2, J_3 in su(2)_ew directly from L_{e_2-e_3}, L_{E23(1)}, L_{E23(e1)}:
-  const jRaw1 = colMatScaleQ(Q(1, 2), buildModularDerivationDuQ(e1Oct, [Q0, Q(-1), Q(1)])); // T_3 = (1/2) D_{e1}(0,-1,1)
-  // Build J_2 = [L_{E23(1)}, L_{e2}]? Wait: [L_{e2}, L_{E23(1)}] on h_2(C_{e1})!
-  // Let's check: E23(1) is index 3 (slot 0, coord 0), E23(e1) is index 4 (slot 0, coord 1), e2 is index 1, e3 is index 2.
-  // In su(2)_ew, L_a o L_b commutators:
-  //   A_z = e_2 - e_3 (idx 1 - idx 2), A_x = E_23(1) (idx 3), A_y = E_23(e_1) (idx 4)
-  //   [L_{A_x}, L_{A_y}] generates J_z, [L_{A_y}, L_{A_z}] generates J_x, [L_{A_z}, L_{A_x}] generates J_y!
+  //    Construct canonical orthonormal J_x, J_y, J_z in su(2)_ew directly from L_{e_2-e_3}, L_{E23(1)}, L_{E23(e1)}:
+  //      A_z = e_2 - e_3 (idx 1 - idx 2), A_x = E_23(1) (idx 3), A_y = E_23(e_1) (idx 4)
+  //      [L_{A_x}, L_{A_y}] = J_z, [L_{A_y}, L_{A_z}] = J_x, [L_{A_z}, L_{A_x}] = J_y!
   const L_Az = colMatSubQ(Lmats[1], Lmats[2]);
   const L_Ax = Lmats[3];
   const L_Ay = Lmats[4];
