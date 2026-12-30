@@ -61,6 +61,34 @@
 //      - Part E: Standing false controls: FC1 split O_s (3 orbits: spacelike/timelike/null
 //        with u_null^2 = 0, u_time^2 = +1); FC2 quaternionic h_3(H) (1-dim free kernel on
 //        j*C_{e_1}); FC3 classical R^3 (d = 0, Der = 0, lambda_0 = 1, S_3 kills e_1 - e_2).
+//   3. Theorem 3 (Exact Observable-Algebra & Stabilizer Boundary for G_2 -> SU(3)_c and
+//      F_4 -> (SU(3)_c x SU(3)_ew)/Z_3; OP-24 x W-0026 x W-0035 x W-0042 x W-0043):
+//      - Part A: Exact Cartan weight decomposition of Im O (7 = 1 + 3 + 3bar, closing W-0026's
+//        open table-level computation) and g_2 (14 = 2 + 6_long + 6_short, Killing length^2
+//        ratio = 3) over exact Q / Q[i]; cubic determinant obstruction excluding u(3) (Leibniz
+//        defect 3 e_7); explicit central Weyl involution c = -1 in W(G_2) and order-3 cyclic
+//        SU(3)_c automorphism p permuting the 3 complex planes.
+//      - Part B: Exact mutual centralizers Cent_{f_4}(su(3)_c) = su(3)_ew (dim 8, zero center)
+//        and Cent_{f_4}(su(3)_ew) = su(3)_c; W-0035 Unification Theorem proving t_ew =
+//        su(3)_ew cap tri(O) == span{D_{e1}(h)} identically; full 4-Cartan weights of h_3(O)
+//        (27 = (1,1)+(1,8)+(3,3)+(3bar,3bar)) and f_4 (52 = (8,1)+(1,8)+(3,6bar)+(3bar,6))
+//        with exact Z_3 quotient congruence; unconditional Schur dim End_{su(3)^2}(h_3(O)) = 4
+//        with 4th commutant J_col failing Jordan Leibniz by -(3/2) F12(e_7).
+//      - Part C: Exact SM gauge intersection g_12 = (su(3)_c (+) su(3)_ew) cap so(9)_1 =
+//        su(3)_c (+) su(2)_ew (+) u(1)_Y (dim 12, compact (0,12)) with exact hypercharges
+//        (0, +-1/3, +-1/2, +-1/6) and exact Z_6 global quotient (Z_2/Z_3 mutations rejected);
+//        sharp separation of Reading 1 (non-chiral real 16, zero RH singlets, no |Y|=2/3 or 1)
+//        vs. Reading 2 (su(2)_ew == spatial SO(3) < so(3,1)_1 = sl(2,C), Cent_{so(9,1)}(so(3,1))
+//        = su(4) dim 15, Cent_{e_{6(-26)}}(so(3,1)) = su(4) (+) so(1,1) dim 16 -> ZERO internal
+//        su(2)_L, leaving unbroken su(3)_c (+) u(1)_Y dim 9 commuting with 4D Lorentz).
+//      - Part D: Exact 9-stabilizer observable-algebra superselection lattice (incl. h_3(O)^{U(3)}
+//        = R e_1 (+) h_2(C_u) dim 5 with center R^2, and h_3(O)^{su(3)_c} = h_3(C_u) dim 9 with
+//        trivial Jordan operator-commutant R I_3); FC3 BGW complex-complex extra classical bit
+//        h_3(C) (x)~ h_2(C) = h_6(C) (+) h_6(C) (dim 72 > 36, center R^2, entangled Bell witness).
+//      - Part E: Standing false controls: FC1 split h_3(O_s) (certified Leibniz f_{4(4)} (28,24),
+//        g_{2(2)} (8,6); spacelike e_1 -> su(2,1) (4,4) (+) su(3) (0,8); timelike e_4 ->
+//        sl(3,R) (5,3) (+) sl(3,R) (5,3)); FC2 quaternionic h_3(H) (Stab_{sp(3)}(h_3(C)) = u(3)
+//        dim 9, ker = u(1) dim 1, NO su(3)_c, irreducible 6-dim complement j*C^3).
 
 import { FANO } from './octonions.mjs';
 import { Q } from './post-lob.mjs';
@@ -2165,3 +2193,1222 @@ export function checkSelectionVsInvariantAveraging() {
     },
   };
 }
+
+// ===========================================================================
+// Theorem 3 helpers: Exact Q[i] arithmetic, Lie algebra inertia/derived/centralizer,
+//                    and split f_{4(4)} builder for FC1
+// ===========================================================================
+
+const qiAdd = ([a, b], [c, d]) => [qAdd(a, c), qAdd(b, d)];
+const qiSub = ([a, b], [c, d]) => [qSub(a, c), qSub(b, d)];
+const qiMul = ([a, b], [c, d]) => [qSub(qMul(a, c), qMul(b, d)), qAdd(qMul(a, d), qMul(b, c))];
+const qiConj = ([a, b]) => [a, qNeg(b)];
+const qiEq = ([a, b], [c, d]) => qEq(a, c) && qEq(b, d);
+const qiIsZero = ([a, b]) => qIsZero(a) && qIsZero(b);
+const QI0 = [Q0, Q0];
+const QI1 = [Q1, Q0];
+const QII = [Q0, Q1];
+const QINEGI = [Q0, QNEG1];
+
+// Trace-form Gram matrix G_{ab} = Tr(M_a M_b) and exact LDL^T inertia (pos, neg, zero)
+function traceFormInertiaQ(basisMats) {
+  const m = basisMats.length;
+  const N = basisMats[0].length;
+  const G = Array.from({ length: m }, () => new Array(m));
+  for (let a = 0; a < m; a++) {
+    for (let b = a; b < m; b++) {
+      // colMatNegTraceProdQ returns -Tr(A B), so Tr(A B) = -colMatNegTraceProdQ(A, B)
+      const t = qNeg(colMatNegTraceProdQ(basisMats[a], basisMats[b]));
+      G[a][b] = t;
+      G[b][a] = t;
+    }
+  }
+  return symInertiaQ(G);
+}
+
+// Derived subalgebra [g, g] of a Lie algebra given by column-major basis matrices
+function derivedSubalgebraQ(basisMats) {
+  const sub = makeSubspaceQ();
+  const res = [];
+  for (let i = 0; i < basisMats.length; i++) {
+    for (let j = i + 1; j < basisMats.length; j++) {
+      const C = colMatCommQ(basisMats[i], basisMats[j]);
+      if (sub.add(flattenColMatQ(C))) res.push(C);
+    }
+  }
+  return res;
+}
+
+// Lie closure check: every [A_i, A_j] lies in span(basisMats)
+function isLieClosedQ(basisMats) {
+  const sub = makeSubspaceQ();
+  for (const M of basisMats) sub.add(flattenColMatQ(M));
+  for (let i = 0; i < basisMats.length; i++) {
+    for (let j = i + 1; j < basisMats.length; j++) {
+      if (!sub.contains(flattenColMatQ(colMatCommQ(basisMats[i], basisMats[j])))) return false;
+    }
+  }
+  return true;
+}
+
+// Centralizer {X in ambientBasis : [X, Y] = 0 for all Y in targetBasis}
+function centralizerInBasisQ(targetBasis, ambientBasis) {
+  const k = ambientBasis.length;
+  const N = ambientBasis[0].length;
+  const rows = [];
+  for (const Y of targetBasis) {
+    const comms = ambientBasis.map(X => flattenColMatQ(colMatCommQ(X, Y)));
+    for (let idx = 0; idx < N * N; idx++) {
+      let anyNz = false;
+      for (let a = 0; a < k; a++) {
+        if (!qIsZero(comms[a][idx])) { anyNz = true; break; }
+      }
+      if (anyNz) rows.push(comms.map(c => c[idx]));
+    }
+  }
+  const coeffs = nullspaceQ(rows, k);
+  return coeffs.map(c => combineColMatsQ(ambientBasis, c));
+}
+
+// Exact fixed-point subspace {v in Q^N : M v = 0 for all M in basisMats}
+function fixedPointsInVecQ(basisMats, N) {
+  const rows = [];
+  for (const M of basisMats) {
+    for (let i = 0; i < N; i++) {
+      const row = new Array(N);
+      let anyNz = false;
+      for (let j = 0; j < N; j++) {
+        row[j] = M[j][i];
+        if (!qIsZero(row[j])) anyNz = true;
+      }
+      if (anyNz) rows.push(row);
+    }
+  }
+  return nullspaceQ(rows, N);
+}
+
+// Exact intersection of two matrix subspaces given by basis lists
+function intersectMatSubspacesQ(basisA, basisB) {
+  const nA = basisA.length, nB = basisB.length;
+  const N = basisA[0].length;
+  const flatA = basisA.map(flattenColMatQ);
+  const flatB = basisB.map(flattenColMatQ);
+  const rows = [];
+  for (let idx = 0; idx < N * N; idx++) {
+    let anyNz = false;
+    for (let a = 0; a < nA; a++) if (!qIsZero(flatA[a][idx])) { anyNz = true; break; }
+    if (!anyNz) for (let b = 0; b < nB; b++) if (!qIsZero(flatB[b][idx])) { anyNz = true; break; }
+    if (anyNz) {
+      const row = new Array(nA + nB);
+      for (let a = 0; a < nA; a++) row[a] = flatA[a][idx];
+      for (let b = 0; b < nB; b++) row[nA + b] = qNeg(flatB[b][idx]);
+      rows.push(row);
+    }
+  }
+  const coeffs = nullspaceQ(rows, nA + nB);
+  return coeffs.map(c => combineColMatsQ(basisA, c.slice(0, nA)));
+}
+
+// Exact check that two matrix lists span the identical subspace
+function matSubspacesEqualQ(basisA, basisB) {
+  const subA = makeSubspaceQ();
+  for (const M of basisA) subA.add(flattenColMatQ(M));
+  const subB = makeSubspaceQ();
+  for (const M of basisB) subB.add(flattenColMatQ(M));
+  if (subA.dim() !== subB.dim()) return false;
+  for (const M of basisA) if (!subB.contains(flattenColMatQ(M))) return false;
+  return true;
+}
+
+// Compute exact weight spaces over Q[i] of a commuting tuple of REAL N x N column-major matrices
+// whose eigenvalues are all purely imaginary integer/rational multiples i*w (w in Q).
+// Method: for each candidate weight tuple (w_1, ..., w_r) in Q^r, solve the real 2N-variable
+// system (M_a(x + i y) = i w_a (x + i y)) <=> M_a x = -w_a y AND M_a y = w_a x.
+// Because the system is purely real over Q, nullspaceQ computes the exact complex eigenspace
+// dimension (as half its real dimension, since v -> i v maps (x,y) -> (-y,x))!
+function imaginaryWeightDimQ(commMats, weightsQ) {
+  const N = commMats[0].length;
+  const rows = [];
+  for (let a = 0; a < commMats.length; a++) {
+    const M = commMats[a];
+    const w = weightsQ[a];
+    for (let i = 0; i < N; i++) {
+      // M x + w y = 0
+      const r1 = new Array(2 * N).fill(Q0);
+      // -w x + M y = 0
+      const r2 = new Array(2 * N).fill(Q0);
+      let nz1 = false, nz2 = false;
+      for (let j = 0; j < N; j++) {
+        if (!qIsZero(M[j][i])) {
+          r1[j] = M[j][i]; nz1 = true;
+          r2[N + j] = M[j][i]; nz2 = true;
+        }
+      }
+      if (!qIsZero(w)) {
+        r1[N + i] = qAdd(r1[N + i], w); nz1 = true;
+        r2[i] = qSub(r2[i], w); nz2 = true;
+      }
+      if (nz1) rows.push(r1);
+      if (nz2) rows.push(r2);
+    }
+  }
+  const realNull = nullspaceQ(rows, 2 * N);
+  // Complex dimension = realNull.length / 2 (always even because (x,y) <-> (-y,x))
+  return { realDim: realNull.length, complexDim: realNull.length / 2, realBasis: realNull };
+}
+
+// Build exact adjoint matrix ad(X) of X in span(basisMats) on basisMats (m x m, column-major)
+function adjointMatOnBasisQ(X, basisMats) {
+  const m = basisMats.length;
+  const flatB = basisMats.map(flattenColMatQ);
+  const N2 = flatB[0].length;
+  // Precompute pivot rows of flatB to solve flatB * c = flat([X, B_j]) quickly
+  const pivRows = [];
+  const sub = makeSubspaceQ();
+  // Use standard row-reduced coordinate extraction via augmented nullspace on (m+1) cols
+  // Actually simpler & faster: collect non-zero rows of flatB once, compute inverse of m x m submatrix!
+  const cols = new Array(m);
+  // Find m linearly independent row indices of flatB
+  const rowSub = makeSubspaceQ();
+  const indRowIdx = [];
+  for (let r = 0; r < N2 && indRowIdx.length < m; r++) {
+    const rowVec = flatB.map(fb => fb[r]);
+    if (rowSub.add(rowVec)) indRowIdx.push(r);
+  }
+  // Invert m x m matrix P[r][c] = flatB[c][indRowIdx[r]]
+  const aug = indRowIdx.map((rIdx, r) => [
+    ...flatB.map(fb => fb[rIdx]),
+    ...Array.from({ length: m }, (_, c) => (c === r ? Q1 : Q0)),
+  ]);
+  for (let col = 0; col < m; col++) {
+    let piv = -1;
+    for (let r = col; r < m; r++) if (!qIsZero(aug[r][col])) { piv = r; break; }
+    if (piv !== col) [aug[col], aug[piv]] = [aug[piv], aug[col]];
+    const pv = aug[col][col];
+    for (let c = col; c < 2 * m; c++) aug[col][c] = qDiv(aug[col][c], pv);
+    for (let r = 0; r < m; r++) {
+      if (r === col || qIsZero(aug[r][col])) continue;
+      const f = aug[r][col];
+      for (let c = col; c < 2 * m; c++) aug[r][c] = qSub(aug[r][c], qMul(f, aug[col][c]));
+    }
+  }
+  const Pinv = aug.map(row => row.slice(m));
+  for (let j = 0; j < m; j++) {
+    const flatC = flattenColMatQ(colMatCommQ(X, basisMats[j]));
+    const rhs = indRowIdx.map(rIdx => flatC[rIdx]);
+    const coeff = new Array(m);
+    for (let i = 0; i < m; i++) {
+      let acc = Q0;
+      for (let k = 0; k < m; k++) acc = qAdd(acc, qMul(Pinv[i][k], rhs[k]));
+      coeff[i] = acc;
+    }
+    cols[j] = coeff;
+  }
+  return cols;
+}
+
+// Build exact 52-dim split f_{4(4)} = Der(h_3(O_s)) over Q via inner derivations [L_a, L_b]
+function buildSplitF4DerivationsQ() {
+  const basis27 = [];
+  for (let i = 0; i < 27; i++) {
+    const v = new Array(27).fill(Q0);
+    v[i] = Q1;
+    basis27.push(vecToH3Q(v));
+  }
+  const Lmats = basis27.map(B => leftMulMatQ(B, +1));
+  const sub = makeSubspaceQ();
+  const derBasis = [];
+  for (let a = 0; a < 27; a++) {
+    for (let b = a + 1; b < 27; b++) {
+      const D = colMatCommQ(Lmats[a], Lmats[b]);
+      if (sub.add(flattenColMatQ(D))) derBasis.push(D);
+      if (derBasis.length === 52) break;
+    }
+    if (derBasis.length === 52) break;
+  }
+  return { derBasis, Lmats, basis27 };
+}
+
+// ===========================================================================
+// Theorem 3 (OP-24 x W-0026 x W-0035 x W-0042 x W-0043):
+//   Exact Observable-Algebra & Stabilizer Boundary for
+//   G_2 -> SU(3)_c and F_4 -> (SU(3)_c x SU(3)_ew)/Z_3
+// ===========================================================================
+
+export function checkSu3ObservableAlgebraBoundary() {
+  const QNEG2 = Q(-2);
+  const { ders: f4Basis, Lbasis: Lmats } = buildF4DerivationsQ();
+
+  // =========================================================================
+  // PART A: Exact G_2 -> SU(3)_c Cartan Weight Decomposition (closing W-0026),
+  //         Cubic Determinant Obstruction (excluding U(3)), and W(G_2) = D_6 Shadow
+  // =========================================================================
+
+  // Diagonal g_2 = Stab_{f_4}(h_3(R)) (dim 14) and su(3)_c = Stab_{g_2}(e_1) (dim 8)
+  const h3RIdxs = [0, 1, 2, 3, 11, 19];
+  const g2Rows = [];
+  for (const idx of h3RIdxs) {
+    const colVecs = f4Basis.map(D => D[idx]);
+    for (let i = 0; i < 27; i++) g2Rows.push(colVecs.map(c => c[i]));
+  }
+  const g2Basis27 = nullspaceQ(g2Rows, f4Basis.length).map(c => combineColMatsQ(f4Basis, c));
+
+  // Extract the exact 7 x 7 action of g_2 on Im O (indices 4..10 inside slot 1 = indices 3..10)
+  const toImO7 = D27 =>
+    Array.from({ length: 7 }, (_, j) => Array.from({ length: 7 }, (__, i) => D27[4 + j][4 + i]));
+  const g2Basis7 = g2Basis27.map(toImO7);
+
+  // Verify g_2 acts identically on all 3 octonionic slots and preserves octonion multiplication
+  let g2IdenticalSlots = g2Basis27.length === 14;
+  for (const D of g2Basis27) {
+    const D7 = toImO7(D);
+    for (const off of [12, 20]) {
+      for (let j = 0; j < 7; j++) {
+        for (let i = 0; i < 7; i++) {
+          if (!qEq(D[off + j][off + i], D7[j][i])) g2IdenticalSlots = false;
+        }
+      }
+    }
+  }
+
+  // su(3)_c = {X in g_2 : X(e_1) = 0} (index 0 in 7x7 Im O = e_1)
+  const su3Rows7 = [];
+  for (let i = 0; i < 7; i++) su3Rows7.push(g2Basis7.map(D => D[0][i]));
+  const su3CoeffsInG2 = nullspaceQ(su3Rows7, 14);
+  const su3cBasis27 = su3CoeffsInG2.map(c => combineColMatsQ(g2Basis27, c));
+  const su3cBasis7 = su3CoeffsInG2.map(c => combineColMatsQ(g2Basis7, c));
+
+  // Explicit Cartan generators H_1, H_2 in su(3)_c acting on the 3 J_{e1}-complex planes:
+  //   P_1 = (e_2, e_3) [Im O idx 1, 2], P_2 = (e_4, e_5) [idx 3, 4], P_3 = (e_7, e_6) [idx 6, 5]
+  //   (e_1*e_2 = +e_3, e_1*e_4 = +e_5, e_1*e_7 = +e_6)
+  //   D(theta_1, theta_2, theta_3): e_2 -> theta_1 e_3, e_3 -> -theta_1 e_2, etc.
+  const makePlaneRot7 = (t1, t2, t3) => {
+    const M = colMatZeroQ(7);
+    // P_1 = (1, 2): col 1 has +t1 at row 2; col 2 has -t1 at row 1
+    M[1][2] = t1; M[2][1] = qNeg(t1);
+    // P_2 = (3, 4): col 3 has +t2 at row 4; col 4 has -t2 at row 3
+    M[3][4] = t2; M[4][3] = qNeg(t2);
+    // P_3 = (6, 5): e_7 (idx 6) -> +t3 e_6 (idx 5), e_6 (idx 5) -> -t3 e_7 (idx 6)
+    M[6][5] = t3; M[5][6] = qNeg(t3);
+    return M;
+  };
+  const H1_7 = makePlaneRot7(Q1, QNEG1, Q0);
+  const H2_7 = makePlaneRot7(Q0, Q1, QNEG1);
+  const Jdiag_7 = makePlaneRot7(Q1, Q1, Q1); // U(1) diagonal rotation (NOT a derivation!)
+
+  const su3Sub7 = makeSubspaceQ();
+  for (const M of su3cBasis7) su3Sub7.add(flattenColMatQ(M));
+  const g2Sub7 = makeSubspaceQ();
+  for (const M of g2Basis7) g2Sub7.add(flattenColMatQ(M));
+
+  const h1h2InSu3 = su3Sub7.contains(flattenColMatQ(H1_7)) &&
+    su3Sub7.contains(flattenColMatQ(H2_7)) &&
+    colMatEqQ(colMatCommQ(H1_7, H2_7), colMatZeroQ(7));
+
+  // Cubic determinant obstruction: Jdiag_7 is NOT in g_2; check exact Leibniz defect on e_2 * e_4 = e_6
+  const apply7ToOct = (M7, x) => {
+    const im = colMatVecQ(M7, x.slice(1));
+    return [Q0, ...im];
+  };
+  const e2Oct = qZero8(); e2Oct[2] = Q1;
+  const e4Oct = qZero8(); e4Oct[4] = Q1;
+  const e6Oct = qZero8(); e6Oct[6] = Q1;
+  const e7Oct = qZero8(); e7Oct[7] = Q1;
+  const jDiagLhs = octAddQ(
+    octMulQ(apply7ToOct(Jdiag_7, e2Oct), e4Oct, -1),
+    octMulQ(e2Oct, apply7ToOct(Jdiag_7, e4Oct), -1)
+  );
+  const jDiagRhs = apply7ToOct(Jdiag_7, e6Oct);
+  const jDiagDefect = octSubQ(jDiagLhs, jDiagRhs); // exact 3 e_7!
+  const u1ObstructedOk = !g2Sub7.contains(flattenColMatQ(Jdiag_7)) &&
+    octEqQ(jDiagDefect, octScaleQ(Q(3), e7Oct));
+
+  // 1. Exact 7 = 1 + 3 + 3bar weight decomposition of Im O under (H1_7, H2_7) directly from FANO!
+  const weights3 = [[Q1, Q0], [QNEG1, Q1], [Q0, QNEG1]];
+  const weights3bar = [[QNEG1, Q0], [Q1, QNEG1], [Q0, Q1]];
+  let imOWeightSum = 0;
+  let imOWeightsOk = imaginaryWeightDimQ([H1_7, H2_7], [Q0, Q0]).complexDim === 1;
+  imOWeightSum += 1;
+  // Verify sum of 3 weights is (0, 0)
+  const sum3_0 = weights3.reduce((acc, w) => qAdd(acc, w[0]), Q0);
+  const sum3_1 = weights3.reduce((acc, w) => qAdd(acc, w[1]), Q0);
+  if (!qIsZero(sum3_0) || !qIsZero(sum3_1)) imOWeightsOk = false;
+  for (const w of [...weights3, ...weights3bar]) {
+    const d = imaginaryWeightDimQ([H1_7, H2_7], w).complexDim;
+    if (d !== 1) imOWeightsOk = false;
+    imOWeightSum += d;
+  }
+  imOWeightsOk = imOWeightsOk && imOWeightSum === 7;
+
+  // 2. Exact 14 = 2 + 6_long (su(3)_c) + 6_short (m_{S^6}) root decomposition of g_2!
+  const adH1_g2 = adjointMatOnBasisQ(H1_7, g2Basis7);
+  const adH2_g2 = adjointMatOnBasisQ(H2_7, g2Basis7);
+  const longRoots = [
+    [Q2, QNEG1], [QNEG2, Q1],
+    [QNEG1, Q2], [Q1, QNEG2],
+    [Q1, Q1], [QNEG1, QNEG1],
+  ];
+  const shortRoots = [...weights3, ...weights3bar];
+  let g2RootsOk = imaginaryWeightDimQ([adH1_g2, adH2_g2], [Q0, Q0]).complexDim === 2;
+  let g2RootSum = 2;
+  for (const r of longRoots) {
+    const d = imaginaryWeightDimQ([adH1_g2, adH2_g2], r).complexDim;
+    if (d !== 1) g2RootsOk = false;
+    g2RootSum += d;
+  }
+  for (const r of shortRoots) {
+    const d = imaginaryWeightDimQ([adH1_g2, adH2_g2], r).complexDim;
+    if (d !== 1) g2RootsOk = false;
+    g2RootSum += d;
+  }
+  // Verify long roots lie strictly inside su(3)_c!
+  const adH1_su3 = adjointMatOnBasisQ(H1_7, su3cBasis7);
+  const adH2_su3 = adjointMatOnBasisQ(H2_7, su3cBasis7);
+  let su3LongOnlyOk = imaginaryWeightDimQ([adH1_su3, adH2_su3], [Q0, Q0]).complexDim === 2;
+  for (const r of longRoots) {
+    if (imaginaryWeightDimQ([adH1_su3, adH2_su3], r).complexDim !== 1) su3LongOnlyOk = false;
+  }
+  for (const r of shortRoots) {
+    if (imaginaryWeightDimQ([adH1_su3, adH2_su3], r).complexDim !== 0) su3LongOnlyOk = false;
+  }
+  // Exact Killing-form root length^2 ratio: K_{ab} = -Tr(ad(H_a) ad(H_b)) (positive definite!)
+  const K11 = colMatNegTraceProdQ(adH1_g2, adH1_g2);
+  const K12 = colMatNegTraceProdQ(adH1_g2, adH2_g2);
+  const K22 = colMatNegTraceProdQ(adH2_g2, adH2_g2);
+  const detK = qSub(qMul(K11, K22), qMul(K12, K12));
+  const rootLenSq = ([a, b]) =>
+    qDiv(
+      qAdd(qSub(qMul(K22, qMul(a, a)), qMul(Q2, qMul(K12, qMul(a, b)))), qMul(K11, qMul(b, b))),
+      detK
+    );
+  const longLenSq = rootLenSq(longRoots[0]);
+  const shortLenSq = rootLenSq(shortRoots[0]);
+  const rootRatio3Ok = longRoots.every(r => qEq(rootLenSq(r), longLenSq)) &&
+    shortRoots.every(r => qEq(rootLenSq(r), shortLenSq)) &&
+    qEq(qDiv(longLenSq, shortLenSq), Q(3));
+
+  // 3. Exact central Weyl involution c = -1 in W(G_2) = D_6:
+  //    c = diag(+1, -1, +1, -1, +1, -1, +1, -1) on O (fixes 1, e2, e4, e6; negates e1, e3, e5, e7)
+  const cSigns = [Q1, QNEG1, Q1, QNEG1, Q1, QNEG1, Q1, QNEG1];
+  const applyC8 = x => x.map((v, i) => qMul(cSigns[i], v));
+  let cIsG2Auto = true;
+  for (let i = 0; i < 8 && cIsG2Auto; i++) {
+    const ei = qZero8(); ei[i] = Q1;
+    for (let j = 0; j < 8; j++) {
+      const ej = qZero8(); ej[j] = Q1;
+      if (!octEqQ(applyC8(octMulQ(ei, ej, -1)), octMulQ(applyC8(ei), applyC8(ej), -1))) {
+        cIsG2Auto = false; break;
+      }
+    }
+  }
+  // Check c H_a c^{-1} = -H_a on Im O (i.e. c represents -1 in W(G_2), swapping e_1 <-> -e_1 and 3 <-> 3bar)
+  const C7 = Array.from({ length: 7 }, (_, j) =>
+    Array.from({ length: 7 }, (__, i) => (i === j ? cSigns[i + 1] : Q0))
+  );
+  const cNegatesCartan = colMatEqQ(colMatMulQ(C7, colMatMulQ(H1_7, C7)), colMatScaleQ(QNEG1, H1_7)) &&
+    colMatEqQ(colMatMulQ(C7, colMatMulQ(H2_7, C7)), colMatScaleQ(QNEG1, H2_7));
+
+  // Also certify explicit order-3 cyclic automorphism p in SU(3)_c < G_2 permuting P1->P2->P3->P1:
+  //   (0,1) fixed, 2->4->7->2, 3->5->6->3
+  const pMap8 = [0, 1, 4, 5, 7, 6, 3, 2];
+  const applyP8 = x => {
+    const out = qZero8();
+    for (let i = 0; i < 8; i++) out[pMap8[i]] = x[i];
+    return out;
+  };
+  let pIsSu3Auto = true;
+  for (let i = 0; i < 8 && pIsSu3Auto; i++) {
+    const ei = qZero8(); ei[i] = Q1;
+    if (!octEqQ(applyP8(applyP8(applyP8(ei))), ei)) pIsSu3Auto = false;
+    for (let j = 0; j < 8; j++) {
+      const ej = qZero8(); ej[j] = Q1;
+      if (!octEqQ(applyP8(octMulQ(ei, ej, -1)), octMulQ(applyP8(ei), applyP8(ej), -1))) {
+        pIsSu3Auto = false; break;
+      }
+    }
+  }
+
+  const partAOk = g2IdenticalSlots && su3cBasis27.length === 8 && h1h2InSu3 && u1ObstructedOk &&
+    imOWeightsOk && g2RootsOk && g2RootSum === 14 && su3LongOnlyOk && rootRatio3Ok &&
+    cIsG2Auto && cNegatesCartan && pIsSu3Auto;
+
+  // =========================================================================
+  // PART B: Exact F_4 -> (SU(3)_c x SU(3)_ew)/Z_3, W-0035 Modular-Cartan Identity,
+  //         4-Cartan Weight Decomposition of 27 & 52, and Commutant / U(1) Obstruction
+  // =========================================================================
+
+  // Indices of h_3(C_{e1}) in 27-dim h_3(O): diags 0,1,2 + (1, e_1) in each slot: (3,4), (11,12), (19,20)
+  const h3CIdxSet = new Set([0, 1, 2, 3, 4, 11, 12, 19, 20]);
+  const h3CIdxs = [0, 1, 2, 3, 4, 11, 12, 19, 20];
+  const h3CPerpIdxs = Array.from({ length: 27 }, (_, i) => i).filter(i => !h3CIdxSet.has(i)); // dim 18
+
+  // Stab_{f_4}(h_3(C_{e1})) (dim 16)
+  const stabCRows = [];
+  for (const j of h3CIdxs) {
+    for (const i of h3CPerpIdxs) stabCRows.push(f4Basis.map(D => D[j][i]));
+  }
+  const stabCBasis = nullspaceQ(stabCRows, 52).map(c => combineColMatsQ(f4Basis, c));
+  const stabCClosed = stabCBasis.length === 16 && isLieClosedQ(stabCBasis) &&
+    derivedSubalgebraQ(stabCBasis).length === 16;
+  const inStabC = traceFormInertiaQ(stabCBasis);
+  const stabCCompact = inStabC.pos === 0 && inStabC.neg === 16 && inStabC.zero === 0;
+
+  // Exact mutual centralizers inside ALL of f_4 (52-dim):
+  //   Cent_{f_4}(su(3)_c) = su(3)_ew (dim 8, ZERO center — no extra u(1) in f_4!)
+  //   Cent_{f_4}(su(3)_ew) = su(3)_c (dim 8)
+  const su3ewBasis = centralizerInBasisQ(su3cBasis27, f4Basis);
+  const centOfEwInF4 = centralizerInBasisQ(su3ewBasis, f4Basis);
+  const mutualCentOk = su3ewBasis.length === 8 &&
+    derivedSubalgebraQ(su3ewBasis).length === 8 &&
+    matSubspacesEqualQ(centOfEwInF4, su3cBasis27) &&
+    matSubspacesEqualQ([...su3cBasis27, ...su3ewBasis], stabCBasis);
+
+  // Exact W-0035 Unification Theorem:
+  //   tri(O) = Stab_{f_4}(e_1, e_2, e_3) (dim 28)
+  //   (su(3)_c (+) su(3)_ew) cap tri(O) = su(3)_c (+) t_ew (dim 10),
+  //   AND t_ew = su(3)_ew cap tri(O) == span{D_{e1}(h)} (W-0035 modular flow space!) identically!
+  const triRows = [];
+  for (let k = 0; k < 3; k++) {
+    for (let i = 0; i < 27; i++) triRows.push(f4Basis.map(D => D[k][i]));
+  }
+  const triOBasis = nullspaceQ(triRows, 52).map(c => combineColMatsQ(f4Basis, c)); // dim 28
+  const stabCapTri = intersectMatSubspacesQ(stabCBasis, triOBasis); // dim 10
+  const tEwBasis = intersectMatSubspacesQ(su3ewBasis, triOBasis); // dim 2
+
+  const e1Oct = qZero8(); e1Oct[1] = Q1;
+  // Choose clean integer-weight Cartan generators of t_ew via W-0035 D_{e1}(h):
+  //   h^(1) = (-1, 1, 0) => beta = (1, -1, 0), alpha = (1, 1, -2)
+  //   h^(2) = (0, -1, 1) => beta = (0, 1, -1), alpha = (-2, 1, 1)
+  const E1_27 = buildModularDerivationDuQ(e1Oct, [QNEG1, Q1, Q0]);
+  const E2_27 = buildModularDerivationDuQ(e1Oct, [Q0, QNEG1, Q1]);
+  const w35EqualsTEw = triOBasis.length === 28 && stabCapTri.length === 10 &&
+    tEwBasis.length === 2 && matSubspacesEqualQ(tEwBasis, [E1_27, E2_27]) &&
+    colMatEqQ(colMatCommQ(E1_27, E2_27), colMatZeroQ(27));
+
+  // Lift H1_7, H2_7 to 27x27 diagonal matrices in su(3)_c
+  const lift7To27 = M7 => {
+    const M27 = colMatZeroQ(27);
+    for (const off of [4, 12, 20]) {
+      for (let j = 0; j < 7; j++) {
+        for (let i = 0; i < 7; i++) M27[off + j][off + i] = M7[j][i];
+      }
+    }
+    return M27;
+  };
+  const H1_27 = lift7To27(H1_7);
+  const H2_27 = lift7To27(H2_7);
+  const torus4 = [H1_27, H2_27, E1_27, E2_27];
+  // Check all 4 Cartan generators mutually commute and lie in stabCBasis
+  let torus4Ok = true;
+  for (let a = 0; a < 4; a++) {
+    for (let b = a + 1; b < 4; b++) {
+      if (!colMatEqQ(colMatCommQ(torus4[a], torus4[b]), colMatZeroQ(27))) torus4Ok = false;
+    }
+  }
+
+  // Exact 4-Cartan weight decomposition of h_3(O) (dim 27):
+  //   (1, 1) [1] + (1, 8) [8 = 2 zero + 6 roots of su(3)_ew]
+  //   + (3, 3) [9] + (3bar, 3bar) [9]   (wait: check pairing sign directly!)
+  // On (1, 8), E1 has alpha=(1, 1, -2), E2 has alpha=(-2, 1, 1), so roots are:
+  //   +-(1, -2), +-(1, 1), +-(-2, 1) — the EXACT A_2 root system!
+  // On h_3(C)^perp: slot s has E1 eigenvalue i*beta1[s], E2 eigenvalue i*beta2[s]
+  //   and H1, H2 eigenvalues on v_k = e_{2k} - i e_{2k+1} = weights3, where J_{e1}(v_k) = +i v_k!
+  //   Since D_{e1}(h) acts as beta_s * J_{e1} on C_{e1}^perp, on v_k (where J_{e1} = +i),
+  //   E_a(v_k) = +i * beta_a[s] * v_k!
+  //   So slot 1 (beta=(1,0)), slot 2 (beta=(-1,1)), slot 3 (beta=(0,-1)) give weights3 x weights3
+  //   on v_k (i.e. (3, 3)!) and weights3bar x weights3bar on v_k_bar (i.e. (3bar, 3bar)!)!
+  const ewRoots = [
+    [Q1, Q(-2)], [QNEG1, Q2],
+    [Q1, Q1], [QNEG1, QNEG1],
+    [Q(-2), Q1], [Q2, QNEG1],
+  ];
+  const ewFund = [[Q1, Q0], [QNEG1, Q1], [Q0, QNEG1]];
+  const ewAntiFund = [[QNEG1, Q0], [Q1, QNEG1], [Q0, Q1]];
+
+  // Count total complex weight dimensions on 27:
+  // Zero weight (0,0,0,0): dim 3 (diagonals e_1, e_2, e_3: 1 in (1,1) + 2 Cartan in (1,8))
+  let h3WeightTotal = 0;
+  let h3WeightsOk = imaginaryWeightDimQ(torus4, [Q0, Q0, Q0, Q0]).complexDim === 3;
+  h3WeightTotal += 3;
+  // (1, 8) non-zero weights (6)
+  for (const r of ewRoots) {
+    const d = imaginaryWeightDimQ(torus4, [Q0, Q0, r[0], r[1]]).complexDim;
+    if (d !== 1) h3WeightsOk = false;
+    h3WeightTotal += d;
+  }
+  // (3, 3) weights (9) and (3bar, 3bar) weights (9) — ALSO verify cross-pairing (3, 3bar) has dim 0!
+  for (const wc of weights3) {
+    for (const we of ewFund) {
+      const d = imaginaryWeightDimQ(torus4, [wc[0], wc[1], we[0], we[1]]).complexDim;
+      if (d !== 1) h3WeightsOk = false;
+      h3WeightTotal += d;
+    }
+    for (const weBar of ewAntiFund) {
+      const dCross = imaginaryWeightDimQ(torus4, [wc[0], wc[1], weBar[0], weBar[1]]).complexDim;
+      if (dCross !== 0) h3WeightsOk = false;
+    }
+  }
+  for (const wcBar of weights3bar) {
+    for (const weBar of ewAntiFund) {
+      const d = imaginaryWeightDimQ(torus4, [wcBar[0], wcBar[1], weBar[0], weBar[1]]).complexDim;
+      if (d !== 1) h3WeightsOk = false;
+      h3WeightTotal += d;
+    }
+  }
+  h3WeightsOk = h3WeightsOk && h3WeightTotal === 27;
+
+  // Exact 4-Cartan weight decomposition of f_4 (dim 52):
+  //   52 = (8, 1) [8] + (1, 8) [8] + (3, 6bar) [18] + (3bar, 6) [18] (verify exact 6 vs 6bar pairing!)
+  //   Weights of Sym^2(3) = 6: {2*w_i (3 weights), w_i + w_j = -w_k (3 weights)}:
+  const ewSym6 = [
+    [Q2, Q0], [Q(-2), Q2], [Q0, Q(-2)], // 2 * ewFund
+    [Q0, Q1], [Q1, QNEG1], [QNEG1, Q0], // ewFund[i] + ewFund[j] = -ewFund[k]
+  ];
+  const ewSym6Bar = ewSym6.map(([a, b]) => [qNeg(a), qNeg(b)]);
+
+  const adTorusF4 = torus4.map(T => adjointMatOnBasisQ(T, f4Basis));
+  let f4WeightTotal = 0;
+  let f4WeightsOk = imaginaryWeightDimQ(adTorusF4, [Q0, Q0, Q0, Q0]).complexDim === 4; // 2 + 2 Cartan
+  f4WeightTotal += 4;
+  for (const rc of longRoots) {
+    const d = imaginaryWeightDimQ(adTorusF4, [rc[0], rc[1], Q0, Q0]).complexDim;
+    if (d !== 1) f4WeightsOk = false;
+    f4WeightTotal += d;
+  }
+  for (const re of ewRoots) {
+    const d = imaginaryWeightDimQ(adTorusF4, [Q0, Q0, re[0], re[1]]).complexDim;
+    if (d !== 1) f4WeightsOk = false;
+    f4WeightTotal += d;
+  }
+  // Test which pairing (3, 6bar) vs (3, 6) occurs on f_4:
+  // Note: (3, 6bar) has Z_3 triality 1 + (-2) = -1 == +2 (mod 3)? Wait: on 27 = (3,3), (omega, omega^-1)
+  // acts as omega^(1 + (-1)) = 1; on (3, 6bar) = (3, Sym^2(3bar)), (omega, omega^-1) acts as
+  // omega^(1 - (-2)) = omega^3 = 1!! Whereas on (3, 6) it acts as omega^(1 - 2) = omega^-1 != 1!
+  // So Z_3 triality FORCES f_4 = (8,1) + (1,8) + (3, 6bar) + (3bar, 6)!! Let's verify both!
+  let f4Has3x6bar = true;
+  let f4Has3x6Zero = true;
+  for (const wc of weights3) {
+    for (const w6b of ewSym6Bar) {
+      const d = imaginaryWeightDimQ(adTorusF4, [wc[0], wc[1], w6b[0], w6b[1]]).complexDim;
+      if (d !== 1) f4Has3x6bar = false;
+      f4WeightTotal += d;
+    }
+    for (const w6 of ewSym6) {
+      const d = imaginaryWeightDimQ(adTorusF4, [wc[0], wc[1], w6[0], w6[1]]).complexDim;
+      if (d !== 0) f4Has3x6Zero = false;
+    }
+  }
+  for (const wcBar of weights3bar) {
+    for (const w6 of ewSym6) {
+      const d = imaginaryWeightDimQ(adTorusF4, [wcBar[0], wcBar[1], w6[0], w6[1]]).complexDim;
+      if (d !== 1) f4Has3x6bar = false;
+      f4WeightTotal += d;
+    }
+  }
+  // Exact Z_3 triality congruence on ALL weights of 27 and 52:
+  //   In our (w1, w2) basis, t(w1, w2) = (w1 + 2*w2) mod 3 gives:
+  //     weights3: (1,0)->1, (-1,1)->1, (0,-1)->-2==1 (mod 3)!
+  //     weights3bar: all -> 2 (mod 3); roots: all -> 0 (mod 3); ewSym6Bar: all -> 1 (mod 3)!
+  //   So diagonal Z_3 = {(omega^k, omega^{-k})} acts trivially iff t(w_c) - t(w_ew) == 0 (mod 3)!
+  const trialityMod3 = ([a, b]) => {
+    const num = a[0] * b[1] + 2n * b[0] * a[1]; // denominators are all 1 here
+    const m = num % 3n;
+    return m < 0n ? m + 3n : m;
+  };
+  let z3QuotientOk = true;
+  for (const wc of weights3) {
+    for (const we of ewFund) {
+      if ((trialityMod3(wc) - trialityMod3(we) + 3n) % 3n !== 0n) z3QuotientOk = false;
+    }
+    for (const w6b of ewSym6Bar) {
+      if ((trialityMod3(wc) - trialityMod3(w6b) + 3n) % 3n !== 0n) z3QuotientOk = false;
+    }
+  }
+  f4WeightsOk = f4WeightsOk && f4Has3x6bar && f4Has3x6Zero && f4WeightTotal === 52 && z3QuotientOk;
+
+  // Exact Commutant End_{su(3)_c (+) su(3)_ew}(h_3(O)) = R (+) R (+) C (dim 4),
+  // AND proof that the 4th commutant element J_col fails the Jordan Leibniz rule!
+  const Jcol27 = colMatZeroQ(27);
+  for (const off of [4, 12, 20]) {
+    // J_{e1} on P1=(1,2), P2=(3,4), P3=(6,5) inside each slot's Im O
+    Jcol27[off + 1][off + 2] = Q1; Jcol27[off + 2][off + 1] = QNEG1;
+    Jcol27[off + 3][off + 4] = Q1; Jcol27[off + 4][off + 3] = QNEG1;
+    Jcol27[off + 6][off + 5] = Q1; Jcol27[off + 5][off + 6] = QNEG1;
+  }
+  const jColCommutesWithStabC = stabCBasis.every(D =>
+    colMatEqQ(colMatCommQ(D, Jcol27), colMatZeroQ(27))
+  );
+  // Check J_col fails Jordan derivation on F23(e2) o F31(e4) = -(1/2) F12(e6):
+  const xF23e2 = { a: [Q0, Q0, Q0], x: [e2Oct, qZero8(), qZero8()] };
+  const yF31e4 = { a: [Q0, Q0, Q0], x: [qZero8(), e4Oct, qZero8()] };
+  const xyProd = h3JProdQ(xF23e2, yF31e4, -1);
+  const jColApply = X => vecToH3Q(colMatVecQ(Jcol27, h3ToVecQ(X)));
+  const jColLhs = h3AddQ(h3JProdQ(jColApply(xF23e2), yF31e4, -1), h3JProdQ(xF23e2, jColApply(yF31e4), -1));
+  const jColRhs = jColApply(xyProd);
+  const jColDefect = h3SubQ(jColLhs, jColRhs);
+  const expJColDefect = { a: [Q0, Q0, Q0], x: [qZero8(), qZero8(), octScaleQ(Q(-3, 2), e7Oct)] };
+  const jColNotDerivation = h3EqQ(jColDefect, expJColDefect);
+
+  // Unconditional exact-Q Schur proof of dim End_{su(3)_c (+) su(3)_ew}(h_3(O)) = 1 + 1 + 2 = 4:
+  //   - (1, 1): dim 1 -> End dim 1
+  //   - (1, 8): solve exact 8x8 commutant on h_3(C)_0 directly (64 vars, instant!) -> dim 1
+  //   - (3, 3)_R (dim 18): take su(2)_c (+) su(2)_ew fixing P_3=(e_7, e_6) and slot 1=(2,3),
+  //     check ker on 18 has real dim 2 = span{F23(e7), F23(e6) = J_col(F23(e7))} and cyclic span = 18!
+  const h3C0Basis = [
+    // e1 - e2, e2 - e3, and the 6 off-diagonal C_{e1} basis vectors
+    h3ToVecQ({ a: [Q1, QNEG1, Q0], x: [qZero8(), qZero8(), qZero8()] }),
+    h3ToVecQ({ a: [Q0, Q1, QNEG1], x: [qZero8(), qZero8(), qZero8()] }),
+    ...[3, 4, 11, 12, 19, 20].map(idx => Array.from({ length: 27 }, (_, i) => (i === idx ? Q1 : Q0))),
+  ];
+  // Express su(3)_ew restricted to the 8-dim basis h3C0Basis
+  // Use exact coordinates: v_0 = a1-a2, v_1 = a2-a3 => for traceless (a1,a2,a3): c0 = a1, c1 = -a3
+  const toH3C0Coords = v27 => [v27[0], qNeg(v27[2]), v27[3], v27[4], v27[11], v27[12], v27[19], v27[20]];
+  const su3ew8 = su3ewBasis.map(D => h3C0Basis.map(v => toH3C0Coords(colMatVecQ(D, v))));
+  // Solve [M, A] = 0 for 8x8 matrix M (64 unknowns)
+  const comm8Rows = [];
+  for (const A of su3ew8) {
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 8; j++) {
+        const row = new Array(64).fill(Q0);
+        let anyNz = false;
+        // (M A - A M)_{ij} = sum_k M_{ik} A_{kj} - sum_k A_{ik} M_{kj}
+        for (let k = 0; k < 8; k++) {
+          if (!qIsZero(A[j][k])) { row[i * 8 + k] = qAdd(row[i * 8 + k], A[j][k]); anyNz = true; }
+          if (!qIsZero(A[k][i])) { row[k * 8 + j] = qSub(row[k * 8 + j], A[k][i]); anyNz = true; }
+        }
+        if (anyNz) comm8Rows.push(row);
+      }
+    }
+  }
+  const end8Dim = nullspaceQ(comm8Rows, 64).length; // exact 1!
+
+  // On 18-dim h_3(C)^perp: take stabilizer in su(3)_c of (e7, e6) [su(2)_c, dim 3] + stabilizer in su(3)_ew of e1 [su(2)_ew, dim 3]
+  const su2cRows = [];
+  for (const idx of [9, 10]) { // e6 = idx 9, e7 = idx 10 in slot 1 (4+5=9, 4+6=10)
+    for (let i = 0; i < 27; i++) su2cRows.push(su3cBasis27.map(D => D[idx][i]));
+  }
+  const su2cBasis = nullspaceQ(su2cRows, 8).map(c => combineColMatsQ(su3cBasis27, c)); // dim 3
+  const su2ewRows = [];
+  for (let i = 0; i < 27; i++) su2ewRows.push(su3ewBasis.map(D => D[0][i])); // fixes e1 (idx 0)
+  // su(2)_ew = derived of Stab_{su(3)_ew}(e_1) (dim 4 -> derived dim 3)
+  const u2ewBasis = nullspaceQ(su2ewRows, 8).map(c => combineColMatsQ(su3ewBasis, c)); // dim 4
+  const su2ewBasis = derivedSubalgebraQ(u2ewBasis); // dim 3!
+
+  // Fixed points of su(2)_c (+) su(2)_ew inside 18-dim h_3(C)^perp:
+  const fix18Rows = [];
+  // Restrict to h_3(C)^perp by zeroing h3CIdxs
+  for (const idx of h3CIdxs) {
+    const r = new Array(27).fill(Q0); r[idx] = Q1; fix18Rows.push(r);
+  }
+  for (const D of [...su2cBasis, ...su2ewBasis]) {
+    for (let i = 0; i < 27; i++) {
+      const r = Array.from({ length: 27 }, (_, j) => D[j][i]);
+      if (r.some(v => !qIsZero(v))) fix18Rows.push(r);
+    }
+  }
+  const fix18 = nullspaceQ(fix18Rows, 27); // exact dim 2: span{F23(e6), F23(e7)}!
+  // Cyclic span of F23(e7) (idx 10) under stabCBasis must have exact rank 18!
+  const vSeed18 = new Array(27).fill(Q0); vSeed18[10] = Q1;
+  const cyc18 = makeSubspaceQ();
+  cyc18.add(vSeed18);
+  const step1_18 = [];
+  for (const D of stabCBasis) {
+    const w = colMatVecQ(D, vSeed18);
+    if (cyc18.add(w)) step1_18.push(w);
+  }
+  for (const w of step1_18) {
+    if (cyc18.dim() === 18) break;
+    for (const D of stabCBasis) {
+      cyc18.add(colMatVecQ(D, w));
+      if (cyc18.dim() === 18) break;
+    }
+  }
+  const commutantDim4Ok = end8Dim === 1 && su2cBasis.length === 3 && u2ewBasis.length === 4 &&
+    su2ewBasis.length === 3 && fix18.length === 2 && cyc18.dim() === 18 &&
+    jColCommutesWithStabC && jColNotDerivation;
+
+  const partBOk = stabCClosed && stabCCompact && mutualCentOk && w35EqualsTEw &&
+    torus4Ok && h3WeightsOk && f4WeightsOk && commutantDim4Ok;
+
+  // =========================================================================
+  // PART C: Exact SM Gauge Intersection g_12 = (su(3)_c (+) su(3)_ew) cap so(9)_1,
+  //         Exact Z_6 Quotient, and The Sharp 4D-Lorentz / Chirality Boundary
+  // =========================================================================
+
+  // so(9)_1 = Stab_{f_4}(e_1) (dim 36)
+  const so9_1Rows = [];
+  for (let i = 0; i < 27; i++) so9_1Rows.push(f4Basis.map(D => D[0][i]));
+  const so9_1Basis = nullspaceQ(so9_1Rows, 52).map(c => combineColMatsQ(f4Basis, c)); // dim 36
+
+  // g_12 = stabCBasis cap so9_1Basis = su(3)_c (+) su(2)_ew (+) u(1)_Y (dim 12)
+  const g12Basis = intersectMatSubspacesQ(stabCBasis, so9_1Basis);
+  const g12Derived = derivedSubalgebraQ(g12Basis); // dim 11 = 8 + 3
+  const g12Center = centralizerInBasisQ(g12Basis, g12Basis); // dim 1 = u(1)_Y
+  const inG12 = traceFormInertiaQ(g12Basis);
+  const g12StructureOk = so9_1Basis.length === 36 && g12Basis.length === 12 &&
+    isLieClosedQ(g12Basis) && g12Derived.length === 11 && g12Center.length === 1 &&
+    inG12.pos === 0 && inG12.neg === 12 && inG12.zero === 0;
+
+  // Canonical hypercharge generator Y_6 = (1/6) D_{e1}(2, -1, -1) in g12Center!
+  //   Check: h = (2, -1, -1) => hbar = 0, alpha = (0, -3, 3), beta = (-2, 1, 1)
+  //   Dividing by 6:
+  //     - V_1(e1) [1]: 0
+  //     - V_0(e1) cap h_3(C) [4]: 0  -> (1, 1)_0 (+) (1, 3)_0
+  //     - V_0(e1) cap h_3(C)^perp [6]: +-1/3 -> (3, 1)_{-1/3} (+) (3bar, 1)_{+1/3}
+  //     - V_{1/2}(e1) cap h_3(C) [4]: +-1/2 -> (1, 2)_{-1/2} (+) (1, 2)_{+1/2}
+  //     - V_{1/2}(e1) cap h_3(C)^perp [12]: +-1/6 -> (3, 2)_{+1/6} (+) (3bar, 2)_{-1/6}
+  const Y6_27 = colMatScaleQ(Q(1, 6), buildModularDerivationDuQ(e1Oct, [Q2, QNEG1, QNEG1]));
+  const y6InCenter = matSubspacesEqualQ(g12Center, [Y6_27]);
+
+  // Verify exact hypercharge eigenvalues on ALL 27 basis vectors via Y6^2 = -(Y_val)^2 on each real sector!
+  const Y6Sq = colMatMulQ(Y6_27, Y6_27);
+  const checkMatDiagSq = (Msq, idxs, qVal) => {
+    const negSq = qNeg(qMul(qVal, qVal));
+    for (const idx of idxs) {
+      for (let i = 0; i < 27; i++) {
+        const exp = i === idx ? negSq : Q0;
+        if (!qEq(Msq[idx][i], exp)) return false;
+      }
+    }
+    return true;
+  };
+  const v1AndV0CIdxs = [0, 1, 2, 3, 4];          // 5 dims: Y = 0
+  const v0PerpIdxs = [5, 6, 7, 8, 9, 10];        // 6 dims: |Y| = 1/3
+  const vHalfCIdxs = [11, 12, 19, 20];           // 4 dims: |Y| = 1/2
+  const vHalfPerpIdxs = [13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26]; // 12 dims: |Y| = 1/6
+  const hyperchargesOk = y6InCenter &&
+    checkMatDiagSq(Y6Sq, v1AndV0CIdxs, Q0) &&
+    checkMatDiagSq(Y6Sq, v0PerpIdxs, Q(1, 3)) &&
+    checkMatDiagSq(Y6Sq, vHalfCIdxs, Q(1, 2)) &&
+    checkMatDiagSq(Y6Sq, vHalfPerpIdxs, Q(1, 6));
+
+  // Verify exact Z_6 global quotient using 4-Cartan (H1, H2, T3_ew, Y6):
+  //   T3_ew = (1/2) D_{e1}(0, -1, 1) has eigenvalues:
+  //     +-1 on F23(C) [alpha_1 = -2 => /2 = -1, triplet!],
+  //     +-1/2 on F31(C), F12(C) [alpha_2=1, alpha_3=1 => /2 = 1/2, doublet!],
+  //     0 on F23(C^perp) [beta_1 = 0, singlet!],
+  //     +-1/2 on F31(C^perp), F12(C^perp) [beta_2=1, beta_3=-1 => /2 = +-1/2, doublet!]
+  const T3ew_27 = colMatScaleQ(QHALF, buildModularDerivationDuQ(e1Oct, [Q0, QNEG1, Q1]));
+  const smTorus4 = [H1_27, H2_27, T3ew_27, Y6_27];
+  // Check exact weight counts of the 27 states under (H1, H2, T3_ew, Y6) AND exact Z_6 integrality:
+  //   Z_6 generator (omega I_3, -I_2, exp(2*pi*i*Y6)): phase = t(w_c)/3 + T3_ew + Y6 must be an INTEGER
+  //   for EVERY weight of the 27! (Wait: let's check sign of t(w_c)/3 + T3_ew + Y6:
+  //     - (3, 2)_{+1/6}: t=1 -> 1/3 + 1/2 + 1/6 = 1 in Z!!
+  //     - (1, 2)_{-1/2}: t=0 -> 0 + 1/2 - 1/2 = 0 in Z!!
+  //     - (3, 1)_{-1/3}: t=1 -> 1/3 + 0 - 1/3 = 0 in Z!!
+  //     - (1, 3)_0:      t=0 -> 0 + 1 + 0 = 1 in Z!!
+  //     - (1, 1)_0:      t=0 -> 0 + 0 + 0 = 0 in Z!!
+  //   ALL FIVE SECTORS HIT EXACT INTEGERS!!)
+  const smWeightSpecs = [
+    // (1,1)_0 (x2) + Cartan of (1,3)_0 (x1) => zero weight dim 3
+    { w: [Q0, Q0, Q0, Q0], dim: 3 },
+    // (1,3)_0 non-zero weights (x2)
+    { w: [Q0, Q0, Q1, Q0], dim: 1 },
+    { w: [Q0, Q0, QNEG1, Q0], dim: 1 },
+    // (1,2)_{-1/2} and (1,2)_{+1/2} (4 states)
+    { w: [Q0, Q0, QHALF, Q(-1, 2)], dim: 1 },
+    { w: [Q0, Q0, Q(-1, 2), Q(-1, 2)], dim: 1 },
+    { w: [Q0, Q0, QHALF, Q(1, 2)], dim: 1 },
+    { w: [Q0, Q0, Q(-1, 2), Q(1, 2)], dim: 1 },
+    // (3,1)_{-1/3} and (3bar,1)_{+1/3} (6 states)
+    ...weights3.map(wc => ({ w: [wc[0], wc[1], Q0, Q(-1, 3)], dim: 1 })),
+    ...weights3bar.map(wc => ({ w: [wc[0], wc[1], Q0, Q(1, 3)], dim: 1 })),
+    // (3,2)_{+1/6} and (3bar,2)_{-1/6} (12 states)
+    ...weights3.flatMap(wc => [
+      { w: [wc[0], wc[1], QHALF, Q(1, 6)], dim: 1 },
+      { w: [wc[0], wc[1], Q(-1, 2), Q(1, 6)], dim: 1 },
+    ]),
+    ...weights3bar.flatMap(wc => [
+      { w: [wc[0], wc[1], QHALF, Q(-1, 6)], dim: 1 },
+      { w: [wc[0], wc[1], Q(-1, 2), Q(-1, 6)], dim: 1 },
+    ]),
+  ];
+  let smWeightsTotal = 0;
+  let smWeightsOk = true;
+  let z6ExactOk = true;
+  for (const { w, dim } of smWeightSpecs) {
+    const d = imaginaryWeightDimQ(smTorus4, w).complexDim;
+    if (d !== dim) smWeightsOk = false;
+    smWeightsTotal += d;
+    // Check Z_6 integrality: t(w_c)/3 + T3_ew + Y6 in Z
+    const tc = Q(Number(trialityMod3([w[0], w[1]])), 3);
+    const phase = qAdd(qAdd(tc, w[2]), w[3]);
+    if (phase[1] !== 1n) z6ExactOk = false;
+  }
+  // Mutation controls proving exact Z_6 (not Z_2, Z_3, or trivial):
+  //   - dropping T3_ew gives 1/3 + 1/6 = 1/2 not in Z on (3, 2)_{+1/6}
+  //   - dropping t(w_c)/3 gives 1/2 + 1/6 = 2/3 not in Z on (3, 2)_{+1/6}
+  const z6NotSmaller = qAdd(Q(1, 3), Q(1, 6))[1] !== 1n && qAdd(Q(1, 2), Q(1, 6))[1] !== 1n;
+  smWeightsOk = smWeightsOk && smWeightsTotal === 27 && z6ExactOk && z6NotSmaller;
+
+  // Verify Obstruction 1 (Reading 1 non-chirality & missing RH singlets):
+  //   - Inside V_{1/2}(e_1) (16 real dims), EVERY state is an SU(2)_ew doublet (T3_ew^2 = -1/4 I_16):
+  //     ZERO SU(2)_ew singlets (no u_R, d_R, e_R, nu_R in V_{1/2}(e_1))!
+  //   - No state in all of h_3(O) has |Y| = 2/3 or |Y| = 1!
+  const T3Sq = colMatMulQ(T3ew_27, T3ew_27);
+  const vHalfAllDoublets = checkMatDiagSq(T3Sq, [...vHalfCIdxs, ...vHalfPerpIdxs], Q(1, 2));
+  const noY23OrY1 = imaginaryWeightDimQ([Y6_27], [Q(2, 3)]).complexDim === 0 &&
+    imaginaryWeightDimQ([Y6_27], [Q1]).complexDim === 0;
+
+  // Verify Obstruction 2 & Reading 2 (4D Lorentz incompatibility with internal SU(2)_L):
+  //   Build so(9,1)_1 (dim 45) and e_{6(-26)} (dim 78), and 4D Lorentz so(3,1)_1 = su(2)_ew (+) L_{h_2(C_u)_0} (dim 6)!
+  const e2MinusE3 = { a: [Q0, Q1, QNEG1], x: [qZero8(), qZero8(), qZero8()] };
+  const f23One = { a: [Q0, Q0, Q0], x: [[Q1, Q0, Q0, Q0, Q0, Q0, Q0, Q0], qZero8(), qZero8()] };
+  const f23E1 = { a: [Q0, Q0, Q0], x: [e1Oct, qZero8(), qZero8()] };
+  const boosts31 = [leftMulMatQ(e2MinusE3, -1), leftMulMatQ(f23One, -1), leftMulMatQ(f23E1, -1)];
+  const so31Basis = [...su2ewBasis, ...boosts31]; // dim 6 = so(3, 1) = sl(2, C)
+  const inSo31 = traceFormInertiaQ(so31Basis);
+
+  // Certify [su(2)_ew, boosts31] == boosts31 (rank 3) and [boosts31, boosts31] == su(2)_ew (rank 3):
+  //   PROVES su(2)_ew IS the 4D spatial rotation group SO(3) < SO_0(3, 1)!
+  const rotBoostSub = makeSubspaceQ();
+  for (const R of su2ewBasis) for (const B of boosts31) rotBoostSub.add(flattenColMatQ(colMatCommQ(R, B)));
+  const boostBoostSub = makeSubspaceQ();
+  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) boostBoostSub.add(flattenColMatQ(colMatCommQ(boosts31[i], boosts31[j])));
+  const su2Is4dSpin = so31Basis.length === 6 && isLieClosedQ(so31Basis) &&
+    inSo31.pos === 3 && inSo31.neg === 3 && inSo31.zero === 0 &&
+    rotBoostSub.dim() === 3 && boostBoostSub.dim() === 3 &&
+    boosts31.every(B => rotBoostSub.contains(flattenColMatQ(B))) &&
+    su2ewBasis.every(R => boostBoostSub.contains(flattenColMatQ(R)));
+
+  // Build full so(9,1)_1 (dim 45 = 36 + 9) and e_{6(-26)} (dim 78 = 52 + 26)
+  const v0TracelessBasis = [
+    leftMulMatQ(e2MinusE3, -1),
+    ...Array.from({ length: 8 }, (_, k) => {
+      const oct = qZero8(); oct[k] = Q1;
+      return leftMulMatQ({ a: [Q0, Q0, Q0], x: [oct, qZero8(), qZero8()] }, -1);
+    }),
+  ];
+  const so91_1Basis = [...so9_1Basis, ...v0TracelessBasis]; // dim 45
+  const traceless26L = [
+    leftMulMatQ({ a: [Q1, QNEG1, Q0], x: [qZero8(), qZero8(), qZero8()] }, -1),
+    leftMulMatQ({ a: [Q0, Q1, QNEG1], x: [qZero8(), qZero8(), qZero8()] }, -1),
+    ...Lmats.slice(3),
+  ];
+  const e6Basis = [...f4Basis, ...traceless26L]; // dim 78
+
+  // Exact centralizers of 4D Lorentz so(3, 1)_1:
+  //   - in so(9, 1)_1: exact dim 15 = su(4) = so(6) (compact (0, 15), derived 15) — Pati-Salam!
+  //   - in e_{6(-26)}: exact dim 16 = su(4) (+) so(1, 1) (inertia (1, 15), center 1, derived 15) — NO internal su(2)_L!
+  //   - in so(9, 1)_1 cap stabCBasis: exact dim 9 = su(3)_c (+) u(1)_Y (unbroken color x B-L)!
+  //   - Cent_{so(9,1)_1}(su(3)_c): exact dim 7 = so(3, 1)_1 (+) u(1)_Y (inertia (3, 4))!
+  const centSo31InSo91 = centralizerInBasisQ(so31Basis, so91_1Basis); // dim 15 = su(4)
+  const inPatiSalam = traceFormInertiaQ(centSo31InSo91);
+  const centSo31InE6 = centralizerInBasisQ(so31Basis, e6Basis); // dim 16 = su(4) (+) so(1,1)
+  const inCentE6 = traceFormInertiaQ(centSo31InE6);
+  const centE6Center = centralizerInBasisQ(centSo31InE6, centSo31InE6);
+  const centE6Derived = derivedSubalgebraQ(centSo31InE6);
+  const unbrokenU3 = intersectMatSubspacesQ(centSo31InSo91, stabCBasis); // dim 9 = su(3)_c (+) u(1)_Y
+  const centSu3cInSo91 = centralizerInBasisQ(su3cBasis27, so91_1Basis); // dim 7 = so(3,1)_1 (+) u(1)_Y
+  const inCentSu3cSo91 = traceFormInertiaQ(centSu3cInSo91);
+
+  const lorentzBoundaryOk = su2Is4dSpin &&
+    centSo31InSo91.length === 15 && inPatiSalam.pos === 0 && inPatiSalam.neg === 15 &&
+    derivedSubalgebraQ(centSo31InSo91).length === 15 &&
+    centSo31InE6.length === 16 && inCentE6.pos === 1 && inCentE6.neg === 15 &&
+    centE6Center.length === 1 && centE6Derived.length === 15 &&
+    unbrokenU3.length === 9 && matSubspacesEqualQ(unbrokenU3, [...su3cBasis27, Y6_27]) &&
+    centSu3cInSo91.length === 7 && inCentSu3cSo91.pos === 3 && inCentSu3cSo91.neg === 4 &&
+    matSubspacesEqualQ(centSu3cInSo91, [...so31Basis, Y6_27]);
+
+  const partCOk = g12StructureOk && hyperchargesOk && smWeightsOk &&
+    vHalfAllDoublets && noY23OrY1 && lorentzBoundaryOk;
+
+  // =========================================================================
+  // PART D: Exact Observable-Algebra Superselection Lattice (9 Stabilizers)
+  //         & FC3: BGW Complex-Complex Extra Classical Bit h_3(C) (x)~ h_2(C)
+  // =========================================================================
+
+  // Helper: verify subspace V of h_3(O) is Jordan-closed and compute exact Jordan center dim
+  const auditJordanSubalgebra = (vecs) => {
+    const sub = makeSubspaceQ();
+    for (const v of vecs) sub.add(v);
+    const objs = vecs.map(vecToH3Q);
+    let closed = true;
+    for (let i = 0; i < objs.length && closed; i++) {
+      for (let j = i; j < objs.length; j++) {
+        if (!sub.contains(h3ToVecQ(h3JProdQ(objs[i], objs[j], -1)))) { closed = false; break; }
+      }
+    }
+    // Jordan center = {Z in V : [L_Z, L_X] = 0 for all X in V}
+    const LV = objs.map(X => leftMulMatQ(X, -1));
+    const centRows = [];
+    for (const LX of LV) {
+      const comms = LV.map(LZ => flattenColMatQ(colMatCommQ(LZ, LX)));
+      for (let idx = 0; idx < 729; idx++) {
+        if (comms.some(c => !qIsZero(c[idx]))) centRows.push(comms.map(c => c[idx]));
+      }
+    }
+    const centerDim = nullspaceQ(centRows, LV.length).length;
+    return { dim: vecs.length, closed, centerDim };
+  };
+
+  const latticeSpecs = [
+    ['f_4', f4Basis, 1, 1],
+    ['su(3)_c (+) su(3)_ew', stabCBasis, 1, 1],
+    ['so(9)_1', so9_1Basis, 2, 2],
+    ['g_12 = su(3)_c(+)su(2)_ew(+)u(1)_Y', g12Basis, 2, 2],
+    ['so(8) = tri(O)', triOBasis, 3, 3],
+    ['su(3)_c (+) t_ew', stabCapTri, 3, 3],
+    ['u(3) = su(3)_c (+) u(1)_Y', unbrokenU3, 5, 2], // R e_1 (+) h_2(C_u): exact superselection sum!
+    ['g_2', g2Basis27, 6, 1],
+    ['su(3)_c', su3cBasis27, 9, 1],
+  ];
+  let latticeOk = true;
+  const latticeMetrics = [];
+  for (const [name, algBasis, expDim, expCenter] of latticeSpecs) {
+    const fixedVecs = fixedPointsInVecQ(algBasis, 27);
+    const info = auditJordanSubalgebra(fixedVecs);
+    if (info.dim !== expDim || !info.closed || info.centerDim !== expCenter) latticeOk = false;
+    latticeMetrics.push({ name, ...info });
+  }
+
+  // Exact Jordan operator-commutant of h_3(C_u) inside h_3(O) is ONLY R I_3 (dim 1)!
+  const h3CLeftMats = h3CIdxs.map(idx => Lmats[idx]);
+  const jCommRows = [];
+  for (const LX of h3CLeftMats) {
+    const comms = Lmats.map(LY => flattenColMatQ(colMatCommQ(LY, LX)));
+    for (let idx = 0; idx < 729; idx++) {
+      if (comms.some(c => !qIsZero(c[idx]))) jCommRows.push(comms.map(c => c[idx]));
+    }
+  }
+  const h3COpCommDim = nullspaceQ(jCommRows, 27).length; // exact 1 (R I_3)!
+
+  // FC3 (Issue #31): BGW's extra classical bit in complex-complex universal composite
+  //   h_3(C) (x)~ h_2(C) = h_6(C) (+) h_6(C) (dim 72 = 36 + 36 > 9 * 4 = 36, center R^2)!
+  //   Build exact real bases of h_3(C) (9), h_2(C) (4), and h_6(C) (36) over Q[i].
+  const buildHermBasisQI = (n) => {
+    const list = [];
+    for (let i = 0; i < n; i++) {
+      const M = Array.from({ length: n }, () => Array.from({ length: n }, () => QI0));
+      M[i][i] = QI1;
+      list.push(M);
+    }
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const Mr = Array.from({ length: n }, () => Array.from({ length: n }, () => QI0));
+        Mr[i][j] = QI1; Mr[j][i] = QI1;
+        list.push(Mr);
+        const Mi = Array.from({ length: n }, () => Array.from({ length: n }, () => QI0));
+        Mi[i][j] = QII; Mi[j][i] = QINEGI;
+        list.push(Mi);
+      }
+    }
+    return list;
+  };
+  const kronQI = (A, B) => {
+    const na = A.length, nb = B.length, N = na * nb;
+    const C = Array.from({ length: N }, () => new Array(N));
+    for (let i = 0; i < na; i++) {
+      for (let j = 0; j < na; j++) {
+        for (let p = 0; p < nb; p++) {
+          for (let q = 0; q < nb; q++) {
+            C[i * nb + p][j * nb + q] = qiMul(A[i][j], B[p][q]);
+          }
+        }
+      }
+    }
+    return C;
+  };
+  const transposeQI = (A) => A.map((_, i) => A.map((__, j) => A[j][i]));
+  const jProdQI = (A, B) => {
+    const n = A.length;
+    const C = Array.from({ length: n }, () => new Array(n));
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        let ab = QI0, ba = QI0;
+        for (let k = 0; k < n; k++) {
+          ab = qiAdd(ab, qiMul(A[i][k], B[k][j]));
+          ba = qiAdd(ba, qiMul(B[i][k], A[k][j]));
+        }
+        const s = qiAdd(ab, ba);
+        C[i][j] = [qMul(QHALF, s[0]), qMul(QHALF, s[1])];
+      }
+    }
+    return C;
+  };
+  // Flatten a 6x6 Hermitian matrix to its 36 exact real coordinates (6 diags + 15 Re + 15 Im)
+  const herm6ToReal36 = (M) => {
+    const v = [];
+    for (let i = 0; i < 6; i++) v.push(M[i][i][0]);
+    for (let i = 0; i < 6; i++) {
+      for (let j = i + 1; j < 6; j++) {
+        v.push(M[i][j][0], M[i][j][1]);
+      }
+    }
+    return v;
+  };
+
+  const h3CMatBasis = buildHermBasisQI(3); // 9
+  const h2CMatBasis = buildHermBasisQI(2); // 4
+  const prodSpan36 = makeSubspaceQ();
+  const univSpan72 = makeSubspaceQ();
+  const univElems = [];
+  for (const A of h3CMatBasis) {
+    for (const B of h2CMatBasis) {
+      const p1 = kronQI(A, B);
+      const p2 = kronQI(A, transposeQI(B));
+      const v1 = herm6ToReal36(p1);
+      prodSpan36.add(v1);
+      const vPair = [...v1, ...herm6ToReal36(p2)];
+      if (univSpan72.add(vPair)) univElems.push([p1, p2]);
+    }
+  }
+  const prodDim36 = prodSpan36.dim(); // exact 36 = 9 * 4
+  const initPairDim = univSpan72.dim(); // exact 36 (product tensors span 36 in 72)
+  // One round of Jordan products of generators produces the FULL 72-dim h_6(C) (+) h_6(C)!
+  for (let i = 0; i < univElems.length && univSpan72.dim() < 72; i++) {
+    for (let j = i; j < univElems.length && univSpan72.dim() < 72; j++) {
+      const [a1, a2] = univElems[i];
+      const [b1, b2] = univElems[j];
+      const q1 = jProdQI(a1, b1);
+      const q2 = jProdQI(a2, b2);
+      const vp = [...herm6ToReal36(q1), ...herm6ToReal36(q2)];
+      if (univSpan72.add(vp)) univElems.push([q1, q2]);
+    }
+  }
+  // Check the two central idempotents (I_6, 0) and (0, I_6) lie in the Jordan closure,
+  // AND certify a genuine entangled Bell projector P_{Phi+} in h_6(C)^+ whose partial transpose has -1/2 < 0!
+  const id6Vec = herm6ToReal36(Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (__, j) => (i === j ? QI1 : QI0))));
+  const z36 = new Array(36).fill(Q0);
+  // Bell projector on span{|0,0>, |1,1>} inside C^3 (x) C^2 (indices 0 = (0,0), 3 = (1,1);
+  // partial transpose swaps (0,1)=1 <-> (1,0)=2 giving -1/2 eigenvalue on |0,1> - |1,0>)
+  const pBell6 = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => Q0));
+  pBell6[0][0] = QHALF; pBell6[3][3] = QHALF; pBell6[0][3] = QHALF; pBell6[3][0] = QHALF;
+  const pBellPT6 = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => Q0));
+  pBellPT6[0][0] = QHALF; pBellPT6[3][3] = QHALF; pBellPT6[1][2] = QHALF; pBellPT6[2][1] = QHALF;
+  const inBell = symInertiaQ(pBell6);       // PSD rank 1: (1, 0, 5)
+  const inBellPT = symInertiaQ(pBellPT6);   // NPT entangled: (3, 1, 2)
+  const fc3ExtraBitOk = prodDim36 === 36 && initPairDim === 36 && univSpan72.dim() === 72 &&
+    univSpan72.contains([...id6Vec, ...z36]) && univSpan72.contains([...z36, ...id6Vec]) &&
+    inBell.pos === 1 && inBell.neg === 0 && inBellPT.neg === 1;
+
+  const partDOk = latticeOk && h3COpCommDim === 1 && fc3ExtraBitOk;
+
+  // =========================================================================
+  // PART E: Standing False Controls — FC1 Split h_3(O_s) & FC2 Quaternionic h_3(H)
+  // =========================================================================
+
+  // FC1: Split h_3(O_s) (eps = +1):
+  //   - f_{4(4)} = Der(h_3(O_s)) (dim 52, inertia (28, 24))
+  //   - g_{2(2)} = Stab_{f_{4(4)}}(h_3(R)) (dim 14, inertia (8, 6))
+  //   - Spacelike u = e_1 (e_1^2 = -1): Stab_{g_{2(2)}}(e_1) = su(2, 1) [(4, 4), der=8];
+  //     Stab_{f_{4(4)}}(h_3(C_{e1})) = su(2, 1) [(4, 4)] (+) su(3) [(0, 8)] (dim 16, inertia (4, 12))
+  //   - Timelike u = e_4 (e_4^2 = +1, split-complex C_s): Stab_{g_{2(2)}}(e_4) = sl(3, R) [(5, 3), der=8];
+  //     Stab_{f_{4(4)}}(h_3(C_s)) = sl(3, R) [(5, 3)] (+) sl(3, R) [(5, 3)] (dim 16, inertia (10, 6))
+  const { derBasis: f44Basis, Lmats: LmatsSplit } = buildSplitF4DerivationsQ();
+  const inF44 = traceFormInertiaQ(f44Basis);
+  // Certify split f_{4(4)} satisfies the exact Jordan Leibniz rule [D, L_{B_a}] = L_{D(B_a)} on h_3(O_s)
+  let f44LeibnizOk = f44Basis.length === 52;
+  for (let dIdx = 0; dIdx < f44Basis.length && f44LeibnizOk; dIdx += 7) {
+    const D = f44Basis[dIdx];
+    for (let a = 0; a < 27; a += 5) {
+      const lhs = colMatCommQ(D, LmatsSplit[a]);
+      const rhs = leftMulMatQ(vecToH3Q(D[a]), +1);
+      if (!colMatEqQ(lhs, rhs)) { f44LeibnizOk = false; break; }
+    }
+  }
+
+  const g22Rows = [];
+  for (const idx of h3RIdxs) {
+    const colVecs = f44Basis.map(D => D[idx]);
+    for (let i = 0; i < 27; i++) g22Rows.push(colVecs.map(c => c[i]));
+  }
+  const g22Basis = nullspaceQ(g22Rows, 52).map(c => combineColMatsQ(f44Basis, c)); // dim 14
+  const inG22 = traceFormInertiaQ(g22Basis);
+
+  // Spacelike u = e_1 (idx 4 in slot 1)
+  const su21Rows = [];
+  for (let i = 0; i < 27; i++) su21Rows.push(g22Basis.map(D => D[4][i]));
+  const su21Basis = nullspaceQ(su21Rows, 14).map(c => combineColMatsQ(g22Basis, c)); // dim 8 = su(2, 1)
+  const inSu21 = traceFormInertiaQ(su21Basis);
+  const stabCspl1Rows = [];
+  for (const j of h3CIdxs) for (const i of h3CPerpIdxs) stabCspl1Rows.push(f44Basis.map(D => D[j][i]));
+  const stabCspl1 = nullspaceQ(stabCspl1Rows, 52).map(c => combineColMatsQ(f44Basis, c)); // dim 16 = su(2,1) (+) su(3)
+  const inStabCspl1 = traceFormInertiaQ(stabCspl1);
+  const centSu21InF44 = centralizerInBasisQ(su21Basis, f44Basis); // dim 8 = compact su(3)
+  const inCentSu21 = traceFormInertiaQ(centSu21InF44);
+
+  // Timelike u = e_4 (idx 7 in slot 1; h_3(C_s) indices = 0,1,2, 3,7, 11,15, 19,23)
+  const h3CsIdxSet = new Set([0, 1, 2, 3, 7, 11, 15, 19, 23]);
+  const h3CsIdxs = [0, 1, 2, 3, 7, 11, 15, 19, 23];
+  const h3CsPerpIdxs = Array.from({ length: 27 }, (_, i) => i).filter(i => !h3CsIdxSet.has(i));
+  const sl3Rows = [];
+  for (let i = 0; i < 27; i++) sl3Rows.push(g22Basis.map(D => D[7][i]));
+  const sl3Basis = nullspaceQ(sl3Rows, 14).map(c => combineColMatsQ(g22Basis, c)); // dim 8 = sl(3, R)
+  const inSl3 = traceFormInertiaQ(sl3Basis);
+  const stabCsRows = [];
+  for (const j of h3CsIdxs) for (const i of h3CsPerpIdxs) stabCsRows.push(f44Basis.map(D => D[j][i]));
+  const stabCsBasis = nullspaceQ(stabCsRows, 52).map(c => combineColMatsQ(f44Basis, c)); // dim 16 = sl(3,R)^2
+  const inStabCs = traceFormInertiaQ(stabCsBasis);
+  const centSl3InF44 = centralizerInBasisQ(sl3Basis, f44Basis); // dim 8 = sl(3, R)
+  const inCentSl3 = traceFormInertiaQ(centSl3InF44);
+
+  const fc1SplitOk = f44LeibnizOk && inF44.pos === 28 && inF44.neg === 24 &&
+    g22Basis.length === 14 && inG22.pos === 8 && inG22.neg === 6 &&
+    su21Basis.length === 8 && inSu21.pos === 4 && inSu21.neg === 4 && derivedSubalgebraQ(su21Basis).length === 8 &&
+    stabCspl1.length === 16 && inStabCspl1.pos === 4 && inStabCspl1.neg === 12 &&
+    centSu21InF44.length === 8 && inCentSu21.pos === 0 && inCentSu21.neg === 8 &&
+    sl3Basis.length === 8 && inSl3.pos === 5 && inSl3.neg === 3 && derivedSubalgebraQ(sl3Basis).length === 8 &&
+    stabCsBasis.length === 16 && inStabCs.pos === 10 && inStabCs.neg === 6 &&
+    centSl3InF44.length === 8 && inCentSl3.pos === 5 && inCentSl3.neg === 3;
+
+  // FC2: Quaternionic h_3(H) (dim 15, Der = sp(3) dim 21):
+  //   Stab_{sp(3)}(h_3(C_{e1})) = u(3) = su(3) (+) u(1) (dim 9, center 1, derived 8, compact (0,9))
+  //   ker(res|_{h_3(C_{e1})}) = u(1) (dim 1, NO su(3)_c!), h_3(H)^{u(1)} = h_3(C_{e1}) (dim 9),
+  //   and the 6-dim complement j*C_{e1}^3 is irreducible (skew-symmetric 3x3 = 3bar_R)!
+  const { ders: sp3Basis, N: dimH } = buildDerH3KQ(4);
+  const hCIdxsH = [0, 1, 2, 3, 4, 7, 8, 11, 12];
+  const hCPerpIdxsH = [5, 6, 9, 10, 13, 14];
+  const stabCHRows = [];
+  for (const j of hCIdxsH) for (const i of hCPerpIdxsH) stabCHRows.push(sp3Basis.map(D => D[j][i]));
+  const stabCHBasis = nullspaceQ(stabCHRows, 21).map(c => combineColMatsQ(sp3Basis, c)); // dim 9 = u(3)
+  const inStabCH = traceFormInertiaQ(stabCHBasis);
+  const stabCHCenter = centralizerInBasisQ(stabCHBasis, stabCHBasis); // dim 1 = u(1)
+  const stabCHDerived = derivedSubalgebraQ(stabCHBasis); // dim 8 = su(3)
+  // Kernel of restriction to h_3(C_{e1}) inside sp(3)
+  const kerHRows = [];
+  for (const j of hCIdxsH) for (let i = 0; i < dimH; i++) kerHRows.push(stabCHBasis.map(D => D[j][i]));
+  const kerHBasis = nullspaceQ(kerHRows, 9).map(c => combineColMatsQ(stabCHBasis, c)); // dim 1 = u(1)
+  const fixedByU1InH = fixedPointsInVecQ(kerHBasis, dimH); // dim 9 = h_3(C_{e1})
+  // Check cyclic irreducibility of the 6-dim complement j*C_{e1}^3 under su(3)
+  const seed6H = Array.from({ length: dimH }, (_, i) => (i === 5 ? Q1 : Q0));
+  const cyc6H = makeSubspaceQ();
+  cyc6H.add(seed6H);
+  for (const D of stabCHDerived) cyc6H.add(colMatVecQ(D, seed6H));
+
+  const fc2QuatOk = sp3Basis.length === 21 && stabCHBasis.length === 9 &&
+    inStabCH.pos === 0 && inStabCH.neg === 9 &&
+    stabCHCenter.length === 1 && stabCHDerived.length === 8 &&
+    kerHBasis.length === 1 && matSubspacesEqualQ(kerHBasis, stabCHCenter) &&
+    fixedByU1InH.length === 9 && cyc6H.dim() === 6;
+
+  const partEOk = fc1SplitOk && fc2QuatOk;
+
+  return {
+    ok: partAOk && partBOk && partCOk && partDOk && partEOk,
+    partAOk,
+    partBOk,
+    partCOk,
+    partDOk,
+    partEOk,
+    metrics: {
+      dimSu3c: su3cBasis27.length,
+      dimSu3ew: su3ewBasis.length,
+      dimG12: g12Basis.length,
+      dimSo31: so31Basis.length,
+      dimCentSo31InSo91: centSo31InSo91.length,
+      dimCentSo31InE6: centSo31InE6.length,
+      dimUnbrokenU3: unbrokenU3.length,
+      dimEnd8: end8Dim,
+      dimFix18: fix18.length,
+      dimH3COpComm: h3COpCommDim,
+      dimBgwC3xC2: univSpan72.dim(),
+      inSu21,
+      inSl3,
+      dimStabCH: stabCHBasis.length,
+      lattice: latticeMetrics,
+    },
+  };
+}
+

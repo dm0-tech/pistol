@@ -2,7 +2,7 @@
 
 Thread P Track 4A (`OP-24` × `OP-21` × `OP-22`; [Issue #31](https://github.com/dm0-tech/pistol/issues/31); target wiki entry `W-0044`). Machine-checked over exact \(\mathbb{Q}\) in `examples/src/classical-interface-selection.mjs` (`node examples/run.mjs` under `[W-0044]`).
 
-Status: **Theorem 1 (BGW Axiom Audit — `OP-24`) and Theorem 2 (Continuous Classical Interfaces & Selection vs. Invariant Averaging — `OP-21` × `OP-22` × `OP-24`) complete and machine-verified.** Theorems 3–4 (`SU(3)_c × SU(3)_ew` Observable-Algebra Boundary and Track 4A False Controls / `W-0044` Consolidation) follow next on this branch.
+Status: **Theorem 1 (BGW Axiom Audit — `OP-24`), Theorem 2 (Continuous Classical Interfaces & Selection vs. Invariant Averaging — `OP-21` × `OP-22` × `OP-24`), and Theorem 3 (Observable-Algebra & Stabilizer Boundary for `G_2 -> SU(3)_c` and `F_4 -> (SU(3)_c × SU(3)_ew)/Z_3`) complete and machine-verified.** Theorem 4 (Track 4A Consolidation, Blind Red-Leg Audit & `W-0044`) follows next on this branch.
 
 ---
 
@@ -276,10 +276,115 @@ Across all four division algebras \(\mathbb{K}\) (`d = \dim_{\mathbb{R}} \mathbb
 
 ---
 
-## 4. Remaining Track 4A theorems (queued on this branch)
+## 4. Theorem 3: Exact observable-algebra and stabilizer boundary for \(G_2 \to \mathrm{SU}(3)_c\) and \(F_4 \to (\mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}})/\mathbb{Z}_3\) (`OP-24` × `W-0026` × `W-0035` × `W-0042` × `W-0043`)
 
-- **Theorem 3 (`W-0026` × `W-0035` × `W-0042` × `OP-24`):** Exact observable-algebra and stabilizer boundary for \(G_2 \to \mathrm{SU}(3)_c\) and \(F_4 \to \mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}}\) (exact invariant subalgebras, commutant/superselection structure, separating genuine algebra from numerology).
-- **Theorem 4 (Track 4A Consolidation, Blind Red-Leg Audit & `W-0044`):** Unified cross-check against `W-0022`, `W-0025`, `W-0026`, `W-0035`, `W-0036`, `W-0037`, `W-0040`, `W-0041`, `W-0042`, `W-0043`, authorship-blind red-leg audit (`reviews/classical-interface-selection-red-leg.md`), and final wiki entry `wiki/entries/w-0044-classical-interface-and-selection.md`.
+### 4.0 Question and verdict
+
+`OP-24` and `W-0026` ask what fixing a complex direction \(u \in S^6 \subset \mathrm{Im}\,\mathbb{O}\) (and, jointly, a Peirce idempotent \(e_1 \in \mathbb{O}\mathrm{P}^2\) from `W-0043`) actually forces at the level of **observable algebras, superselection sectors, commutants, and gauge symmetries** — and where genuine Jordan/Lie-algebra theorems stop and Standard Model numerology begins.
+
+**Verdict of Theorem 3 (Exact Algebraic Gains vs. Exact Obstructions):**
+
+1. **Closing `W-0026` from the Fano table:** Diagonalizing explicit exact-\(\mathbb{Q}\) Cartan generators \(H_1, H_2 \in \mathfrak{su}(3)_c = \mathrm{Stab}_{\mathfrak{g}_2}(e_1)\) directly from Pistol's octonion table certifies \(\mathrm{Im}\,\mathbb{O} \otimes \mathbb{C} = \mathbf{1} \oplus \mathbf{3} \oplus \overline{\mathbf{3}}\) (`7 = 1 + 3 + 3`) and \(\mathfrak{g}_2 \otimes \mathbb{C} = \mathfrak{t}_c \oplus \mathbf{6}_{\mathrm{long}} \oplus \mathbf{6}_{\mathrm{short}}\) (`|\alpha_{\mathrm{long}}|^2 / |\alpha_{\mathrm{short}}|^2 = 3`). The missing \(\mathrm{U}(1)\) diagonal rotation \(J_{\mathrm{diag}}\) fails the octonionic Leibniz rule on \(e_2 e_4 = e_6\) with exact cubic determinant defect \(3 e_7 \neq 0\), explaining algebraically why the stabilizer is \(\mathrm{SU}(3)_c\) rather than \(\mathrm{U}(3)\).
+2. **Exact `W-0035` × `W-0042` unification:** Inside \(\mathfrak{f}_4\), \(\mathfrak{su}(3)_c\) and \(\mathfrak{su}(3)_{\mathrm{ew}}\) are exact mutual centralizers (`dim 8` each, zero center, no extra \(\mathfrak{u}(1)\)), giving the Borel–de Siebenthal maximal subgroup \((\mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}})/\mathbb{Z}_3 \subset F_4\). Intersecting with the frame stabilizer \(\mathfrak{tri}(\mathbb{O}) = \mathfrak{so}(8)\) proves that **the 2-dimensional Cartan subalgebra \(\mathfrak{t}_{\mathrm{ew}} = \mathfrak{su}(3)_{\mathrm{ew}} \cap \mathfrak{tri}(\mathbb{O})\) coincides identically with `W-0035`'s lifted modular-flow space \(\mathrm{span}\{D_{e_1}(h)\}\)** — explaining `W-0035`'s triality frequency law (`\alpha_s = h_j - h_l` vs. `\beta_s = \bar{h} - h_s`) as the root vs. fundamental weight relation of \(\mathfrak{su}(3)_{\mathrm{ew}}\) on \(\mathbf{(1, 8)} \oplus \mathbf{(3, 3)}\).
+3. **The sharp Standard Model boundary (two mutually incompatible physical readings of the same exact 12-dim intersection):** Intersecting \(\mathrm{Stab}_{F_4}(\mathfrak{h}_3(\mathbb{C}_u)) = (\mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}})/\mathbb{Z}_3\) (`dim 16`) with \(\mathrm{Stab}_{F_4}(e_1) = \mathrm{Spin}(9)_1\) (`dim 36`) — equivalently, stabilizing the nested quantum pair \(\mathfrak{h}_2(\mathbb{C}_u) \subset \mathfrak{h}_3(\mathbb{C}_u) \subset \mathfrak{h}_3(\mathbb{O})\) ([Dubois-Violette 2016](https://arxiv.org/html/1604.01247v2); [Todorov–Drenska 2018](https://arxiv.org/pdf/1805.06739); [Baez–Schwahn 2026](https://arxiv.org/pdf/2606.15235)) — produces the **exact** Standard Model gauge group \(G_{\mathrm{SM}} = (\mathrm{SU}(3)_c \times \mathrm{SU}(2)_{\mathrm{ew}} \times \mathrm{U}(1)_Y)/\mathbb{Z}_6\) (`dim 12`) with exact hypercharges \((0, \pm\tfrac{1}{3}, \pm\tfrac{1}{2}, \pm\tfrac{1}{6})\). **However, inside the single real Albert algebra \(\mathfrak{h}_3(\mathbb{O})\) with structure group \(E_{6(-26)}\), two readings collide:**
+
+| Property | Reading 1: Internal-only SM gauge ([Dubois-Violette 2016](https://arxiv.org/html/1604.01247v2), [Todorov–Drenska 2018](https://arxiv.org/pdf/1805.06739)) | Reading 2: Spacetime-unified (`W-0040`/`W-0043`, \(V_0(e_1) \cong \mathbb{R}^{1,9}\)) |
+|---|---|---|
+| Role of \(\mathfrak{su}(2)_{\mathrm{ew}}\) | Treated as internal weak isospin \(\mathrm{SU}(2)_L\) (4D spacetime added externally) | **Forced to be 4D spatial spin** \(\mathrm{SO}(3) \subset \mathrm{SO}_0(3, 1) \cong \mathrm{SL}(2, \mathbb{C})/\mathbb{Z}_2\) acting on \(\mathfrak{h}_2(\mathbb{C}_u) \cong \mathbb{R}^{1,3}\) |
+| Commutant of 4D Lorentz \(\mathfrak{so}(3, 1)_1\) | External (not inside \(\mathfrak{e}_{6(-26)}\)) | \(\mathrm{Cent}_{\mathfrak{so}(9,1)_1}(\mathfrak{so}(3,1)_1) = \mathfrak{su}(4)\) (`dim 15`, Pati–Salam); \(\mathrm{Cent}_{\mathfrak{e}_{6(-26)}}(\mathfrak{so}(3,1)_1) = \mathfrak{su}(4) \oplus \mathfrak{so}(1,1)\) (`dim 16`) — **ZERO internal \(\mathfrak{su}(2)_L\)**; fixing \(u \in S^6\) leaves unbroken \(\mathfrak{su}(3)_c \oplus \mathfrak{u}(1)_Y\) (`dim 9`) |
+| Fermion sector \(V_{1/2}(e_1)\) (`16` real dims) | **Strictly non-chiral / vector-like:** \((\mathbf{3}, \mathbf{2})_{+1/6} \oplus (\overline{\mathbf{3}}, \mathbf{2})_{-1/6} \oplus (\mathbf{1}, \mathbf{2})_{-1/2} \oplus (\mathbf{1}, \mathbf{2})_{+1/2}\); **zero** \(\mathrm{SU}(2)\)-singlets (`u_R, d_R, e_R, \nu_R` absent), no \(|Y| = \tfrac{2}{3}\) or \(|Y| = 1\) anywhere in \(\mathfrak{h}_3(\mathbb{O})\) | **Genuinely 4D-chiral:** one 4D Weyl spinor in Pati–Salam \(\mathbf{4} = \mathbf{3}_{+1/6} \oplus \mathbf{1}_{-1/2}\) (`Y = \tfrac{1}{2}(B - L)`) plus CPT conjugate — **half** a generation (single weak-isospin component) |
+| Vector sector \(V_0(e_1)\) (`10` real dims) | Mixes real \(\mathrm{SU}(2)\) triplet \((\mathbf{1}, \mathbf{3})_0\) (not a complex Higgs doublet) with color triplet \((\mathbf{3}, \mathbf{1})_{-1/3} \oplus (\overline{\mathbf{3}}, \mathbf{1})_{+1/3}\) | Splits cleanly into **4D Minkowski spacetime** \(\mathfrak{h}_2(\mathbb{C}_u) \cong \mathbb{R}^{1,3}\) (`Y = 0`) + 6 compact internal directions \(\mathbb{C}_u^\perp \cong \mathbb{R}^6\) (`Y = \pm\tfrac{1}{3}`) |
+
+---
+
+### 4.1 Exact \(G_2 \to \mathrm{SU}(3)_c\) Cartan decomposition, cubic obstruction, and \(W(G_2) = D_6\) shadow
+
+Fix \(u = e_1 \in S^6\). In Pistol's Fano table (`[1,2,3], [1,4,5], [1,7,6], [2,4,6], [2,5,7], [3,4,7], [3,6,5]`), left multiplication \(J_{e_1} = L_{e_1}|_{e_1^\perp}\) pairs \(\mathbb{C}_{e_1}^\perp\) into three oriented complex planes \(P_1 = (e_2, e_3)\), \(P_2 = (e_4, e_5)\), \(P_3 = (e_7, e_6)\).
+
+1. **Exact Cartan basis & cubic determinant obstruction:** A plane rotation \(D(\theta_1, \theta_2, \theta_3)\) sending \(e_2 \mapsto \theta_1 e_3\), \(e_4 \mapsto \theta_2 e_5\), \(e_7 \mapsto \theta_3 e_6\) satisfies the octonionic Leibniz rule on \(e_2 e_4 = e_6\) iff \((\theta_1 + \theta_2) e_7 = -\theta_3 e_7\), i.e., \(\theta_1 + \theta_2 + \theta_3 = 0\). Hence \(H_1 = D(1, -1, 0)\) and \(H_2 = D(0, 1, -1)\) form a commuting Cartan basis of \(\mathfrak{su}(3)_c \subset \mathfrak{g}_2\), while the diagonal \(\mathrm{U}(1)\) rotation \(J_{\mathrm{diag}} = D(1, 1, 1)\) fails Leibniz on \(e_2 e_4 = e_6\) by the exact cubic defect \(3 e_7 \neq 0\).
+2. **Exact weight & root spectra over \(\mathbb{Q}[i]\):**
+   - On \(\mathrm{Im}\,\mathbb{O} \otimes \mathbb{C}\): zero weight \(e_1\) (`dim 1`), \(\mathbf{3}\) weights \((+i, 0), (-i, +i), (0, -i)\) summing to \((0, 0)\), and \(\overline{\mathbf{3}}\) negatives — directly machine-verifying `W-0026`'s `7 = 1 + 3 + 3̄` from the octonion table.
+   - On \(\mathfrak{g}_2 \otimes \mathbb{C}\): `2` Cartan generators, `6` long roots \(\pm(2i, -i), \pm(-i, 2i), \pm(i, i)\) lying strictly inside \(\mathfrak{su}(3)_c \otimes \mathbb{C}\), and `6` short roots inside \(\mathfrak{m}_{S^6} \otimes \mathbb{C}\) matching the 6 non-zero weights of \(\mathrm{Im}\,\mathbb{O} \otimes \mathbb{C}\) identically, with exact Killing squared-length ratio \(|\alpha_{\mathrm{long}}|^2 / |\alpha_{\mathrm{short}}|^2 = 3\).
+3. **Weyl-group shadow (`W-0026` boundary):** The diagonal sign map \(c = \mathrm{diag}(+1, -1, +1, -1, +1, -1, +1, -1)\) on \(\mathbb{O}\) preserves all 64 octonion products (`c ∈ G_2`), satisfies \(c H_a c^{-1} = -H_a\) (representing the central Weyl involution \(-1 \in W(G_2) = D_6\), swapping \(e_1 \leftrightarrow -e_1\) and \(\mathbf{3} \leftrightarrow \overline{\mathbf{3}}\)), and induces complex conjugation on \(\mathfrak{h}_3(\mathbb{C}_{e_1})\); together with the certified order-3 permutation \(p \in \mathrm{SU}(3)_c\) (`P_1 \to P_2 \to P_3 \to P_1`), it generates the discrete classical orientation context \(X_2 = \{+e_1, -e_1\} \subset S^6\), while confirming honestly that \(W(G_2)\) is a torus automorphism group rather than a BGW tensor factor.
+
+---
+
+### 4.2 Exact \(F_4 \to (\mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}})/\mathbb{Z}_3\), `W-0035` unification, and commutant algebra
+
+1. **Mutual centralizers & `W-0035` Unification Theorem:** Over exact \(\mathbb{Q}\), \(\mathrm{Stab}_{\mathfrak{f}_4}(\mathfrak{h}_3(\mathbb{C}_{e_1}))\) (`dim 16`, compact inertia `(0, 16)`, derived dim `16`) decomposes as \(\mathfrak{su}(3)_c \oplus \mathfrak{su}(3)_{\mathrm{ew}}\) with exact mutual centralizers inside all of \(\mathfrak{f}_4\):
+   \[
+   \mathrm{Cent}_{\mathfrak{f}_4}(\mathfrak{su}(3)_c) = \mathfrak{su}(3)_{\mathrm{ew}} \;\;(\dim 8), \qquad
+   \mathrm{Cent}_{\mathfrak{f}_4}(\mathfrak{su}(3)_{\mathrm{ew}}) = \mathfrak{su}(3)_c \;\;(\dim 8).
+   \]
+   Intersecting with \(\mathfrak{tri}(\mathbb{O}) = \mathrm{Stab}_{\mathfrak{f}_4}(\{e_1, e_2, e_3\})\) (`dim 28`) gives
+   \[
+   \bigl(\mathfrak{su}(3)_c \oplus \mathfrak{su}(3)_{\mathrm{ew}}\bigr) \cap \mathfrak{tri}(\mathbb{O}) = \mathfrak{su}(3)_c \oplus \mathfrak{t}_{\mathrm{ew}} \;\;(\dim 10),
+   \qquad \mathfrak{t}_{\mathrm{ew}} = \mathrm{span}_{\mathbb{R}}\bigl\{D_{e_1}(h) : h \in \mathbb{R}^3/\mathbb{R}(1,1,1)\bigr\} \;\;(\dim 2).
+   \]
+   Choosing \(E_1 = D_{e_1}(-1, 1, 0)\) and \(E_2 = D_{e_1}(0, -1, 1)\) yields a 4-dimensional maximal torus \(\mathfrak{t}_c \oplus \mathfrak{t}_{\mathrm{ew}} = \mathrm{span}\{H_1, H_2, E_1, E_2\}\) of \(\mathfrak{f}_4\).
+2. **Exact 4-Cartan weights & \(\mathbb{Z}_3\) global quotient:** Simultaneous diagonalization over exact \(\mathbb{Q}[i]\) certifies:
+   \[
+   \mathfrak{h}_3(\mathbb{O}) \otimes \mathbb{C} = (\mathbf{1}, \mathbf{1}) \oplus (\mathbf{1}, \mathbf{8}) \oplus (\mathbf{3}, \mathbf{3}) \oplus (\overline{\mathbf{3}}, \overline{\mathbf{3}}) \qquad (1 + 8 + 9 + 9 = 27),
+   \]
+   \[
+   \mathfrak{f}_4 \otimes \mathbb{C} = (\mathbf{8}, \mathbf{1}) \oplus (\mathbf{1}, \mathbf{8}) \oplus (\mathbf{3}, \overline{\mathbf{6}}) \oplus (\overline{\mathbf{3}}, \mathbf{6}) \qquad (8 + 8 + 18 + 18 = 52),
+   \]
+   with zero weight multiplicity on the wrong pairings \((\mathbf{3}, \overline{\mathbf{3}})\) in `27` and \((\mathbf{3}, \mathbf{6})\) in `52`. Every weight \((w_c, w_{\mathrm{ew}})\) of both `27` and `52` satisfies the exact triality congruence \(t(w_c) - t(w_{\mathrm{ew}}) \equiv 0 \pmod{3}\) (`t(a, b) := a + 2b \bmod 3`), proving the diagonal center \(\mathbb{Z}_3 = \{(\omega^k, \omega^{-k})\}\) acts trivially on both \(\mathfrak{h}_3(\mathbb{O})\) and \(\mathfrak{f}_4\).
+3. **Exact commutant & lifted \(\mathrm{U}(1)\) derivation obstruction:** Unconditional exact-\(\mathbb{Q}\) Schur verification (`dim End_{su(3)_ew}(8) = 1` directly on `64` variables; `dim ker((su(2)_c ⊕ su(2)_ew)|_{18}) = 2` with cyclic span `18`) proves
+   \[
+   \mathrm{End}_{\mathfrak{su}(3)_c \oplus \mathfrak{su}(3)_{\mathrm{ew}}}\bigl(\mathfrak{h}_3(\mathbb{O})\bigr) \;\cong\; \mathbb{R} \oplus \mathbb{R} \oplus \mathbb{C} \qquad (\dim = 1 + 1 + 2 = 4).
+   \]
+   The fourth commutant generator \(J_{\mathrm{col}}\) (`J_{e_1}` on \(\mathfrak{h}_3(\mathbb{C}_{e_1})^\perp\), `0` on \(\mathfrak{h}_3(\mathbb{C}_{e_1})\)) commutes with all 16 generators of \(\mathfrak{su}(3)_c \oplus \mathfrak{su}(3)_{\mathrm{ew}}\), **yet fails the Jordan Leibniz rule** on \(F_{23}(e_2) \circ F_{31}(e_4) = -\tfrac{1}{2} F_{12}(e_6)\) with exact defect \(-\tfrac{3}{2} F_{12}(e_7) \neq 0\).
+
+---
+
+### 4.3 Exact Standard Model intersection, \(\mathbb{Z}_6\) quotient, and 4D-Lorentz vs. internal-\(\mathrm{SU}(2)_L\) obstruction
+
+1. **Exact `12`-dim intersection & \(\mathbb{Z}_6\) quotient:** Intersecting \(\mathfrak{su}(3)_c \oplus \mathfrak{su}(3)_{\mathrm{ew}}\) with \(\mathfrak{so}(9)_1 = \mathrm{Stab}_{\mathfrak{f}_4}(e_1)\) (`dim 36`) gives \(\mathfrak{g}_{12} = \mathfrak{su}(3)_c \oplus \mathfrak{su}(2)_{\mathrm{ew}} \oplus \mathfrak{u}(1)_Y\) (`dim 12`, compact `(0, 12)`, derived `11`, center `1`), with canonical hypercharge \(Y_6 = \tfrac{1}{6} D_{e_1}(2, -1, -1) \in \mathfrak{t}_{\mathrm{ew}}\) and \(T_{3,\mathrm{ew}} = \tfrac{1}{2} D_{e_1}(0, -1, 1)\). Across all 27 weight vectors under \((H_1, H_2, T_{3,\mathrm{ew}}, Y_6)\), the phase \(\tfrac{1}{3} t(w_c) + T_{3,\mathrm{ew}} + Y_6 \in \mathbb{Z}\) is an exact integer (while dropping either \(\tfrac{1}{3} t(w_c)\) or \(T_{3,\mathrm{ew}}\) fails integrality on \((\mathbf{3}, \mathbf{2})_{+1/6}\)), certifying the exact effective group \((\mathrm{SU}(3)_c \times \mathrm{SU}(2)_{\mathrm{ew}} \times \mathrm{U}(1)_Y)/\mathbb{Z}_6\).
+2. **Sharp Reading 1 vs. Reading 2 boundary:**
+   - **Under Reading 1 (internal-only):** Every state in \(V_{1/2}(e_1)\) (`16` real dims) satisfies \(T_{3,\mathrm{ew}}^2 = -\tfrac{1}{4} I_{16}\) (all \(\mathrm{SU}(2)_{\mathrm{ew}}\)-doublets, **zero** right-handed singlets `u_R, d_R, e_R, \nu_R`), every weight appears in conjugate pairs (`(\pm\tfrac{1}{6}), (\pm\tfrac{1}{2})`), and no state in \(\mathfrak{h}_3(\mathbb{O})\) carries \(|Y| = \tfrac{2}{3}\) or \(|Y| = 1\).
+   - **Under Reading 2 (spacetime-unified):** Adjoining the 3 traceless boosts \(\mathcal{B}_{3,1} = L_{\mathfrak{h}_2(\mathbb{C}_{e_1})_0}\) on \(V_0(e_1)^{\mathfrak{su}(3)_c} = \mathfrak{h}_2(\mathbb{C}_{e_1}) \cong \mathbb{R}^{1,3}\) closes the 6-dim 4D Lorentz algebra \(\mathfrak{so}(3, 1)_1 = \mathfrak{su}(2)_{\mathrm{ew}} \oplus \mathcal{B}_{3,1}\) (inertia `(3, 3)`, \([\mathfrak{su}(2)_{\mathrm{ew}}, \mathcal{B}_{3,1}] = \mathcal{B}_{3,1}\), \([\mathcal{B}_{3,1}, \mathcal{B}_{3,1}] = \mathfrak{su}(2)_{\mathrm{ew}}\)). Thus \(\mathfrak{su}(2)_{\mathrm{ew}}\) **IS** 4D spatial spin, and exact centralizers certify:
+     \[
+     \mathrm{Cent}_{\mathfrak{so}(9,1)_1}\bigl(\mathfrak{so}(3,1)_1\bigr) = \mathfrak{su}(4) \;\;(\dim 15,\;(0,15)), \qquad
+     \mathrm{Cent}_{\mathfrak{e}_{6(-26)}}\bigl(\mathfrak{so}(3,1)_1\bigr) = \mathfrak{su}(4) \oplus \mathfrak{so}(1,1) \;\;(\dim 16,\;(1,15)),
+     \]
+     \[
+     \mathrm{Cent}_{\mathfrak{so}(9,1)_1}\bigl(\mathfrak{su}(3)_c\bigr) = \mathfrak{so}(3,1)_1 \oplus \mathfrak{u}(1)_Y \;\;(\dim 7,\;(3,4)),
+     \]
+     leaving **no internal \(\mathfrak{su}(2)_L\) anywhere in \(\mathfrak{e}_{6(-26)}\)** and isolating unbroken \(\mathrm{U}(3) = (\mathrm{SU}(3)_c \times \mathrm{U}(1)_Y)/\mathbb{Z}_3\) (`dim 9`) as the exact 4D-Lorentz-commuting internal symmetry.
+
+---
+
+### 4.4 Exact observable-algebra superselection lattice and standing false controls (`FC1`–`FC3`)
+
+Every stabilizer \(\mathfrak{g} \subset \mathfrak{f}_4\) defines a Jordan-closed fixed-point observable subalgebra \(\mathfrak{h}_3(\mathbb{O})^{\mathfrak{g}}\) certified over exact \(\mathbb{Q}\):
+
+| Stabilizer \(\mathfrak{g} \subset \mathfrak{f}_4\) | \(\dim \mathfrak{g}\) | Fixed-point observable algebra \(\mathfrak{h}_3(\mathbb{O})^{\mathfrak{g}}\) | \(\dim\) | Jordan center \(\dim\) | Structure |
+|---|---:|---|---:|---:|---|
+| \(\mathfrak{f}_4\) | 52 | \(\mathbb{R} I_3\) | 1 | 1 | Trivial scalar |
+| \(\mathfrak{su}(3)_c \oplus \mathfrak{su}(3)_{\mathrm{ew}}\) | 16 | \(\mathbb{R} I_3\) | 1 | 1 | Trivial scalar |
+| \(\mathfrak{so}(9)_1\) | 36 | \(\mathbb{R} e_1 \oplus \mathbb{R}(e_2 + e_3) \cong \mathbb{R}^2\) | 2 | 2 | Classical bit |
+| \(\mathfrak{g}_{12} = \mathfrak{su}(3)_c \oplus \mathfrak{su}(2)_{\mathrm{ew}} \oplus \mathfrak{u}(1)_Y\) | 12 | \(\mathbb{R} e_1 \oplus \mathbb{R}(e_2 + e_3) \cong \mathbb{R}^2\) | 2 | 2 | Classical bit |
+| \(\mathfrak{so}(8) = \mathfrak{tri}(\mathbb{O})\) | 28 | \(\mathrm{span}\{e_1, e_2, e_3\} \cong \mathbb{R}^3\) | 3 | 3 | Classical Peirce 3-simplex |
+| \(\mathfrak{su}(3)_c \oplus \mathfrak{t}_{\mathrm{ew}}\) | 10 | \(\mathrm{span}\{e_1, e_2, e_3\} \cong \mathbb{R}^3\) | 3 | 3 | Classical Peirce 3-simplex |
+| \(\mathfrak{u}(3) = \mathfrak{su}(3)_c \oplus \mathfrak{u}(1)_Y\) | 9 | \(\mathbb{R} e_1 \oplus \mathfrak{h}_2(\mathbb{C}_{e_1})\) | 5 | **2** | **Classical-quantum superselection sum** (bit \(\oplus\) qubit/4D Minkowski) |
+| \(\mathfrak{g}_2\) | 14 | \(\mathfrak{h}_3(\mathbb{R})\) | 6 | 1 | Special real qutrit |
+| \(\mathfrak{su}(3)_c\) | 8 | \(\mathfrak{h}_3(\mathbb{C}_{e_1})\) | 9 | 1 | **Special complex qutrit** (Jordan op-commutant in \(\mathfrak{h}_3(\mathbb{O})\) is \(\mathbb{R} I_3\), dim 1) |
+
+**Standing false controls for Theorem 3:**
+- **FC1 — Split \(\mathfrak{h}_3(\mathbb{O}_s)\) (`eps = +1`):** Certified Leibniz derivations \(\mathfrak{f}_{4(4)}\) (`dim 52`, inertia `(28, 24)`) and \(\mathfrak{g}_{2(2)}\) (`dim 14`, `(8, 6)`). Fixing spacelike \(e_1\) (`e_1^2 = -1`) yields **non-compact color** \(\mathrm{Stab}_{\mathfrak{g}_{2(2)}}(e_1) = \mathfrak{su}(2, 1)\) (`(4, 4)`) and \(\mathrm{Stab}_{\mathfrak{f}_{4(4)}}(\mathfrak{h}_3(\mathbb{C}_{e_1})) = \mathfrak{su}(2, 1) \oplus \mathfrak{su}(3)\) (`(4, 12)`). Fixing timelike \(e_4\) (`e_4^2 = +1`, split-complex \(\mathbb{C}_s\)) yields \(\mathrm{Stab}_{\mathfrak{g}_{2(2)}}(e_4) = \mathfrak{sl}(3, \mathbb{R})\) (`(5, 3)`) and \(\mathrm{Stab}_{\mathfrak{f}_{4(4)}}(\mathfrak{h}_3(\mathbb{C}_s)) = \mathfrak{sl}(3, \mathbb{R}) \oplus \mathfrak{sl}(3, \mathbb{R})\) (`(10, 6)`).
+- **FC2 — Quaternionic \(\mathfrak{h}_3(\mathbb{H})\) (`dim 15`, \(\mathrm{Der} = \mathfrak{sp}(3)\) `dim 21`):** \(\mathrm{Stab}_{\mathfrak{sp}(3)}(\mathfrak{h}_3(\mathbb{C}_{e_1})) = \mathfrak{u}(3) = \mathfrak{su}(3) \oplus \mathfrak{u}(1)\) (`dim 9`, compact `(0, 9)`, center `1`, derived `8`) with restriction kernel \(\mathfrak{u}(1)\) (`dim 1`, **no \(\mathrm{SU}(3)_c\)** — \(J_{\mathrm{col}}\) is a genuine derivation here!) and irreducible `6`-dim skew-symmetric complement \(j \cdot \mathbb{C}_{e_1}^3\).
+- **FC3 — Complex \(\mathfrak{h}_3(\mathbb{C})\) (BGW's extra classical bit):** Once \(\mathrm{SU}(3)_c\)-invariance drops \(\mathfrak{h}_3(\mathbb{O})\) to special \(\mathfrak{h}_3(\mathbb{C}_{e_1})\), non-classical BGW composites exist: over exact \(\mathbb{Q}[i]\), the Jordan closure of \(\{(X \otimes Y, X \otimes Y^T)\}\) generates all `72` dimensions of \(\mathfrak{h}_3(\mathbb{C}) \widetilde{\otimes} \mathfrak{h}_2(\mathbb{C}) = \mathfrak{h}_6(\mathbb{C}) \oplus \mathfrak{h}_6(\mathbb{C})\) (`72 > 9 \times 4 = 36`), carrying both the exact `2`-dim central classical bit \(\mathbb{R}^2 = \mathrm{span}\{(I_6, 0), (0, I_6)\}\) and genuinely entangled states (Bell projector \(P_{\Phi^+}\) with rank-1 PSD inertia `(1, 0, 5)` and partial-transpose inertia `(3, 1, 2)`). Thus BGW's \(\mathbb{Z}_2\) classical bit (complex conjugation \(i_A = \pm i_B\), lifted to \(c = -1 \in W(G_2)\) on \(S^6\)) coexists with full entanglement in \(\mathfrak{h}_3(\mathbb{C})\), whereas \(\mathfrak{h}_3(\mathbb{O})\) remains strictly non-composable with any non-classical EJA.
+
+### 4.5 Machine verification ledger for Theorem 3
+
+`examples/src/classical-interface-selection.mjs` (`checkSu3ObservableAlgebraBoundary`, registered as Theorem 3 under `[W-0044]` in `examples/run.mjs`) verifies Parts A–E in 100% exact `BigInt` \(\mathbb{Q}\) and \(\mathbb{Q}[i]\) arithmetic (`2.1 s`).
+
+---
+
+## 5. Remaining Track 4A work (queued on this branch)
+
+- **Theorem 4 (Track 4A Consolidation, Failure-Mode-Split Blind Red-Leg Audit & `W-0044`):** Unified cross-check against `W-0022`, `W-0025`, `W-0026`, `W-0035`, `W-0036`, `W-0037`, `W-0040`, `W-0041`, `W-0042`, `W-0043`, authorship-blind red-leg audit (`reviews/classical-interface-selection-red-leg.md`), final wiki entry `wiki/entries/w-0044-classical-interface-and-selection.md`, and updates to `OPEN-PROBLEMS.md`, `wiki/INDEX.md`, `wiki/log.md`, `wiki/transcripts/`, and `epics/epic-4-rosetta-table.md`.
 
 ---
 
@@ -290,6 +395,10 @@ Across all four division algebras \(\mathbb{K}\) (`d = \dim_{\mathbb{R}} \mathbb
 - G. Aubrun, L. Lami, C. Palazuelos, M. Plávala (2021), *Entangleability of cones*, Geom. Funct. Anal. 31, 181–205, [arXiv:1911.09663](https://arxiv.org/pdf/1911.09663).
 - L. F. Alday, S. M. Chester, T. Hansen, D.-L. Zhong (2026), *AdS5 pure spinor measure*, [arXiv:2611.29622](https://arxiv.org/abs/2611.29622).
 - J. C. Baez (2002), *The Octonions*, Bull. Amer. Math. Soc. 39, 145–205, [arXiv:math/0105155](https://arxiv.org/abs/math/0105155).
+- J. C. Baez, P. Schwahn (2026), *The Standard Model Gauge Group from the Exceptional Jordan Algebra*, [arXiv:2606.15235](https://arxiv.org/pdf/2606.15235).
+- M. Dubois-Violette (2016), *Exceptional quantum geometry and particle physics*, Nucl. Phys. B 912, 426–449, [arXiv:1604.01247](https://arxiv.org/html/1604.01247v2).
+- I. Todorov, S. Drenska (2018), *Octonions, exceptional Jordan algebra, and the role of the group \(F_4\) in particle physics*, Adv. Appl. Clifford Algebras 28, 82, [arXiv:1805.06739](https://arxiv.org/pdf/1805.06739).
+- I. Todorov, M. Dubois-Violette (2018), *Deducing the symmetry of the Standard Model from the automorphism and structure groups of the exceptional Jordan algebra*, Int. J. Mod. Phys. A 33, 1850118, [arXiv:1806.09450](https://inspirehep.net/legacy/arxiv/1806.09450).
 - C. B. Chua (2003), *Relating homogeneous cones and positive definite cones via T-algebras*, SIAM J. Optim. 14(2), 500–506, [doi:10.1137/S1052623402406765](https://epubs.siam.org/doi/10.1137/S1052623402406765).
 - J. Faraut, A. Korányi (1994), *Analysis on Symmetric Cones*, Oxford University Press.
 - H. Hanche-Olsen, E. Størmer (1984), *Jordan Operator Algebras*, Pitman.
