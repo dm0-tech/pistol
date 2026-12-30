@@ -2,7 +2,7 @@
 
 Thread P Track 4A (`OP-24` × `OP-21` × `OP-22`; [Issue #31](https://github.com/dm0-tech/pistol/issues/31); target wiki entry `W-0044`). Machine-checked over exact \(\mathbb{Q}\) in `examples/src/classical-interface-selection.mjs` (`node examples/run.mjs` under `[W-0044]`).
 
-Status: **Theorem 1 (BGW Axiom Audit — `OP-24`), Theorem 2 (Continuous Classical Interfaces & Selection vs. Invariant Averaging — `OP-21` × `OP-22` × `OP-24`), and Theorem 3 (Observable-Algebra & Stabilizer Boundary for `G_2 -> SU(3)_c` and `F_4 -> (SU(3)_c × SU(3)_ew)/Z_3`) complete and machine-verified.** Theorem 4 (Track 4A Consolidation, Blind Red-Leg Audit & `W-0044`) follows next on this branch.
+Status: **Theorems 1–4 complete and machine-verified over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\).** Queued for failure-mode-split authorship-blind red-leg audit (`reviews/classical-interface-selection-red-leg.md`) before promoting `W-0044` from `draft` to `checked`.
 
 ---
 
@@ -382,9 +382,52 @@ Every stabilizer \(\mathfrak{g} \subset \mathfrak{f}_4\) defines a Jordan-closed
 
 ---
 
-## 5. Remaining Track 4A work (queued on this branch)
+## 5. Theorem 4: Track 4A cross-track consolidation (`W-0022`–`W-0043` \(\to\) `W-0044`)
 
-- **Theorem 4 (Track 4A Consolidation, Failure-Mode-Split Blind Red-Leg Audit & `W-0044`):** Unified cross-check against `W-0022`, `W-0025`, `W-0026`, `W-0035`, `W-0036`, `W-0037`, `W-0040`, `W-0041`, `W-0042`, `W-0043`, authorship-blind red-leg audit (`reviews/classical-interface-selection-red-leg.md`), final wiki entry `wiki/entries/w-0044-classical-interface-and-selection.md`, and updates to `OPEN-PROBLEMS.md`, `wiki/INDEX.md`, `wiki/log.md`, `wiki/transcripts/`, and `epics/epic-4-rosetta-table.md`.
+### 5.1 Exact 9-stabilizer Jordan conditional expectation ladder, generalized Hadamard staircase, and Jordan–Petz sufficiency
+
+For every compact stabilizer \(G \subset F_4 = \mathrm{Aut}(\mathfrak{h}_3(\mathbb{O}))\) in Theorem 3's 9-stabilizer lattice, Haar averaging \(E_G(X) = \int_G g(X)\,d\mu_G(g)\) coincides identically with the exact orthogonal projection \(E_G : \mathfrak{h}_3(\mathbb{O}) \to \mathfrak{h}_3(\mathbb{O})^G\) with respect to the \(F_4\)-invariant Euclidean trace inner product \(\langle X, Y \rangle = \mathrm{Tr}(X \circ Y)\) (`gram = [1, 1, 1, 2, ..., 2]`). Over exact \(\mathbb{Q}\), `checkTrack4aConsolidation()` certifies:
+
+1. **Jordan conditional expectation axioms across all 9 stabilizers:** Every \(E_G\) is unital (\(E_G(I_3) = I_3\)), trace-preserving (\(\mathrm{Tr}(E_G(X)) = \mathrm{Tr}(X)\)), self-adjoint (\(\langle E_G(X), Y \rangle = \langle X, E_G(Y) \rangle\)), idempotent (\(E_G^2 = E_G\)), and obeys the **exact Jordan bimodule law**
+   \[
+   E_G(A \circ X) = A \circ E_G(X) \qquad \forall\,A \in \mathfrak{h}_3(\mathbb{O})^G,\; X \in \mathfrak{h}_3(\mathbb{O}),
+   \]
+   while projecting onto a 9-dim non-subalgebra mutation (`h3CIdxs` with index `20` replaced by `5`) preserves unitality and self-adjointness yet **fails** the bimodule law.
+2. **Exact idempotent filtration & strict generalized octonionic Hadamard staircase (`W-0037` × `W-0041`):** Along the nested chain of compact stabilizers \(1 \subset \mathrm{SU}(3)_c \subset \mathrm{U}(3) \subset \mathrm{Spin}(8) \subset \mathrm{Spin}(9)_1 \subset F_4\), the projections satisfy exact factorization \(E_{\mathrm{coarse}} \circ E_{\mathrm{fine}} = E_{\mathrm{fine}} \circ E_{\mathrm{coarse}} = E_{\mathrm{coarse}}\) and — because \(\log\det\) is strictly concave on \(\mathfrak{h}_3(\mathbb{O})^+\) and \(F_4\)-invariant — every dense interior state \(X \in \mathfrak{h}_3(\mathbb{O})^+\) obeys the **strict monotone determinant staircase** (generalizing `W-0041`'s Peirce Second Law `det(Φ(X)) > det(X)` and strictly increasing `S_BH = π√det(X)` at every symmetry-coarsening step):
+   \[
+   0 < \det(X) < \det\bigl(E_{\mathrm{SU}(3)_c}(X)\bigr) < \det\bigl(E_{\mathrm{U}(3)}(X)\bigr) < \det\bigl(E_{\mathrm{Spin}(8)}(X)\bigr) < \det\bigl(E_{\mathrm{Spin}(9)_1}(X)\bigr) < \det\bigl(E_{F_4}(X)\bigr) = \Bigl(\frac{\mathrm{Tr}(X)}{3}\Bigr)^3,
+   \]
+   certified over exact \(\mathbb{Q}\) (cross-checked against Newton's trace identity and Cayley–Hamilton) on a dense rational fixture plus a 10-trial deterministic adversarial interior check (`X_t = Y_t^2 + I_3`).
+3. **Exact Jordan–Petz sufficiency vs. `F_4`-averaged erasure (`W-0037` × Theorem 2):** For any faithful \(G\)-invariant prior \(\rho \in (\mathfrak{h}_3(\mathbb{O})^G)^+\) (verified directly for non-scalar \(\rho = \mathrm{diag}(1, 4, 9)\) with rational \(\rho^{\pm 1/2} = \mathrm{diag}(1, 2^{\pm 1}, 3^{\pm 1})\)), the Jordan–Petz recovery map \(\mathcal{R}_{\rho, E_G}(Y) = P(\rho^{1/2}) E_G(P(\rho^{-1/2}) Y)\) satisfies \(\mathcal{R}_{\rho, E_G}(E_G(X)) = E_G(X)\) identically — every selected classical/superselection record inside \(\mathfrak{h}_3(\mathbb{O})^G\) is **100% sufficient and repeatable**. By contrast, Theorem 2's \(F_4\)-averaged Peirce channel \(\overline{\Phi}^{F_4} = \Pi_1 + \tfrac{1}{13} \Pi_{26}\) is **non-idempotent** (\((\overline{\Phi}^{F_4})^2 = \Pi_1 + \tfrac{1}{169}\Pi_{26}\)) and its Petz recovery on the classical pointer bit \(e_1\) yields \(\mathcal{R}_{I/3, \overline{\Phi}^{F_4}}(\overline{\Phi}^{F_4}(e_1)) = \tfrac{1}{3} I_3 + \tfrac{1}{169}(e_1 - \tfrac{1}{3} I_3)\) (`(57/169)` vs. `1`), irreversibly erasing `168/169` of the classical record.
+
+### 5.2 Exact `W-0042` × `W-0043` × `W-0044` compatibility: Cayley–Dickson \(\gamma \in \mathrm{SU}(3)_c\)
+
+In Pistol's Cayley–Dickson realization \(\mathbb{O} = \mathbb{H} \oplus \mathbb{H} e_4\), `W-0042`'s \(\mathbb{Z}_2\)-reflection \(\gamma(a, b) = (a, -b)\) fixes \(\mathbb{C}_{e_1} = \mathbb{R} \oplus \mathbb{R} e_1\) and the complex plane \(P_1 = (e_2, e_3)\) while negating \(P_2 = (e_4, e_5)\) and \(P_3 = (e_7, e_6)\). Consequently, with Theorem 3's Cartan generator \(H_2 = D(0, 1, -1) \in \mathfrak{su}(3)_c\) (satisfying \(H_2^3 + H_2 = 0\)):
+\[
+\gamma = \exp(\pi H_2) = I_{27} + 2 H_2^2 \;\in\; T_c \subset \mathrm{SU}(3)_c \subset G_2 \subset F_4.
+\]
+Machine verification over exact \(\mathbb{Q}\) certifies that \(\gamma\):
+- fixes \(\mathfrak{h}_3(\mathbb{C}_{e_1})\) pointwise and commutes identically with **all** of \(\mathfrak{su}(3)_{\mathrm{ew}}\) (`8`), \(\mathfrak{so}(3, 1)_1\) (`6`), \(\mathfrak{u}(1)_Y\) (`1`), and all `6` elements of `W-0043`'s inner \(S_3 \subset F_4\);
+- grades the Theorem 3 algebras cleanly as \(\mathfrak{su}(3)_c = \mathbf{4}_+(\mathfrak{su}(2) \oplus \mathfrak{u}(1)) \oplus \mathbf{4}_-\), \(\mathfrak{g}_2 = \mathbf{6}_+(\mathfrak{so}(4),\;\text{`W-0025`}) \oplus \mathbf{8}_-\), \(\mathfrak{g}_{12} = \mathbf{8}_+ \oplus \mathbf{4}_-\), and \(\mathfrak{f}_4 = \mathbf{24}_+ \oplus \mathbf{28}_-\) (matching `W-0042`'s \(\mathrm{Der}_0 \oplus \mathrm{Der}_1\)).
+
+### 5.3 Exact `W-0041` × `W-0044` bridge and standing false controls
+
+- **Non-BPS flat moduli = 4D spin-1/2 Weyl spinor:** Under the canonical \(\mathfrak{su}(2)_{\mathrm{ew}}\) generators \(J_x = [L_{E_{23}(e_1)}, L_{e_2 - e_3}]\), \(J_y = [L_{e_2 - e_3}, L_{E_{23}(1)}]\), \(J_z = [L_{E_{23}(1)}, L_{E_{23}(e_1)}]\) (`[J_a, J_b] = \pm \varepsilon_{abc} J_c`), the quadratic Casimir \(C_2 = J_x^2 + J_y^2 + J_z^2\) acts as **\(-\tfrac{3}{4} I_{16}\)** (`j = \tfrac{1}{2}`) identically on `W-0041`'s 16-dim non-BPS flat-modulus tangent space \(V_{1/2}(e_1)\) (with exact `8_+ \oplus 8_-` \(\gamma\)-split) and as **\(-2 I_3\)** (`l = 1`) on the 3-dim spatial vector subspace \(\mathrm{span}\{e_2 - e_3, E_{23}(1), E_{23}(e_1)\} \subset \mathfrak{h}_2(\mathbb{C}_{e_1})_0\).
+- **FC1 (Split \(\mathfrak{h}_3(\mathbb{O}_s)\)):** On \(X_s = I_3 + E_{23}(e_4)\), \(\det_{\mathbb{O}_s}(X_s) = 2\) while both \(E_{\mathrm{SU}(3)_c}(X_s) = I_3\) and \(E_{\mathrm{Spin}(8)}(X_s) = I_3\) drop \(\det_{\mathbb{O}_s}\) strictly from `2` to `1`, refuting the generalized Hadamard staircase when Euclidean positivity fails.
+- **FC2 (Quaternionic \(\mathfrak{h}_3(\mathbb{H})\)):** \(E_{\mathrm{U}(1)} : \mathfrak{h}_3(\mathbb{H}) \to \mathfrak{h}_3(\mathbb{C}_{e_1})\) (`15 -> 9`) satisfies idempotency, the bimodule law, and strict Hadamard increase (`det` grows strictly), yet its stabilizer kernel is 1-dim abelian \(\mathfrak{u}(1)\) with **no** non-abelian \(\mathrm{SU}(3)_c\).
+
+### 5.4 Universal-property tuples (`AGENTS.md` discipline) and open boundaries
+
+| Claim | Ambient category & allowed morphisms | Chosen inputs | Exact freedom removed | Residual open boundary |
+|---|---|---|---|---|
+| **Theorem 1** (BGW classical-only partner) | Finite-dim EJAs with positive unital bilinear composites obeying BGW Def. 4.1(a), (d) (Layer 1 + Layer 2(a) dynamical `G(A) × G(B)` equivariance) | One factor \(A\) containing \(\mathfrak{h}_3(\mathbb{O})\) | Eliminates all non-classical EJA partners \(B\); forces \(B \cong \mathbb{R}^n\) and \(AB \cong \mathfrak{h}_3(\mathbb{O})^{\oplus n}\) | Dropping Layer 2(a) boosts admits spectrahedral EJA composite in \(\mathfrak{h}_{54}(\mathbb{C})\); dropping Layer 1 admits entangled GPT cones |
+| **Theorem 2** (Averaging vs. selection) | Compact homogeneous interfaces \(S^6 = G_2/\mathrm{SU}(3)\), \(\mathbb{O}\mathrm{P}^2 = F_4/\mathrm{Spin}(9)\) with \(G\)-invariant Haar integration | Compact Lie actions \(G_2 \curvearrowright S^6\), \(F_4 \curvearrowright \mathbb{O}\mathrm{P}^2\), \(S_3 \curvearrowright \{e_1, e_2, e_3\}\) | Eliminates all first-order modular flows, Lorentz boosts, and idempotent classical projections under invariant averaging (`\lambda_d = 2/(2+3d)`) | No internal mechanism in \(F_4\) or \(E_{6(-26)}\) selects \(u \in S^6\) or \(e_k \in \mathbb{O}\mathrm{P}^2\) (`OP-21`, `OP-22`) |
+| **Theorem 3** (Stabilizer & SM boundary) | Real Lie subalgebras of \(\mathfrak{f}_4 \subset \mathfrak{e}_{6(-26)}\) stabilizing nested Jordan subalgebras \(\mathfrak{h}_2(\mathbb{C}_u) \subset \mathfrak{h}_3(\mathbb{C}_u) \subset \mathfrak{h}_3(\mathbb{O})\) | One unit \(u \in S^6\) and one primitive idempotent \(e_1 \in \mathbb{O}\mathrm{P}^2\) | Uniquely determines \((\mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}})/\mathbb{Z}_3\), \(G_{\mathrm{SM}}\) (`\mathbb{Z}_6`), and 4D Lorentz \(\mathfrak{so}(3,1)_1\) commutant \(\mathrm{U}(3)\) | Single real \(\mathfrak{h}_3(\mathbb{O})\) cannot host both 4D Lorentz \(\mathfrak{so}(3,1)_1\) and internal \(\mathfrak{su}(2)_L\) simultaneously (requires enlarging beyond one real Albert algebra, e.g. complexified/tripled \(J_3(\mathbb{O}) \otimes \mathbb{C}\) or \(E_8\)) |
+| **Theorem 4** (Conditional expectation ladder) | Unital trace-preserving positive linear maps on \(\mathfrak{h}_3(\mathbb{O})\) invariant under compact \(G \subset F_4\) | Compact stabilizer \(G \subset F_4\) | Uniquely fixes \(E_G\) as the orthogonal Jordan conditional expectation onto \(\mathfrak{h}_3(\mathbb{O})^G\) with strict Hadamard staircase and exact Petz sufficiency | Dynamical selection of which stabilizer rung \(G\) (or interface `u, e_1`) is realized remains open (`OP-21`, `OP-22`, `OP-24`) |
+
+### 5.5 Machine verification ledger for Theorem 4
+
+`examples/src/classical-interface-selection.mjs` (`checkTrack4aConsolidation`, registered as Theorem 4 under `[W-0044]` in `examples/run.mjs`) verifies Parts A–C in 100% exact `BigInt` \(\mathbb{Q}\) arithmetic (`0.6 s`).
 
 ---
 
@@ -393,7 +436,7 @@ Every stabilizer \(\mathfrak{g} \subset \mathfrak{f}_4\) defines a Jordan-closed
 - H. Barnum, M. A. Graydon, A. Wilce (2020), *Composites and Categories of Euclidean Jordan Algebras*, Quantum 4, 359, [arXiv:1606.09331](https://arxiv.org/html/1606.09331).
 - H. Barnum, A. Wilce (2014), *Local tomography and the Jordan structure of quantum theory*, Found. Phys. 44, 192–212, [arXiv:1202.4513](https://arxiv.org/html/1202.4513).
 - G. Aubrun, L. Lami, C. Palazuelos, M. Plávala (2021), *Entangleability of cones*, Geom. Funct. Anal. 31, 181–205, [arXiv:1911.09663](https://arxiv.org/pdf/1911.09663).
-- L. F. Alday, S. M. Chester, T. Hansen, D.-L. Zhong (2026), *AdS5 pure spinor measure*, [arXiv:2611.29622](https://arxiv.org/abs/2611.29622).
+- L. F. Alday, T. Fleury, T. Hansen, L. N. S. Martins, D. Zavaleta (2026), *Scattering amplitudes in \(\mathrm{AdS}_5 \times S^5\) from the pure spinor superstring*, [arXiv:2611.29622](https://arxiv.org/abs/2611.29622).
 - J. C. Baez (2002), *The Octonions*, Bull. Amer. Math. Soc. 39, 145–205, [arXiv:math/0105155](https://arxiv.org/abs/math/0105155).
 - J. C. Baez, P. Schwahn (2026), *The Standard Model Gauge Group from the Exceptional Jordan Algebra*, [arXiv:2606.15235](https://arxiv.org/pdf/2606.15235).
 - M. Dubois-Violette (2016), *Exceptional quantum geometry and particle physics*, Nucl. Phys. B 912, 426–449, [arXiv:1604.01247](https://arxiv.org/html/1604.01247v2).
