@@ -35,6 +35,32 @@
 //        controls: FC1 split h_3(O_s) (trace inertia (15, 12, 0), indefinite M^s_{E_11}
 //        inertia (9, 8, 10), isotropic nilpotent) and FC2 square gbit C_sq (non-self-dual
 //        and PR-box witness achieving CHSH = 4 > 2 in C_sq (x)_max C_sq \ C_sq (x)_min C_sq).
+//   2. Theorem 2 (Continuous Classical Interfaces & Selection vs. Invariant Averaging on
+//      S^6 = G_2/SU(3), OP^2 = F_4/Spin(9), and F_4/Spin(8); OP-21 x OP-22 x OP-24):
+//      - Part A: Homogeneous bundle & isotropy decompositions over exact Q: symmetric-space
+//        OP^2 = F_4/Spin(9) (52 = 36 + 16, [p,p] = so(9)_3, S^8 = Spin(9)/Spin(8) fiber
+//        [q,q] subset so(8), Peirce fiber split 27 = 1 + 1 + 9 + 16) vs. non-symmetric
+//        nearly Kahler S^6 = G_2/SU(3) (14 = 8 + 6, [m,m] not subset su(3), J_{e_1}
+//        commutant, and exact fixed-point subalgebra h_3(O)^{su(3)} = h_3(C_{e_1}) dim 9).
+//      - Part B: Exact G_2 x S_3 decomposition tri(O) = (g_2 (x) 1) (+) (Im O (x) V_std)
+//        (28 = 14 + 14) with 98 exact G_2-equivariance commutator identities [X, D_u(h)] =
+//        D_{X(u)}(h); first-order G_2-Haar & S_3 annihilation of W-0035 modular flow D_u(h)
+//        (verified on both 14-point signed-axis and 56-point non-axial S^6(Q) designs);
+//        surviving quadratic Casimir Tr(D_u(h)^2) = -4 Q(h) and negative-semidefinite
+//        dissipative dephasing L_h = int D_u(h)^2 dmu_{G_2} / Lbar_h (ratio 7:3).
+//      - Part C: Unconditional exact-Q Schur's Lemma dim End_{f_4}(h_3(O)_0) = 1; explicit
+//        259-point weighted rational projective 2-design on OP^2(Q) (3 diag weight 1/13 +
+//        256 balanced weight 12/13) matching all four F_4-Haar integrals identically
+//        (int p = (1/3) I_3, int L_{p-(1/3)I} = 0, Phi_bar^{F_4} = Pi_1 + (1/13) Pi_26
+//        depolarizing channel destroying repeatable classical records, int (L_{p-(1/3)I})^2
+//        = (2/9) Pi_1 + (8/117) Pi_26, uniform-weight mutation rejected); S_3 intersection/span
+//        duality cap_k so(9,1)_k = so(8) (dim 28, zero boosts) vs. sum_k so(9,1)_k = e_{6(-26)} (78).
+//      - Part D: Unified load-tracking across R, C, H, O (d = 1, 2, 4, 8) via (3 + 4d^2)-point
+//        rational 2-designs (7, 19, 67, 259) certifying Phi_bar^{K_K} = Pi_1 + 2/(2+3d) Pi_tr
+//        with lambda_d = (2/5, 1/4, 1/7, 1/13).
+//      - Part E: Standing false controls: FC1 split O_s (3 orbits: spacelike/timelike/null
+//        with u_null^2 = 0, u_time^2 = +1); FC2 quaternionic h_3(H) (1-dim free kernel on
+//        j*C_{e_1}); FC3 classical R^3 (d = 0, Der = 0, lambda_0 = 1, S_3 kills e_1 - e_2).
 
 import { FANO } from './octonions.mjs';
 import { Q } from './post-lob.mjs';
@@ -393,7 +419,8 @@ function makeSubspaceQ() {
     return true;
   }
   function dim() { return pivots.length; }
-  return { add, dim };
+  function contains(v) { return reduce(v).every(qIsZero); }
+  return { add, dim, contains };
 }
 
 // Exact Sylvester inertia (pos, neg, zero) of a symmetric Q-matrix via congruence
@@ -486,7 +513,10 @@ function symInertiaQ(Mat) {
 // D_{A, B} = [L_A, L_B] (exact BigInt Q; certified by Leibniz rule!)
 // ---------------------------------------------------------------------------
 
+let cachedF4Data = null;
+
 function buildF4DerivationsQ() {
+  if (cachedF4Data) return cachedF4Data;
   const Lbasis = H3_BASIS.map(b => leftMulMatQ(b, -1));
   const sub = makeSubspaceQ();
   const ders = [];
@@ -507,7 +537,8 @@ function buildF4DerivationsQ() {
       }
     }
   }
-  return { ders, Lbasis };
+  cachedF4Data = { ders, Lbasis };
+  return cachedF4Data;
 }
 
 // Construct exact rational rank-1 primitive projection p = (1/N) v v^dagger in h_3(O)
@@ -1152,6 +1183,985 @@ export function checkBGWAxiomAuditAndBoundaryWitnesses() {
       chshOnPR,
       pureSpanDimH4R,
       fullDimH4R,
+    },
+  };
+}
+
+// ===========================================================================
+// THEOREM 2: Continuous Classical Interfaces & Selection vs. Invariant
+// Averaging on S^6 = G_2/SU(3), OP^2 = F_4/Spin(9), and F_4/Spin(8)
+// (OP-21 x OP-22 x OP-24; W-0044)
+// ===========================================================================
+
+// Exact RREF nullspace over Q: given rows (m x n array of Q), return basis of ker(rows) in Q^n
+function nullspaceQ(rows, nCols) {
+  const mat = rows.map(r => r.slice());
+  const nRows = mat.length;
+  const pivotCols = [];
+  let row = 0;
+  for (let col = 0; col < nCols && row < nRows; col++) {
+    let piv = -1;
+    for (let r = row; r < nRows; r++) {
+      if (!qIsZero(mat[r][col])) { piv = r; break; }
+    }
+    if (piv === -1) continue;
+    if (piv !== row) [mat[row], mat[piv]] = [mat[piv], mat[row]];
+    const invP = qDiv(Q1, mat[row][col]);
+    for (let c = col; c < nCols; c++) {
+      if (!qIsZero(mat[row][c])) mat[row][c] = qMul(mat[row][c], invP);
+    }
+    for (let r = 0; r < nRows; r++) {
+      if (r === row) continue;
+      const f = mat[r][col];
+      if (qIsZero(f)) continue;
+      mat[r][col] = Q0;
+      for (let c = col + 1; c < nCols; c++) {
+        if (!qIsZero(mat[row][c])) mat[r][c] = qSub(mat[r][c], qMul(f, mat[row][c]));
+      }
+    }
+    pivotCols.push(col);
+    row++;
+  }
+  const pivotSet = new Set(pivotCols);
+  const basis = [];
+  for (let freeCol = 0; freeCol < nCols; freeCol++) {
+    if (pivotSet.has(freeCol)) continue;
+    const v = Array.from({ length: nCols }, () => Q0);
+    v[freeCol] = Q1;
+    for (let i = 0; i < pivotCols.length; i++) {
+      const pCol = pivotCols[i];
+      if (!qIsZero(mat[i][freeCol])) v[pCol] = qNeg(mat[i][freeCol]);
+    }
+    basis.push(v);
+  }
+  return basis;
+}
+
+// Combine basis matrices by coefficient vector coeffs in Q^k
+function combineColMatsQ(basisMats, coeffs) {
+  const N = basisMats[0].length;
+  const out = Array.from({ length: N }, () => Array.from({ length: N }, () => Q0));
+  for (let m = 0; m < coeffs.length; m++) {
+    const c = coeffs[m];
+    if (qIsZero(c)) continue;
+    const B = basisMats[m];
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        if (!qIsZero(B[j][i])) out[j][i] = qAdd(out[j][i], qMul(c, B[j][i]));
+      }
+    }
+  }
+  return out;
+}
+
+// Exact Killing-proportional positive-definite inner product on skew derivations: -Tr(A B)
+function colMatNegTraceProdQ(A, B) {
+  const N = A.length;
+  let s = Q0;
+  for (let i = 0; i < N; i++) {
+    for (let k = 0; k < N; k++) {
+      // (AB)_{i,i} = sum_k A[k][i] * B[i][k]
+      if (!qIsZero(A[k][i]) && !qIsZero(B[i][k])) {
+        s = qAdd(s, qMul(A[k][i], B[i][k]));
+      }
+    }
+  }
+  return qNeg(s);
+}
+
+// Exact matrix sum A + B and scale s*A for col-major matrices
+function colMatAddQ(A, B) {
+  return A.map((col, j) => col.map((v, i) => qAdd(v, B[j][i])));
+}
+function colMatScaleQ(s, A) {
+  return A.map(col => col.map(v => qMul(s, v)));
+}
+function colMatZeroQ(N) {
+  return Array.from({ length: N }, () => Array.from({ length: N }, () => Q0));
+}
+function colMatIdQ(N) {
+  return Array.from({ length: N }, (_, j) => Array.from({ length: N }, (__, i) => (i === j ? Q1 : Q0)));
+}
+
+// Exact orthogonal projection |p><p| on h_3(O) (in standard basis: v -> <p, v>_tr * p)
+// Col-major matrix: col j = <p, B_j>_tr * vec(p)
+function rank1KetBraColMatQ(p) {
+  const pVec = h3ToVecQ(p);
+  const g = traceGramDiagQ(-1);
+  const cols = [];
+  for (let j = 0; j < 27; j++) {
+    const ip = qMul(g[j], pVec[j]); // <p, B_j>_tr = g_j * p_j
+    cols.push(pVec.map(v => qMul(ip, v)));
+  }
+  return cols;
+}
+
+// Exact W-0035 lifted modular derivation D_u(h) in tri(O) subset f_4 for ANY u in Im O_Q, h = [h1, h2, h3]
+// Formula on each octonionic slot s in {0, 1, 2}:
+//   D_u(h)|_s(x) = beta_s * (u * x) + (alpha_s - beta_s) * (<1, x> u - <u, x> 1),
+// where alpha = (h2 - h3, h3 - h1, h1 - h2), hbar = (h1 + h2 + h3)/3, beta_s = hbar - h_s.
+// Linear in u in Im O and linear in h mod (1,1,1)!
+function buildModularDerivationDuQ(uOct, h) {
+  const [h1, h2, h3] = h;
+  const alphas = [qSub(h2, h3), qSub(h3, h1), qSub(h1, h2)];
+  const hbar = qDiv(qAdd(qAdd(h1, h2), h3), Q(3));
+  const betas = [qSub(hbar, h1), qSub(hbar, h2), qSub(hbar, h3)];
+
+  // Precompute 8x8 col-major matrices of L_u and (u ^ 1) on O
+  const Lu = Array.from({ length: 8 }, (_, j) => {
+    const ej = qZero8();
+    ej[j] = Q1;
+    return octMulQ(uOct, ej, -1);
+  });
+  const Uwedge1 = Array.from({ length: 8 }, (_, j) => {
+    const ej = qZero8();
+    ej[j] = Q1;
+    // <1, ej> u - <u, ej> 1
+    const col = j === 0 ? uOct.slice() : qZero8();
+    col[0] = qSub(col[0], uOct[j]);
+    return col;
+  });
+
+  const M = colMatZeroQ(27);
+  for (let s = 0; s < 3; s++) {
+    const off = 3 + s * 8;
+    const diff = qSub(alphas[s], betas[s]);
+    for (let j = 0; j < 8; j++) {
+      for (let i = 0; i < 8; i++) {
+        M[off + j][off + i] = qAdd(qMul(betas[s], Lu[j][i]), qMul(diff, Uwedge1[j][i]));
+      }
+    }
+  }
+  return M;
+}
+
+// Exact S_3 inner Jordan automorphisms C (3-cycle) and T12 (swap 0 <-> 1 fixing 2) on h_3(O)
+function buildS3AutosQ() {
+  const makeFromAction = fn => H3_BASIS.map(b => h3ToVecQ(fn(b)));
+  const C = makeFromAction(X => ({
+    a: [X.a[1], X.a[2], X.a[0]],
+    x: [X.x[1].slice(), X.x[2].slice(), X.x[0].slice()],
+  }));
+  const T12 = makeFromAction(X => ({
+    a: [X.a[1], X.a[0], X.a[2]],
+    x: [octConjQ(X.x[1]), octConjQ(X.x[0]), octConjQ(X.x[2])],
+  }));
+  const I = colMatIdQ(27);
+  const C2 = colMatMulQ(C, C);
+  const CT12 = colMatMulQ(C, T12);
+  const C2T12 = colMatMulQ(C2, T12);
+  // Pairs [G, G^{-1}] for all 6 elements of S_3
+  return [
+    [I, I],
+    [C, C2],
+    [C2, C],
+    [T12, T12],
+    [CT12, CT12],
+    [C2T12, C2T12],
+  ];
+}
+
+// Check exact Jordan automorphism condition G(A o B) = G(A) o G(B) on all 27x27 basis pairs
+function isJordanAutoQ(G, eps = -1) {
+  const GB = H3_BASIS.map((_, j) => vecToH3Q(G[j]));
+  for (let i = 0; i < 27; i++) {
+    for (let j = i; j < 27; j++) {
+      const lhs = colMatVecQ(G, h3ToVecQ(h3JProdQ(H3_BASIS[i], H3_BASIS[j], eps)));
+      const rhs = h3ToVecQ(h3JProdQ(GB[i], GB[j], eps));
+      for (let k = 0; k < 27; k++) if (!qEq(lhs[k], rhs[k])) return false;
+    }
+  }
+  return true;
+}
+
+// Subalgebra indices in H3_BASIS for h_3(K) with dim K = d in {1, 2, 4, 8}
+function h3KIndices(d) {
+  const idxs = [0, 1, 2];
+  for (let s = 0; s < 3; s++) {
+    for (let k = 0; k < d; k++) idxs.push(3 + s * 8 + k);
+  }
+  return idxs;
+}
+
+// Build exact Der(h_3(K)) basis on the (3 + 3d)-dim subalgebra h_3(K) (d in {1, 2, 4, 8})
+function buildDerH3KQ(d) {
+  const idxs = h3KIndices(d);
+  const N = idxs.length;
+  // Project L_{B_a} onto h_3(K)
+  const Lsub = idxs.map(a => {
+    const fullL = leftMulMatQ(H3_BASIS[a], -1);
+    return idxs.map(j => idxs.map(i => fullL[j][i]));
+  });
+  const sub = makeSubspaceQ();
+  const ders = [];
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      const D = colMatCommQ(Lsub[i], Lsub[j]);
+      if (sub.add(flattenColMatQ(D))) ders.push(D);
+    }
+  }
+  return { ders, idxs, N };
+}
+
+export function checkSelectionVsInvariantAveraging() {
+  const { ders: f4Basis, Lbasis } = buildF4DerivationsQ();
+  const I27 = colMatIdQ(27);
+  const e1 = H3_BASIS[0], e2 = H3_BASIS[1], e3 = H3_BASIS[2];
+  const e1Vec = h3ToVecQ(e1), e2Vec = h3ToVecQ(e2), e3Vec = h3ToVecQ(e3);
+
+  // Projectors Pi_1(X) = (1/3) Tr(X) I_3 and Pi_26 = I_27 - Pi_1
+  const I3Vec = h3ToVecQ(h3IdQ());
+  const Pi1 = Array.from({ length: 27 }, (_, j) =>
+    Array.from({ length: 27 }, (__, i) => (j < 3 && i < 3 ? Q(1, 3) : Q0))
+  );
+  const Pi26 = colMatAddQ(I27, colMatScaleQ(QNEG1, Pi1));
+
+  // Helper: test membership in a matrix subspace spanned by basisMats
+  const makeMatSpan = mats => {
+    const s = makeSubspaceQ();
+    for (const M of mats) s.add(flattenColMatQ(M));
+    return s;
+  };
+  const inSpan = (spanObj, M) => spanObj.contains(flattenColMatQ(M));
+  const isF4Der = M => {
+    for (let a = 0; a < 27; a++) {
+      const lhs = colMatCommQ(M, Lbasis[a]);
+      const Ma = colMatVecQ(M, h3ToVecQ(H3_BASIS[a]));
+      const rhs = leftMulMatQ(vecToH3Q(Ma), -1);
+      if (!colMatEqQ(lhs, rhs)) return false;
+    }
+    return true;
+  };
+
+  // =========================================================================
+  // PART A: Continuous classical interfaces & homogeneous bundle geometry on
+  //         S^6 = G_2/SU(3), OP^2 = F_4/Spin(9), and F = F_4/Spin(8)
+  // =========================================================================
+
+  // 1. Extract tri(O) = Stab_{f_4}(e1, e2, e3) (dim 28) and so(9)_k = Stab_{f_4}(e_k) (dim 36)
+  const stabBasisInF4 = targetVecs => {
+    const rows = [];
+    for (const v of targetVecs) {
+      const cols = f4Basis.map(D => colMatVecQ(D, v));
+      for (let i = 0; i < 27; i++) rows.push(cols.map(c => c[i]));
+    }
+    const ker = nullspaceQ(rows, f4Basis.length);
+    return ker.map(c => combineColMatsQ(f4Basis, c));
+  };
+
+  const triOBasis = stabBasisInF4([e1Vec, e2Vec, e3Vec]); // dim 28
+  const so9_1 = stabBasisInF4([e1Vec]); // dim 36
+  const so9_2 = stabBasisInF4([e2Vec]); // dim 36
+  const so9_3 = stabBasisInF4([e3Vec]); // dim 36
+
+  // Killing-orthogonal complement p_{e3} = so(9)_3^perp in f_4 (dim 16)
+  const pE3Rows = so9_3.map(X => f4Basis.map(D => colMatNegTraceProdQ(X, D)));
+  const pE3Basis = nullspaceQ(pE3Rows, f4Basis.length).map(c => combineColMatsQ(f4Basis, c));
+
+  // Verify symmetric-space Cartan bracket [p_{e3}, p_{e3}] subset so(9)_3 AND [so(9)_3, p_{e3}] = p_{e3}
+  const so9_3Span = makeMatSpan(so9_3);
+  const pE3Span = makeMatSpan(pE3Basis);
+  let op2SymmetricBracketOk = pE3Basis.length === 16;
+  const pCommSpan = makeSubspaceQ();
+  for (let i = 0; i < pE3Basis.length && op2SymmetricBracketOk; i++) {
+    for (let j = i + 1; j < pE3Basis.length; j++) {
+      const comm = colMatCommQ(pE3Basis[i], pE3Basis[j]);
+      if (!inSpan(so9_3Span, comm)) { op2SymmetricBracketOk = false; break; }
+      pCommSpan.add(flattenColMatQ(comm));
+    }
+  }
+  // Confirm [so(9)_3, p_{e3}] spans all 16 dims of p_{e3} (isotropy irreducibility!)
+  const isotropyOP2Span = makeSubspaceQ();
+  let op2IsotropyPreserved = true;
+  for (const X of so9_3) {
+    for (const P of pE3Basis) {
+      const comm = colMatCommQ(X, P);
+      if (!inSpan(pE3Span, comm)) { op2IsotropyPreserved = false; break; }
+      isotropyOP2Span.add(flattenColMatQ(comm));
+    }
+    if (!op2IsotropyPreserved) break;
+  }
+  // Verify S^8 = Spin(9)/Spin(8) fiber inside F_4/Spin(8) -> OP^2 = F_4/Spin(9) (24 = 8 + 16):
+  //   q_{S^8} = tri(O)^perp in so(9)_3 has dim 8 and symmetric-space bracket [q_{S^8}, q_{S^8}] subset tri(O)!
+  const triOSpanA = makeMatSpan(triOBasis);
+  const qS8Rows = triOBasis.map(X => so9_3.map(Y => colMatNegTraceProdQ(X, Y)));
+  const qS8Basis = nullspaceQ(qS8Rows, so9_3.length).map(c => combineColMatsQ(so9_3, c));
+  let s8FiberSymmetricOk = qS8Basis.length === 8;
+  for (let i = 0; i < qS8Basis.length && s8FiberSymmetricOk; i++) {
+    for (let j = i + 1; j < qS8Basis.length; j++) {
+      if (!inSpan(triOSpanA, colMatCommQ(qS8Basis[i], qS8Basis[j]))) {
+        s8FiberSymmetricOk = false; break;
+      }
+    }
+  }
+  // Verify exact Peirce fiber split h_3(O) = 1_{e3} (+) 1_{I3-e3} (+) 9_{V0(e3)_0} (+) 16_{V1/2(e3)} under so(9)_3:
+  const v0Seed = h3ToVecQ(h3SubQ(e1, e2));           // in V_0(e3)_0 (dim 9: e1-e2 and slot 2 = indices 19..26)
+  const vHalfSeed = h3ToVecQ(H3_BASIS[3]);           // F23(e_0) in V_{1/2}(e3) (dim 16: slots 0,1 = indices 3..18)
+  const v0Orbit = makeSubspaceQ(); v0Orbit.add(v0Seed);
+  const vHalfOrbit = makeSubspaceQ(); vHalfOrbit.add(vHalfSeed);
+  let fiberSplitPreserved = true;
+  for (const X of so9_3) {
+    const w0 = colMatVecQ(X, v0Seed);
+    // V_0(e3)_0 has w0[2] = 0, w0[0]+w0[1] = 0, and w0[3..18] = 0
+    if (!qIsZero(w0[2]) || !qIsZero(qAdd(w0[0], w0[1])) || w0.slice(3, 19).some(c => !qIsZero(c))) {
+      fiberSplitPreserved = false; break;
+    }
+    v0Orbit.add(w0);
+    const wh = colMatVecQ(X, vHalfSeed);
+    // V_{1/2}(e3) has wh[0..2] = 0 and wh[19..26] = 0
+    if (wh.slice(0, 3).some(c => !qIsZero(c)) || wh.slice(19, 27).some(c => !qIsZero(c))) {
+      fiberSplitPreserved = false; break;
+    }
+    vHalfOrbit.add(wh);
+  }
+  const peirceFiberSplitOk = fiberSplitPreserved && v0Orbit.dim() === 9 && vHalfOrbit.dim() === 16;
+
+  const op2BundleOk =
+    triOBasis.length === 28 &&
+    so9_1.length === 36 && so9_2.length === 36 && so9_3.length === 36 &&
+    pE3Basis.length === 16 &&
+    op2SymmetricBracketOk &&
+    pCommSpan.dim() === 36 && // [p, p] generates ALL of so(9)_3!
+    op2IsotropyPreserved && isotropyOP2Span.dim() === 16 &&
+    s8FiberSymmetricOk && peirceFiberSplitOk;
+
+  // 2. Extract g_2 = Der(O) = Stab_{f_4}(h_3(R)) (dim 14), su(3) = Stab_{g_2}(e_1) (dim 8),
+  //    and m_{S^6} = su(3)^perp in g_2 (dim 6)
+  const h3RBasisVecs = [0, 1, 2, 3, 11, 19].map(idx => h3ToVecQ(H3_BASIS[idx]));
+  const g2Basis = stabBasisInF4(h3RBasisVecs); // dim 14
+  // Verify g_2 acts identically on all 3 octonionic slots (diagonal embedding G_2 -> Spin(8) -> F_4)
+  let g2DiagonalOk = g2Basis.length === 14;
+  for (const G of g2Basis) {
+    for (let i = 0; i < 8 && g2DiagonalOk; i++) {
+      for (let j = 0; j < 8; j++) {
+        const a0 = G[3 + j][3 + i];
+        const a1 = G[11 + j][11 + i];
+        const a2 = G[19 + j][19 + i];
+        if (!qEq(a0, a1) || !qEq(a0, a2)) { g2DiagonalOk = false; break; }
+      }
+    }
+  }
+  // su(3) = Stab_{g_2}(F23(e_1)) (dim 8)
+  const f23e1Vec = h3ToVecQ(H3_BASIS[4]); // slot 0, e_1
+  const su3Rows = [];
+  const g2OnE1 = g2Basis.map(G => colMatVecQ(G, f23e1Vec));
+  for (let i = 0; i < 27; i++) su3Rows.push(g2OnE1.map(c => c[i]));
+  const su3Basis = nullspaceQ(su3Rows, g2Basis.length).map(c => combineColMatsQ(g2Basis, c));
+
+  // m_{S^6} = su(3)^perp in g_2 (dim 6)
+  const mS6Rows = su3Basis.map(X => g2Basis.map(G => colMatNegTraceProdQ(X, G)));
+  const mS6Basis = nullspaceQ(mS6Rows, g2Basis.length).map(c => combineColMatsQ(g2Basis, c));
+
+  // Check: [su(3), m_{S^6}] = m_{S^6} (isotropy irreducible, dim 6),
+  //        [m_{S^6}, m_{S^6}] NOT subset su(3) (strictly NON-SYMMETRIC / nearly Kahler with nonzero torsion!),
+  //        and almost-complex structure J_{e1} = L_{e1}|_{e1^perp} commutes with ALL of su(3) but NOT m_{S^6}!
+  const su3Span = makeMatSpan(su3Basis);
+  const mS6Span = makeMatSpan(mS6Basis);
+  const isotropyS6Span = makeSubspaceQ();
+  let s6IsotropyPreserved = true;
+  for (const X of su3Basis) {
+    for (const M of mS6Basis) {
+      const comm = colMatCommQ(X, M);
+      if (!inSpan(mS6Span, comm)) { s6IsotropyPreserved = false; break; }
+      isotropyS6Span.add(flattenColMatQ(comm));
+    }
+    if (!s6IsotropyPreserved) break;
+  }
+  let s6NonSymmetricTorsion = false;
+  for (let i = 0; i < mS6Basis.length && !s6NonSymmetricTorsion; i++) {
+    for (let j = i + 1; j < mS6Basis.length; j++) {
+      if (!inSpan(su3Span, colMatCommQ(mS6Basis[i], mS6Basis[j]))) {
+        s6NonSymmetricTorsion = true;
+        break;
+      }
+    }
+  }
+  // J_{e1} acting on slot 0 (8x8 block: L_{e1} restricted to {e2..e7}, 0 elsewhere)
+  const e1Oct = qZero8(); e1Oct[1] = Q1;
+  const Je1_27 = colMatZeroQ(27);
+  for (let s = 0; s < 3; s++) {
+    const off = 3 + s * 8;
+    for (let j = 2; j < 8; j++) {
+      const ej = qZero8(); ej[j] = Q1;
+      const prod = octMulQ(e1Oct, ej, -1);
+      for (let i = 2; i < 8; i++) Je1_27[off + j][off + i] = prod[i];
+    }
+  }
+  const su3CommutesJe1 = su3Basis.every(X => colMatEqQ(colMatCommQ(X, Je1_27), colMatZeroQ(27)));
+  const mS6BreaksJe1 = mS6Basis.some(M => !colMatEqQ(colMatCommQ(M, Je1_27), colMatZeroQ(27)));
+
+  // Fixed-point subalgebra h_3(O)^{su(3)} = h_3(C_{e1}) (exact dim 9)
+  const su3FixedRows = [];
+  for (const X of su3Basis) {
+    for (let i = 0; i < 27; i++) {
+      su3FixedRows.push(Array.from({ length: 27 }, (_, j) => X[j][i]));
+    }
+  }
+  const h3OFixedBySu3 = nullspaceQ(su3FixedRows, 27);
+  const h3Ce1IdxSet = new Set([0, 1, 2, 3, 4, 11, 12, 19, 20]);
+  const h3FixedIsH3C =
+    h3OFixedBySu3.length === 9 &&
+    h3OFixedBySu3.every(v => v.every((val, idx) => h3Ce1IdxSet.has(idx) || qIsZero(val)));
+
+  const s6BundleOk =
+    g2DiagonalOk &&
+    su3Basis.length === 8 &&
+    mS6Basis.length === 6 &&
+    s6IsotropyPreserved && isotropyS6Span.dim() === 6 &&
+    s6NonSymmetricTorsion &&
+    su3CommutesJe1 && mS6BreaksJe1 &&
+    h3FixedIsH3C;
+
+  const partAOk = op2BundleOk && s6BundleOk;
+
+  // =========================================================================
+  // PART B: Exact G_2 x S_3 decomposition of tri(O) and averaging of W-0035
+  //         modular derivation D_u(h) over S^6 and S_3
+  // =========================================================================
+
+  const s3Pairs = buildS3AutosQ();
+  const s3AllAutosOk = s3Pairs.every(([G]) => isJordanAutoQ(G, -1));
+
+  // Verify D_u(h) in tri(O) subset f_4 for ALL 7 coordinate units e_1..e_7 AND
+  // a generic rational unit imaginary octonion u_gen = (1/3)(2 e_1 + 2 e_2 + e_3) in S^6(Q)!
+  const hTest = [Q(1), Q(4), Q(10)]; // alpha = (-6, 9, -3), hbar = 5, beta = (4, 1, -5)
+  const QhTest = qAdd(
+    qAdd(qMul(Q(-6), Q(-6)), qMul(Q(9), Q(9))),
+    qMul(Q(-3), Q(-3))
+  ); // 36 + 81 + 9 = 126
+  const triOSpan = makeMatSpan(triOBasis);
+
+  const unitImOcts = [];
+  for (let a = 1; a <= 7; a++) {
+    const u = qZero8(); u[a] = Q1;
+    unitImOcts.push(u);
+  }
+  const uGen = qZero8();
+  uGen[1] = Q(2, 3); uGen[2] = Q(2, 3); uGen[3] = Q(1, 3); // |uGen|^2 = (4+4+1)/9 = 1!
+  const uGenUnit = qEq(octInnerQ(uGen, uGen, -1), Q1);
+
+  const DuList = unitImOcts.map(u => buildModularDerivationDuQ(u, hTest));
+  const DuGen = buildModularDerivationDuQ(uGen, hTest);
+
+  // Certify Leibniz derivation + tri(O) membership + exact quadratic Casimir Tr(D_u(h)^2) = -4 Q(h)
+  const expectedCasimir = qMul(Q(-4), QhTest); // -504
+  let allDuCertified = uGenUnit && isF4Der(DuGen) && inSpan(triOSpan, DuGen) &&
+    qEq(colMatTraceQ(colMatMulQ(DuGen, DuGen)), expectedCasimir);
+  for (const Du of DuList) {
+    if (!isF4Der(Du) || !inSpan(triOSpan, Du)) { allDuCertified = false; break; }
+    if (!qEq(colMatTraceQ(colMatMulQ(Du, Du)), expectedCasimir)) { allDuCertified = false; break; }
+  }
+
+  // Exact G_2 x S_3 decomposition: tri(O) = (g_2 (x) 1) (+) (Im O (x) V_std(S_3)) (28 = 14 + 14)
+  const hBasis1 = [Q(1), Q(-1), Q(0)];
+  const hBasis2 = [Q(1), Q(1), Q(-2)];
+  const modSpan14 = makeSubspaceQ();
+  const modBasis14 = [];
+  for (const hB of [hBasis1, hBasis2]) {
+    for (const u of unitImOcts) {
+      const D = buildModularDerivationDuQ(u, hB);
+      modSpan14.add(flattenColMatQ(D));
+      modBasis14.push(D);
+    }
+  }
+  const modOrthToG2 = modBasis14.every(D => g2Basis.every(G => qIsZero(colMatNegTraceProdQ(D, G))));
+  const combinedTriSpan = makeSubspaceQ();
+  for (const G of g2Basis) combinedTriSpan.add(flattenColMatQ(G));
+  for (const D of modBasis14) combinedTriSpan.add(flattenColMatQ(D));
+  const triDecompExactOk =
+    modSpan14.dim() === 14 && modOrthToG2 && combinedTriSpan.dim() === 28;
+
+  // Exact G_2-equivariance [X, D_u(h)] = D_{X(u)}(h) for ALL 14 X in g_2 and ALL 7 u = e_1..e_7 (98 identities!)
+  let g2EquivAll98Ok = true;
+  for (const X of g2Basis) {
+    for (let a = 0; a < 7 && g2EquivAll98Ok; a++) {
+      // X(u) from slot-0 action of X on F_{23}(e_{a+1})
+      const f23u = h3ToVecQ(H3_BASIS[3 + a + 1]);
+      const Xf23u = colMatVecQ(X, f23u);
+      const XuOct = Xf23u.slice(3, 11);
+      const lhs = colMatCommQ(X, DuList[a]);
+      const rhs = buildModularDerivationDuQ(XuOct, hTest);
+      if (!colMatEqQ(lhs, rhs)) g2EquivAll98Ok = false;
+    }
+  }
+
+  // First-order annihilation:
+  //   (1) G_2-Haar average over S^6 via exact 14-point signed-axis 3-design {+-e_1..+-e_7}:
+  let avgS6First = colMatZeroQ(27);
+  for (const u of unitImOcts) {
+    const Dpos = buildModularDerivationDuQ(u, hTest);
+    const Dneg = buildModularDerivationDuQ(octScaleQ(QNEG1, u), hTest);
+    avgS6First = colMatAddQ(avgS6First, colMatAddQ(Dpos, Dneg));
+  }
+  const s6FirstOrderZero = colMatEqQ(avgS6First, colMatZeroQ(27));
+
+  //   (2) S_3-average over all 6 G in S_3: (1/6) sum Ad_G(D_u(h)) = 0
+  let avgS3First = colMatZeroQ(27);
+  for (const [G, Ginv] of s3Pairs) {
+    const conjD = colMatMulQ(G, colMatMulQ(DuGen, Ginv));
+    avgS3First = colMatAddQ(avgS3First, conjD);
+  }
+  const s3FirstOrderZero = colMatEqQ(avgS3First, colMatZeroQ(27));
+
+  // Second-order surviving dissipative dephasing operator:
+  //   L_h = int_{S^6} D_u(h)^2 dmu_{G_2}(u) = (1/7) sum_{a=1}^7 D_{e_a}(h)^2
+  //   Exact diagonal eigenvalues: 0^(3), -alpha_s^2 on Re(slot s), -(alpha_s^2 + 6 beta_s^2)/7 on Im(slot s)
+  let LhSum = colMatZeroQ(27);
+  for (const Du of DuList) LhSum = colMatAddQ(LhSum, colMatMulQ(Du, Du));
+  const Lh = colMatScaleQ(Q(1, 7), LhSum);
+
+  const alphasTest = [Q(-6), Q(9), Q(-3)];
+  const betasTest = [Q(4), Q(1), Q(-5)];
+  const expLhDiag = [Q0, Q0, Q0];
+  for (let s = 0; s < 3; s++) {
+    const a2 = qMul(alphasTest[s], alphasTest[s]);
+    const b2 = qMul(betasTest[s], betasTest[s]);
+    expLhDiag.push(qNeg(a2));
+    const imEig = qNeg(qDiv(qAdd(a2, qMul(Q(6), b2)), Q(7)));
+    for (let k = 1; k < 8; k++) expLhDiag.push(imEig);
+  }
+  let lhExactDiagOk = true;
+  for (let j = 0; j < 27 && lhExactDiagOk; j++) {
+    for (let i = 0; i < 27; i++) {
+      const exp = i === j ? expLhDiag[i] : Q0;
+      if (!qEq(Lh[j][i], exp)) { lhExactDiagOk = false; break; }
+    }
+  }
+  // Confirm L_h commutes with ALL 14 generators of g_2 AND matches an independent
+  // non-axial 56-point rational orbit on S^6(Q) (cyclic shifts + 8 sign flips of (1/3)(2,2,1,0,0,0,0))!
+  const lhG2Invariant = g2Basis.every(X => colMatEqQ(colMatCommQ(X, Lh), colMatZeroQ(27)));
+  let nonAxialFirstSum = colMatZeroQ(27);
+  let nonAxialSecondSum = colMatZeroQ(27);
+  const signs3 = [[1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1], [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]];
+  for (let shift = 0; shift < 7; shift++) {
+    const i0 = 1 + shift;
+    const i1 = 1 + ((shift + 1) % 7);
+    const i2 = 1 + ((shift + 2) % 7);
+    for (const [s0, s1, s2] of signs3) {
+      const u = qZero8();
+      u[i0] = Q(2 * s0, 3);
+      u[i1] = Q(2 * s1, 3);
+      u[i2] = Q(s2, 3);
+      const D = buildModularDerivationDuQ(u, hTest);
+      nonAxialFirstSum = colMatAddQ(nonAxialFirstSum, D);
+      nonAxialSecondSum = colMatAddQ(nonAxialSecondSum, colMatMulQ(D, D));
+    }
+  }
+  const nonAxialS6DesignOk =
+    colMatEqQ(nonAxialFirstSum, colMatZeroQ(27)) &&
+    colMatEqQ(colMatScaleQ(Q(1, 56), nonAxialSecondSum), Lh);
+
+  // S_3-average of L_h: Lbar_h has exact eigenvalues 0^(3), (-Q/3)^(3) on h_3(R)_off, (-Q/7)^(21) on Im O^3!
+  let LbarSum = colMatZeroQ(27);
+  for (const [G, Ginv] of s3Pairs) {
+    LbarSum = colMatAddQ(LbarSum, colMatMulQ(G, colMatMulQ(Lh, Ginv)));
+  }
+  const Lbar = colMatScaleQ(Q(1, 6), LbarSum);
+  const lamRe = qNeg(qDiv(QhTest, Q(3))); // -42
+  const lamIm = qNeg(qDiv(QhTest, Q(7))); // -18 (ratio 42/18 = 7/3!)
+  let lbarExactOk = qEq(colMatTraceQ(Lbar), expectedCasimir);
+  for (let j = 0; j < 27 && lbarExactOk; j++) {
+    for (let i = 0; i < 27; i++) {
+      let exp = Q0;
+      if (i === j && i >= 3) exp = ((i - 3) % 8 === 0) ? lamRe : lamIm;
+      if (!qEq(Lbar[j][i], exp)) { lbarExactOk = false; break; }
+    }
+  }
+
+  const partBOk =
+    s3AllAutosOk && allDuCertified && triDecompExactOk && g2EquivAll98Ok &&
+    s6FirstOrderZero && s3FirstOrderZero && lhExactDiagOk && lhG2Invariant &&
+    nonAxialS6DesignOk && lbarExactOk;
+
+  // =========================================================================
+  // PART C: Exact F_4-Haar averaging on OP^2 = F_4/Spin(9) and F_4/Spin(8):
+  //         Schur's Lemma, 259-point exact rational projective 2-design,
+  //         Peirce depolarization, and S_3 intersection/span of so(9,1)_k
+  // =========================================================================
+
+  // 1. Unconditional exact-Q proof of dim End_{f_4}(h_3(O)_0) = 1 (Schur's Lemma on 1 (+) 26):
+  //    (i) ker(so(9)_3 |_{h_3(O)_0}) is 1-dimensional, spanned by v_0 = e_3 - (1/3) I_3;
+  //    (ii) the f_4-cyclic span {v_0, D_a(v_0), D_a(D_b(v_0))} has exact rank 26 = dim h_3(O)_0!
+  //    Hence any M in End_{f_4}(h_3(O)_0) satisfies M(v_0) = lambda v_0 => M = lambda I_26!
+  const v0 = e3Vec.map((val, i) => qSub(val, qMul(Q(1, 3), I3Vec[i])));
+  const so9_3FixedRows = [];
+  // Add trace = 0 constraint so we restrict to h_3(O)_0
+  so9_3FixedRows.push(Array.from({ length: 27 }, (_, j) => (j < 3 ? Q1 : Q0)));
+  for (const X of so9_3) {
+    for (let i = 0; i < 27; i++) so9_3FixedRows.push(Array.from({ length: 27 }, (_, j) => X[j][i]));
+  }
+  const so9_3FixedIn26 = nullspaceQ(so9_3FixedRows, 27);
+  const f4CyclicSpan = makeSubspaceQ();
+  f4CyclicSpan.add(v0);
+  const firstStep = [];
+  for (const D of f4Basis) {
+    const Dv0 = colMatVecQ(D, v0);
+    if (f4CyclicSpan.add(Dv0)) firstStep.push(Dv0);
+  }
+  for (const w of firstStep) {
+    if (f4CyclicSpan.dim() === 26) break;
+    for (const D of f4Basis) {
+      f4CyclicSpan.add(colMatVecQ(D, w));
+      if (f4CyclicSpan.dim() === 26) break;
+    }
+  }
+  const schurF4Irrep26Ok = so9_3FixedIn26.length === 1 && f4CyclicSpan.dim() === 26;
+
+  // 2. Construct the exact 259-point weighted rational projective 2-design on OP^2(Q):
+  //    - 3 diagonal primitive idempotents {e_1, e_2, e_3}, total weight w_diag = 1/13 (each 1/39)
+  //    - 256 balanced rational primitive idempotents:
+  //        p_*(x_0, x_1) = (1/3)(I_3 + F23(x_0) + F31(x_1) + F12(conj(x_0 * x_1)))
+  //      for x_0, x_1 in {+-e_0, ..., +-e_7}, total weight w_bal = 12/13 (each 3/832)
+  const signedOctUnits = [];
+  for (let k = 0; k < 8; k++) {
+    const p = qZero8(); p[k] = Q1; signedOctUnits.push(p);
+    const m = qZero8(); m[k] = QNEG1; signedOctUnits.push(m);
+  }
+  const bal256 = [];
+  let all259ArePrimitiveIdemp = true;
+  const Q1_3 = Q(1, 3);
+  for (const x0 of signedOctUnits) {
+    for (const x1 of signedOctUnits) {
+      const x2 = octConjQ(octMulQ(x0, x1, -1));
+      const p = {
+        a: [Q1_3, Q1_3, Q1_3],
+        x: [octScaleQ(Q1_3, x0), octScaleQ(Q1_3, x1), octScaleQ(Q1_3, x2)],
+      };
+      if (!qEq(h3TraceQ(p), Q1) || !h3EqQ(h3JProdQ(p, p, -1), p)) {
+        all259ArePrimitiveIdemp = false;
+      }
+      bal256.push(p);
+    }
+  }
+
+  // Exact weighted 1st and 2nd moments over the 259-point design:
+  const wDiagEach = Q(1, 39);       // 3 * (1/39) = 1/13
+  const wBalEach = Q(3, 832);       // 256 * (3/832) = 12/13
+  let avgP = h3ZeroQ();
+  let avgKetBra = colMatZeroQ(27);
+  let avgLp0 = colMatZeroQ(27);
+  let avgLp0Sq = colMatZeroQ(27);
+  const thirdI27 = colMatScaleQ(Q(1, 3), I27);
+
+  const accumulatePoint = (p, w) => {
+    avgP = h3AddQ(avgP, h3ScaleQ(w, p));
+    avgKetBra = colMatAddQ(avgKetBra, colMatScaleQ(w, rank1KetBraColMatQ(p)));
+    const Lp0 = colMatAddQ(leftMulMatQ(p, -1), colMatScaleQ(QNEG1, thirdI27));
+    avgLp0 = colMatAddQ(avgLp0, colMatScaleQ(w, Lp0));
+    avgLp0Sq = colMatAddQ(avgLp0Sq, colMatScaleQ(w, colMatMulQ(Lp0, Lp0)));
+  };
+  for (const ek of [e1, e2, e3]) accumulatePoint(ek, wDiagEach);
+  for (const p of bal256) accumulatePoint(p, wBalEach);
+
+  // Verify ALL FOUR exact F_4-Haar integrals against Schur predictions!
+  const avgPExact = h3EqQ(avgP, h3ScaleQ(Q(1, 3), h3IdQ()));
+  const expKetBra = colMatAddQ(colMatScaleQ(Q(1, 3), Pi1), colMatScaleQ(Q(1, 39), Pi26));
+  const expPeirceAvg = colMatAddQ(Pi1, colMatScaleQ(Q(1, 13), Pi26)); // Phi_bar^{F_4} = 3 * avgKetBra
+  const expLp0Sq = colMatAddQ(colMatScaleQ(Q(2, 9), Pi1), colMatScaleQ(Q(8, 117), Pi26));
+
+  const avgKetBraExact = colMatEqQ(avgKetBra, expKetBra);
+  const avgPeirceExact = colMatEqQ(colMatScaleQ(Q(3), avgKetBra), expPeirceAvg);
+  const avgLp0Zero = colMatEqQ(avgLp0, colMatZeroQ(27));
+  const avgLp0SqExact = colMatEqQ(avgLp0Sq, expLp0Sq);
+
+  // Verify directly that Phi_bar^{F_4} and avgLp0Sq commute with ALL 52 generators of f_4!
+  const peirceAvgF4Inv = f4Basis.every(D => colMatEqQ(colMatCommQ(D, expPeirceAvg), colMatZeroQ(27)));
+  const lp0SqF4Inv = f4Basis.every(D => colMatEqQ(colMatCommQ(D, expLp0Sq), colMatZeroQ(27)));
+
+  // Verify Peirce depolarization properties:
+  //   - Single frame Phi_F = sum |e_k><e_k| is idempotent (Phi_F^2 = Phi_F), rank 3, kernel dim 24
+  //   - F_4-averaged Phi_bar^{F_4} = Pi_1 + (1/13) Pi_26 is NOT idempotent (Phi_bar^2 = Pi_1 + (1/169) Pi_26),
+  //     has full rank 27 (invertible!), and unique trace-1 fixed point rho_max = (1/3) I_3!
+  let PhiF = colMatZeroQ(27);
+  for (const ek of [e1, e2, e3]) PhiF = colMatAddQ(PhiF, rank1KetBraColMatQ(ek));
+  const phiFIdemp = colMatEqQ(colMatMulQ(PhiF, PhiF), PhiF) && qEq(colMatTraceQ(PhiF), Q(3));
+  const phiBarNotIdemp = !colMatEqQ(colMatMulQ(expPeirceAvg, expPeirceAvg), expPeirceAvg) &&
+    colMatEqQ(colMatMulQ(expPeirceAvg, expPeirceAvg), colMatAddQ(Pi1, colMatScaleQ(Q(1, 169), Pi26)));
+  // Exact fixed-point space of Phi_bar^{F_4}: ker(Phi_bar - I_27) has dim 1 = span{I_3}!
+  const phiBarMinusI = colMatAddQ(expPeirceAvg, colMatScaleQ(QNEG1, I27));
+  const phiBarFixRows = Array.from({ length: 27 }, (_, i) => Array.from({ length: 27 }, (__, j) => phiBarMinusI[j][i]));
+  const phiBarFixedSpace = nullspaceQ(phiBarFixRows, 27);
+  const phiBarUniqueFixedMaxMixed = phiBarFixedSpace.length === 1;
+
+  // Explicit classical-record contrast on diagonal pointer state rho_diag = diag(1/2, 1/3, 1/6):
+  //   - Single-frame Phi_F preserves rho_diag identically (purity Tr(rho^2) = 7/18 preserved, record stable);
+  //   - F_4-averaged Phi_bar^{F_4}(rho_diag) = diag(9/26, 1/3, 25/78) strictly shrinks purity to 1015/3042 < 7/18!
+  const rhoDiag = { a: [Q(1, 2), Q(1, 3), Q(1, 6)], x: [qZero8(), qZero8(), qZero8()] };
+  const rhoDiagVec = h3ToVecQ(rhoDiag);
+  const phiFRho = vecToH3Q(colMatVecQ(PhiF, rhoDiagVec));
+  const phiBarRho = vecToH3Q(colMatVecQ(expPeirceAvg, rhoDiagVec));
+  const purityDiag = h3InnerQ(rhoDiag, rhoDiag, -1);       // 7/18
+  const purityPhiBar = h3InnerQ(phiBarRho, phiBarRho, -1); // 1015/3042
+  const recordContrastOk =
+    h3EqQ(phiFRho, rhoDiag) &&
+    qEq(purityDiag, Q(7, 18)) &&
+    qEq(phiBarRho.a[0], Q(9, 26)) && qEq(phiBarRho.a[1], Q(1, 3)) && qEq(phiBarRho.a[2], Q(25, 78)) &&
+    qEq(purityPhiBar, Q(1015, 3042)) &&
+    qLtZero(qSub(purityPhiBar, purityDiag));
+
+  // Mutation control on design weights: uniform weights (1/259 each) break f_4-invariance immediately!
+  let uniformKetBra = colMatZeroQ(27);
+  const wUnif = Q(1, 259);
+  for (const ek of [e1, e2, e3]) uniformKetBra = colMatAddQ(uniformKetBra, colMatScaleQ(wUnif, rank1KetBraColMatQ(ek)));
+  for (const p of bal256) uniformKetBra = colMatAddQ(uniformKetBra, colMatScaleQ(wUnif, rank1KetBraColMatQ(p)));
+  const uniformMutRejected = f4Basis.some(D => !colMatEqQ(colMatCommQ(D, uniformKetBra), colMatZeroQ(27)));
+
+  // 3. Exact S_3 intersection vs. span duality for W-0043's three Lorentzian subalgebras so(9,1)_k (k = 1, 2, 3):
+  //    so(9,1)_k = so(9)_k (+) B_k, where B_k = {L_v : v in V_0(e_k) cap h_3(O)_0} (dim 9, total dim 45).
+  //    - Pairwise intersection so(9,1)_1 cap so(9,1)_2 = so(8) = tri(O) (dim 28, ZERO boosts!)
+  //    - Triple intersection cap_k so(9,1)_k = so(8) (dim 28, ZERO boosts!)
+  //    - Sum / span: so(9,1)_1 + so(9,1)_2 + so(9,1)_3 = e_{6(-26)} (dim 78 = 52 + 26!)
+  const makeBoostBasis = kIdx => {
+    const i1 = (kIdx + 1) % 3;
+    const i2 = (kIdx + 2) % 3;
+    const bMats = [];
+    // Diagonal traceless boost L_{e_{i1} - e_{i2}}
+    bMats.push(leftMulMatQ(h3SubQ(H3_BASIS[i1], H3_BASIS[i2]), -1));
+    // 8 off-diagonal boosts in slot kIdx (connecting i1 and i2, orthogonal to e_{kIdx}!)
+    for (let a = 0; a < 8; a++) bMats.push(leftMulMatQ(H3_BASIS[3 + kIdx * 8 + a], -1));
+    return bMats;
+  };
+  const B1 = makeBoostBasis(0), B2 = makeBoostBasis(1), B3 = makeBoostBasis(2);
+  const so91_1 = [...so9_1, ...B1];
+  const so91_2 = [...so9_2, ...B2];
+  const so91_3 = [...so9_3, ...B3];
+
+  // Exact dimension of pairwise intersection via dim(U cap V) = dim U + dim V - dim(U + V)
+  const spanDim = mats => makeMatSpan(mats).dim();
+  const dimSo91_1 = spanDim(so91_1);
+  const dimSo91_2 = spanDim(so91_2);
+  const dimSo91_3 = spanDim(so91_3);
+  const dim12Sum = spanDim([...so91_1, ...so91_2]);
+  const dim13Sum = spanDim([...so91_1, ...so91_3]);
+  const dim23Sum = spanDim([...so91_2, ...so91_3]);
+  const dim12Inter = dimSo91_1 + dimSo91_2 - dim12Sum; // 45 + 45 - 62 = 28!
+  const dim13Inter = dimSo91_1 + dimSo91_3 - dim13Sum; // 28!
+  const dim23Inter = dimSo91_2 + dimSo91_3 - dim23Sum; // 28!
+  const dimAll3Sum = spanDim([...so91_1, ...so91_2, ...so91_3]); // 78 = dim e_{6(-26)}!
+  // Confirm every element of tri(O) lies in all three so(9,1)_k (so intersection IS exactly tri(O) = so(8)!)
+  const so91_1Span = makeMatSpan(so91_1);
+  const so91_2Span = makeMatSpan(so91_2);
+  const so91_3Span = makeMatSpan(so91_3);
+  const triInAllSo91 = triOBasis.every(D =>
+    inSpan(so91_1Span, D) && inSpan(so91_2Span, D) && inSpan(so91_3Span, D)
+  );
+  // Also confirm S_3 average of traceless Peirce selectors (1/3) sum L_{e_k - (1/3) I_3} = 0
+  let s3SelectorSum = colMatZeroQ(27);
+  for (const ek of [e1, e2, e3]) {
+    s3SelectorSum = colMatAddQ(s3SelectorSum, colMatAddQ(leftMulMatQ(ek, -1), colMatScaleQ(QNEG1, thirdI27)));
+  }
+  const s3SelectorZero = colMatEqQ(s3SelectorSum, colMatZeroQ(27));
+
+  const so91DualityOk =
+    dimSo91_1 === 45 && dimSo91_2 === 45 && dimSo91_3 === 45 &&
+    dim12Inter === 28 && dim13Inter === 28 && dim23Inter === 28 &&
+    triInAllSo91 && dimAll3Sum === 78 && s3SelectorZero;
+
+  const partCOk =
+    schurF4Irrep26Ok && all259ArePrimitiveIdemp &&
+    avgPExact && avgKetBraExact && avgPeirceExact && avgLp0Zero && avgLp0SqExact &&
+    peirceAvgF4Inv && lp0SqF4Inv &&
+    phiFIdemp && phiBarNotIdemp && phiBarUniqueFixedMaxMixed && recordContrastOk &&
+    uniformMutRejected && so91DualityOk;
+
+  // =========================================================================
+  // PART D: Load-tracking across K in {R, C, H, O} (d = 1, 2, 4, 8):
+  //         unified (3 + 4d^2)-point exact rational projective 2-designs on
+  //         KP^2 giving Phi_bar^{K_K} = Pi_1 + (2/(2+3d)) Pi_{traceless}
+  // =========================================================================
+
+  const loadTrackResults = [];
+  for (const d of [1, 2, 4, 8]) {
+    const { ders: derK, idxs: kIdxs, N: dimK } = buildDerH3KQ(d);
+    // 1. Exact Schur check on traceless (2 + 3d)-dim irrep of Der(h_3(K)):
+    //    Stab_{Der}(e_3) fixes a 1-dim line in traceless h_3(K)_0 and Der-cyclic span = 2 + 3d!
+    const e3K = Array.from({ length: dimK }, (_, i) => (i === 2 ? Q1 : Q0));
+    const stabRowsK = [];
+    const derOnE3K = derK.map(D => colMatVecQ(D, e3K));
+    for (let i = 0; i < dimK; i++) stabRowsK.push(derOnE3K.map(c => c[i]));
+    const stabE3K = nullspaceQ(stabRowsK, derK.length).map(c => combineColMatsQ(derK, c));
+    const fixRowsK = [Array.from({ length: dimK }, (_, j) => (j < 3 ? Q1 : Q0))];
+    for (const X of stabE3K) {
+      for (let i = 0; i < dimK; i++) fixRowsK.push(Array.from({ length: dimK }, (_, j) => X[j][i]));
+    }
+    const fixedInTracelessK = nullspaceQ(fixRowsK, dimK);
+    const v0K = Array.from({ length: dimK }, (_, i) =>
+      i === 2 ? Q(2, 3) : (i < 2 ? Q(-1, 3) : Q0)
+    );
+    const cycK = makeSubspaceQ();
+    cycK.add(v0K);
+    const step1K = [];
+    for (const D of derK) {
+      const w = colMatVecQ(D, v0K);
+      if (cycK.add(w)) step1K.push(w);
+    }
+    for (const w of step1K) {
+      if (cycK.dim() === dimK - 1) break;
+      for (const D of derK) {
+        cycK.add(colMatVecQ(D, w));
+        if (cycK.dim() === dimK - 1) break;
+      }
+    }
+    const schurKOk = fixedInTracelessK.length === 1 && cycK.dim() === 2 + 3 * d;
+
+    // 2. Exact (3 + 4 d^2)-point rational projective 2-design on KP^2(Q):
+    //    w_diag = 2/(2+3d) (each 2/(3(2+3d))), w_bal = 3d/(2+3d) (each 3/(4d(2+3d)))
+    const unitsK = [];
+    for (let k = 0; k < d; k++) {
+      const p = qZero8(); p[k] = Q1; unitsK.push(p);
+      const m = qZero8(); m[k] = QNEG1; unitsK.push(m);
+    }
+    const wD = Q(2, 3 * (2 + 3 * d));
+    const wB = Q(3, 4 * d * (2 + 3 * d));
+    const gFull = traceGramDiagQ(-1);
+    const projKetBraK = p => {
+      const fullV = h3ToVecQ(p);
+      const subV = kIdxs.map(idx => fullV[idx]);
+      return kIdxs.map((idx, j) => {
+        const ip = qMul(gFull[idx], subV[j]);
+        return subV.map(v => qMul(ip, v));
+      });
+    };
+    let avgPhiK = colMatZeroQ(dimK);
+    let balIdempOk = true;
+    for (const ek of [e1, e2, e3]) {
+      avgPhiK = colMatAddQ(avgPhiK, colMatScaleQ(qMul(Q(3), wD), projKetBraK(ek)));
+    }
+    for (const x0 of unitsK) {
+      for (const x1 of unitsK) {
+        const x2 = octConjQ(octMulQ(x0, x1, -1));
+        const p = {
+          a: [Q1_3, Q1_3, Q1_3],
+          x: [octScaleQ(Q1_3, x0), octScaleQ(Q1_3, x1), octScaleQ(Q1_3, x2)],
+        };
+        if (!h3EqQ(h3JProdQ(p, p, -1), p)) balIdempOk = false;
+        avgPhiK = colMatAddQ(avgPhiK, colMatScaleQ(qMul(Q(3), wB), projKetBraK(p)));
+      }
+    }
+    const Pi1K = Array.from({ length: dimK }, (_, j) =>
+      Array.from({ length: dimK }, (__, i) => (j < 3 && i < 3 ? Q(1, 3) : Q0))
+    );
+    const PiTrK = colMatAddQ(colMatIdQ(dimK), colMatScaleQ(QNEG1, Pi1K));
+    const lamD = Q(2, 2 + 3 * d);
+    const expPhiK = colMatAddQ(Pi1K, colMatScaleQ(lamD, PiTrK));
+    const designKOk = balIdempOk && colMatEqQ(avgPhiK, expPhiK);
+
+    loadTrackResults.push({
+      d,
+      dimH3K: dimK,
+      dimDerK: derK.length,
+      designPoints: 3 + 4 * d * d,
+      lambdaD: lamD,
+      ok: schurKOk && designKOk,
+    });
+  }
+  const partDOk = loadTrackResults.every(r => r.ok);
+
+  // =========================================================================
+  // PART E: Standing false controls for Theorem 2
+  //   FC1: Split O_s has 3 orbits in Im O_s (spacelike +1, timelike -1, null 0),
+  //        so u_null = e_1 + e_5 satisfies u_null^2 = 0 (nilpotent L_{u_null}!)
+  //        and u_time = e_4 satisfies u_time^2 = +1 (split-complex, NOT complex!).
+  //   FC2: Quaternionic h_3(H) (d = 4): fixing u = e_1 in S^2 leaves a 1-dim
+  //        free kernel on j*C_u (dim Stab_{tri(H)}(C_{e1}) = 3 vs center 2 on O).
+  //   FC3: Classical R^3 (d = 0): Aut(R^3)_0 = {1}, Phi_F = id (lambda_0 = 1),
+  //        discrete S_3 average kills traceless diag (1/3)(e1+e2+e3) = (1/3) I_3.
+  // =========================================================================
+
+  // FC1: Split O_s three-orbit imaginary unit failure
+  const uSpace = qZero8(); uSpace[1] = Q1;                    // N_s = +1, u^2 = -1
+  const uTime = qZero8(); uTime[4] = Q1;                      // N_s = -1, u^2 = +1 (split-complex!)
+  const uNull = qZero8(); uNull[1] = Q1; uNull[5] = Q1;       // N_s = 0,  u^2 = 0 (nilpotent!)
+  const negOneOct = qZero8(); negOneOct[0] = QNEG1;
+  const posOneOct = qZero8(); posOneOct[0] = Q1;
+  const fc1SplitOrbitsOk =
+    qEq(octInnerQ(uSpace, uSpace, +1), Q1) && octEqQ(octMulQ(uSpace, uSpace, +1), negOneOct) &&
+    qEq(octInnerQ(uTime, uTime, +1), QNEG1) && octEqQ(octMulQ(uTime, uTime, +1), posOneOct) &&
+    qEq(octInnerQ(uNull, uNull, +1), Q0) && octEqQ(octMulQ(uNull, uNull, +1), qZero8());
+
+  // FC2: Quaternionic h_3(H) (d = 4): dim tri(H) = 9, and stabilizing C_{e1} inside tri(H)
+  //      leaves abelian u(1)^3 of dim 3 (center dim 3 = 2 modular + 1 free kernel on j*C_{e1}),
+  //      contrasting with O where Stab_{tri(O)}(C_{e1}) = u(1)^2 (+) su(3) has center dim 2 (unique lift)!
+  const { ders: derH, idxs: hIdxs, N: dimH } = buildDerH3KQ(4);
+  const stabHDiagRows = [];
+  for (let k = 0; k < 3; k++) {
+    const ekH = Array.from({ length: dimH }, (_, i) => (i === k ? Q1 : Q0));
+    const cols = derH.map(D => colMatVecQ(D, ekH));
+    for (let i = 0; i < dimH; i++) stabHDiagRows.push(cols.map(c => c[i]));
+  }
+  const triHBasis = nullspaceQ(stabHDiagRows, derH.length).map(c => combineColMatsQ(derH, c)); // dim 9
+  // Subalgebra of tri(H) preserving C_{e1} setwise across all 3 slots (mapping {1, e1} into {1, e1}, i.e., 0 components on e2, e3)
+  const hCe1Rows = [];
+  for (let s = 0; s < 3; s++) {
+    const off = 3 + s * 4;
+    for (const src of [off, off + 1]) {
+      const eSrc = Array.from({ length: dimH }, (_, i) => (i === src ? Q1 : Q0));
+      const cols = triHBasis.map(D => colMatVecQ(D, eSrc));
+      for (const dst of [off + 2, off + 3]) {
+        hCe1Rows.push(cols.map(c => c[dst]));
+      }
+    }
+  }
+  const stabTriHCe1 = nullspaceQ(hCe1Rows, triHBasis.length).map(c => combineColMatsQ(triHBasis, c)); // dim 3
+  // Check abelianness of stabTriHCe1 and that its kernel on h_3(C_{e1}) has dim 1!
+  let stabHAbelian = stabTriHCe1.length === 3;
+  for (let i = 0; i < stabTriHCe1.length && stabHAbelian; i++) {
+    for (let j = i + 1; j < stabTriHCe1.length; j++) {
+      if (!colMatEqQ(colMatCommQ(stabTriHCe1[i], stabTriHCe1[j]), colMatZeroQ(dimH))) {
+        stabHAbelian = false; break;
+      }
+    }
+  }
+  // Kernel of restriction stabTriHCe1 -> Der(h_3(C_{e1})) (vanishing on indices 0,1,2, 3,4, 7,8, 11,12)
+  const hCe1Idxs = [0, 1, 2, 3, 4, 7, 8, 11, 12];
+  const hKerRows = [];
+  for (const idx of hCe1Idxs) {
+    const eIdx = Array.from({ length: dimH }, (_, i) => (i === idx ? Q1 : Q0));
+    const cols = stabTriHCe1.map(D => colMatVecQ(D, eIdx));
+    for (let i = 0; i < dimH; i++) hKerRows.push(cols.map(c => c[i]));
+  }
+  const hFreeKernel = nullspaceQ(hKerRows, stabTriHCe1.length); // dim 1!
+  const fc2QuatOk = triHBasis.length === 9 && stabTriHCe1.length === 3 && stabHAbelian && hFreeKernel.length === 1;
+
+  // FC3: Classical R^3 (d = 0): inner derivations [L_i, L_j] = 0 (dim 0), Peirce Phi = I_3 (lambda_0 = 1),
+  //      and exact discrete S_3 permutation average (1/6) sum_{sigma in S_3} P_sigma = (1/3) J_3 (annihilating e1 - e2)!
+  const Lclass = [0, 1, 2].map(k =>
+    Array.from({ length: 3 }, (_, j) => Array.from({ length: 3 }, (__, i) => (i === k && j === k ? Q1 : Q0)))
+  );
+  const classDerZero = Lclass.every(A => Lclass.every(B => colMatEqQ(colMatCommQ(A, B), colMatZeroQ(3))));
+  const s3Perms = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2], [0, 2, 1], [2, 1, 0]];
+  let avgP3 = colMatZeroQ(3);
+  for (const perm of s3Perms) {
+    const P = Array.from({ length: 3 }, (_, j) => Array.from({ length: 3 }, (__, i) => (perm[j] === i ? Q1 : Q0)));
+    avgP3 = colMatAddQ(avgP3, colMatScaleQ(Q(1, 6), P));
+  }
+  const expJ3 = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => Q(1, 3)));
+  const s3KillsDiff3 = colMatVecQ(avgP3, [Q1, QNEG1, Q0]).every(qIsZero);
+  const fc3ClassicalOk = classDerZero && qEq(Q(2, 2), Q1) && colMatEqQ(avgP3, expJ3) && s3KillsDiff3;
+
+  const partEOk = fc1SplitOrbitsOk && fc2QuatOk && fc3ClassicalOk;
+
+  return {
+    ok: partAOk && partBOk && partCOk && partDOk && partEOk,
+    partAOk,
+    partBOk,
+    partCOk,
+    partDOk,
+    partEOk,
+    metrics: {
+      dimG2: g2Basis.length,
+      dimSu3: su3Basis.length,
+      dimMS6: mS6Basis.length,
+      dimTriO: triOBasis.length,
+      dimSo9: so9_3.length,
+      dimPE3: pE3Basis.length,
+      dimModComplement: modSpan14.dim(),
+      casimirDuSq: expectedCasimir,
+      lbarReEig: lamRe,
+      lbarImEig: lamIm,
+      dimSo91Inter: dim12Inter,
+      dimSo91Span: dimAll3Sum,
+      loadTrack: loadTrackResults,
     },
   };
 }

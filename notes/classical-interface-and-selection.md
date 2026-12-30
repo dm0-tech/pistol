@@ -2,7 +2,7 @@
 
 Thread P Track 4A (`OP-24` × `OP-21` × `OP-22`; [Issue #31](https://github.com/dm0-tech/pistol/issues/31); target wiki entry `W-0044`). Machine-checked over exact \(\mathbb{Q}\) in `examples/src/classical-interface-selection.mjs` (`node examples/run.mjs` under `[W-0044]`).
 
-Status: **Theorem 1 (BGW Axiom Audit — `OP-24`) complete and machine-verified.** Theorems 2–4 (Selection vs. Averaging, `SU(3)_c × SU(3)_ew` Observable-Algebra Boundary, and Track 4A False Controls / `W-0044` Consolidation) follow next on this branch.
+Status: **Theorem 1 (BGW Axiom Audit — `OP-24`) and Theorem 2 (Continuous Classical Interfaces & Selection vs. Invariant Averaging — `OP-21` × `OP-22` × `OP-24`) complete and machine-verified.** Theorems 3–4 (`SU(3)_c × SU(3)_ew` Observable-Algebra Boundary and Track 4A False Controls / `W-0044` Consolidation) follow next on this branch.
 
 ---
 
@@ -146,11 +146,140 @@ What fails is **only Layer 1**: `(C_min)^* = C_max \supsetneq C_min` breaks self
 
 ---
 
-## 3. Remaining Track 4A theorems (queued on this branch)
+## 3. Theorem 2: Continuous classical interfaces and selection vs. invariant averaging on \(S^6\) and \(\mathbb{O}\mathrm{P}^2\) (`OP-21` × `OP-22` × `OP-24`)
 
-- **Theorem 2 (`OP-21` × `OP-22`):** Selection vs. invariant averaging on \(S^6\) and \(\mathbb{O}\mathrm{P}^2\) (comparing `W-0035` selection against \(G_2\)- / \(F_4\)-invariant Haar averaging and decoherence/einselection on the classical interface).
-- **Theorem 3 (`W-0026` × `W-0035` × `W-0042`):** Exact observable-algebra and stabilizer boundary for \(G_2 \to \mathrm{SU}(3)_c\) and \(F_4 \to \mathrm{SU}(3)_c \times \mathrm{SU}(3)_{ew}\).
-- **Theorem 4 (Track 4A False Controls & `W-0044` Consolidation):** Unified cross-check against `W-0022`, `W-0025`, `W-0026`, `W-0035`, `W-0037`, `W-0040`, `W-0041`, `W-0042`, `W-0043` and final wiki entry `wiki/entries/w-0044-...md`.
+### 3.0 Question and verdict
+
+`OP-21`'s third candidate (`W-0036`, card 4, inspired by [Alday et al., arXiv:2611.29622](https://arxiv.org/abs/2611.29622), integrating over pure spinors \(\mathrm{SO}(10)/\mathrm{U}(5)\)) asks whether **invariant averaging** over the homogeneous space of choices against the unique \(G\)-invariant probability measure can substitute for external symmetry breaking (`u ∈ S^6 = G_2/SU(3)` in `W-0026`/`W-0035`, `p ∈ OP^2 = F_4/Spin(9)` in `W-0040`/`W-0043`, or a Jordan frame `F = {e_1, e_2, e_3} ∈ F_4/Spin(8)` in `W-0037`/`W-0041`). Concurrently, `OP-24` asks how BGW's finite classical composite \(\mathfrak{h}_3(\mathbb{O}) \otimes \mathbb{R}^n\) extends to continuous classical parameter manifolds \(X = S^6\) and \(X = \mathbb{O}\mathrm{P}^2\).
+
+**Verdict of Theorem 2 (Refutation of Invariant Averaging as a Substitute for Selection on `OP-21`/`OP-22`):**
+
+| Target structure | Single selected datum (`x ∈ X`) | Invariant Haar / Weyl average (`∫_X dμ_G`) | Exact verdict |
+|---|---|---|---|
+| **Continuous classical interface** (`OP-24`) | Superselection fiber evaluation \(\mathrm{ev}_x : C(X, \mathfrak{h}_3(\mathbb{O})) \to \mathfrak{h}_3(\mathbb{O})\) (`C(X)` central, zero entanglement) | Integrating out \(x\) via \(\mu_G\) projects onto \(G\)-invariants only | Keeping \(X\) as a **classical context** preserves fiberwise selection; integrating \(X\) out destroys it. |
+| **`W-0035` modular time** \(D_u(h) \in \mathfrak{tri}(\mathbb{O})\) | Reversible 1-parameter automorphism \(e^{t D_u(h)} \in \mathrm{Spin}(8) \subset F_4\) (oscillatory modular time) | \(\int_{S^6} D_u(h)\, d\mu_{G_2} = 0\); \(\frac{1}{6}\sum_{G \in S_3} \mathrm{Ad}_G(D_u(h)) = 0\) | **First-order modular time is annihilated identically.** |
+| **Quadratic modular diffusion** \(D_u(h)^2\) | Skew-squared generator \(-2 Q(h)\) on \(\mathbb{C}_u\), \(-2 Q(h)\) on \(\mathbb{C}_u^\perp\) (equipartition) | \(\mathcal{L}_h = \int_{S^6} D_u(h)^2\, d\mu_{G_2} \preceq 0\); \(\overline{\mathcal{L}}_h = \mathrm{diag}(0^{(3)}, (-\frac{Q}{3})^{(3)}, (-\frac{Q}{7})^{(21)})\); \(\mathrm{Tr} = -4 Q(h)\) | **Survives at 2nd order** as pure **irreversible off-diagonal dephasing** (ratio \(7:3\)) — still conditioned on the selected frame \(\{e_i\}\). |
+| **Lorentzian frame & boosts** (`W-0043` \(\mathfrak{so}(9,1)_k\)) | 10D Lorentzian Peirce block \(V_0(e_k) \cong \mathbb{R}^{1,9}\) + 45-dim \(\mathfrak{so}(9,1)_k\) | \(\int_{\mathbb{O}\mathrm{P}^2} p\, d\mu_{F_4} = \tfrac{1}{3} I_3\); \(\int L_{p - \frac{1}{3}I} = 0\); \(\bigcap_k \mathfrak{so}(9,1)_k = \mathfrak{so}(8)\) (`dim 28`, 0 boosts); \(\sum_k \mathfrak{so}(9,1)_k = \mathfrak{e}_{6(-26)}\) (`dim 78`) | **Lorentzian signature & boosts vanish under intersection** (compact \(\mathfrak{so}(8)\)) **and wash out under span** (\(\mathfrak{e}_{6(-26)}\)); only quadratic Casimir \(\int (L_{p-\frac{1}{3}I})^2 = \tfrac{2}{9}\Pi_{\mathbf{1}} + \tfrac{8}{117}\Pi_{\mathbf{26}}\) (`Tr = 2`) survives. |
+| **Peirce decoherence & classical records** (`W-0037`/`W-0041` \(\Phi_{\mathcal{F}}\)) | Rank-3 **idempotent** projection \(\Phi_{\mathcal{F}}^2 = \Phi_{\mathcal{F}}\) (`ker dim 24`), stabilizing a repeatable classical 3-simplex \(\Delta_2\) | \(\overline{\Phi}^{F_4} = \Pi_{\mathbf{1}} + \tfrac{1}{13}\Pi_{\mathbf{26}}\) (full rank **27**, invertible, **not idempotent**, unique fixed point \(\rho_{\max} = \tfrac{1}{3} I_3\)) | **Entropy production survives** (strict majorization, e.g. purity \(\tfrac{7}{18} \to \tfrac{1015}{3042}\)), **but repeatable classical pointer records are erased completely.** |
+
+**Why pure-spinor averaging (`W-0036`) works where Thread P averaging fails:** In pure-spinor superstring amplitudes, the target quantity is a **\(G\)-invariant scalar** (an S-matrix amplitude), analogous to the surviving Casimir invariants \(\mathrm{Tr}_{27}(D_u(h)^2) = -4 Q(h)\), \(\mathrm{Tr}_{27}((L_{p-\frac{1}{3}I})^2) = 2\), or the isotropic depolarizing ratio \(\lambda_d = \tfrac{2}{2 + 3d}\). By contrast, modular flow (`7 ⊗ V_std`), Lorentzian frame selection (`26`), and idempotent projective records (`rank 3`, nonlinear condition \(\Phi^2 = \Phi\)) live in **non-trivial irreps** or non-convex projection manifolds; invariant averaging therefore **cannot** substitute for symmetry breaking on `OP-21` or `OP-22`.
+
+---
+
+### 3.1 Continuous classical interfaces and homogeneous bundle geometry (`S^6`, `OP^2`, `F_4/Spin(8)`)
+
+1. **Continuous extension of BGW's finite classical composite:** For any compact Hausdorff space \(X\), the JB-algebra \(C(X, \mathfrak{h}_3(\mathbb{O})) \cong C(X) \widehat{\otimes}_\varepsilon \mathfrak{h}_3(\mathbb{O})\) (Hanche-Olsen–Størmer, *Jordan Operator Algebras*, §3.1) extends BGW's finite classical composite \(\mathfrak{h}_3(\mathbb{O})^{\oplus n} = C(\{1,\dots,n\}, \mathfrak{h}_3(\mathbb{O}))\). Its center is \(Z(C(X, \mathfrak{h}_3(\mathbb{O}))) \cong C(X, \mathbb{R})\), its factor representations are point evaluations \(\mathrm{ev}_x\) (`x ∈ X`), and every state decomposes as a classical Radon probability measure \(\mu\) on \(X\) together with a measurable field of fiber states \(x \mapsto \rho(x) \in \Omega(\mathfrak{h}_3(\mathbb{O}))\) (zero entanglement between \(X\) and \(\mathfrak{h}_3(\mathbb{O})\)). Restricting to any finite \(N\)-point subset \(X_N \subset X\) (in particular, the exact rational \(t\)-designs constructed in §§3.2–3.4 below) yields a surjective Jordan homomorphism \(C(X, \mathfrak{h}_3(\mathbb{O})) \twoheadrightarrow \mathfrak{h}_3(\mathbb{O})^{\oplus N}\).
+
+2. **Exact stabilizer and tangent-space contrast between \(S^6\) and \(\mathbb{O}\mathrm{P}^2\) (certified over exact \(\mathbb{Q}\)):**
+   - **Cayley projective plane \(\mathbb{O}\mathrm{P}^2 = F_4/\mathrm{Spin}(9)\) (`dim 16`):** At \(e_3 \in \mathbb{O}\mathrm{P}^2\), \(\mathfrak{f}_4 = \mathfrak{so}(9)_3 \oplus \mathfrak{p}_{e_3}\) (`52 = 36 + 16`) is a **rank-1 compact symmetric space** with exact Cartan bracket \([\mathfrak{p}_{e_3}, \mathfrak{p}_{e_3}] = \mathfrak{so}(9)_3\) (`rank 36`) and isotropy-irreducible tangent action \([\mathfrak{so}(9)_3, \mathfrak{p}_{e_3}] = \mathfrak{p}_{e_3}\) (`rank 16`). On the Albert fiber, \(\mathrm{Spin}(9)_3\) decomposes \(\mathfrak{h}_3(\mathbb{O})\) into exact irreps
+     \[
+     \mathfrak{h}_3(\mathbb{O}) = \mathbf{1}_{e_3} \;\oplus\; \mathbf{1}_{I_3 - e_3} \;\oplus\; \mathbf{9}_{V_0(e_3)_0} \;\oplus\; \mathbf{16}_{V_{1/2}(e_3)} \qquad (27 = 1 + 1 + 9 + 16).
+     \]
+   - **Jordan frame flag manifold \(\mathcal{F}(\mathfrak{h}_3(\mathbb{O})) = F_4/\mathrm{Spin}(8)\) (`dim 24`):** Fibers over \(\mathbb{O}\mathrm{P}^2\) via the symmetric-space celestial sphere \(S^8 = \mathrm{Spin}(9)/\mathrm{Spin}(8) \hookrightarrow F_4/\mathrm{Spin}(8) \twoheadrightarrow \mathbb{O}\mathrm{P}^2\) (`24 = 8 + 16`), with \(\mathfrak{so}(9)_3 = \mathfrak{tri}(\mathbb{O}) \oplus \mathfrak{q}_{S^8}\) (`36 = 28 + 8`) and \([\mathfrak{q}_{S^8}, \mathfrak{q}_{S^8}] \subseteq \mathfrak{tri}(\mathbb{O})\).
+   - **Complex-direction sphere \(S^6 = G_2/\mathrm{SU}(3)\) (`dim 6`):** Inside \(\mathfrak{tri}(\mathbb{O}) \subset \mathfrak{f}_4\), the diagonal derivation subalgebra \(\mathfrak{g}_2 = \mathrm{Stab}_{\mathfrak{f}_4}(\mathfrak{h}_3(\mathbb{R}))\) (`dim 14`, acting identically on all three octonionic slots) splits at \(u = e_1 \in S^6\) as \(\mathfrak{g}_2 = \mathfrak{su}(3) \oplus \mathfrak{m}_{S^6}\) (`14 = 8 + 6`). Unlike \(\mathbb{O}\mathrm{P}^2\), \(S^6\) is **isotropy-irreducible (`[\mathfrak{su}(3), \mathfrak{m}_{S^6}] = \mathfrak{m}_{S^6}`) yet strictly non-symmetric (nearly Kähler)** with non-vanishing torsion \([\mathfrak{m}_{S^6}, \mathfrak{m}_{S^6}] \not\subseteq \mathfrak{su}(3)\). The almost-complex structure \(J_{e_1} = L_{e_1}|_{e_1^\perp}\) commutes with all 8 generators of \(\mathfrak{su}(3)\) and fails to commute with \(\mathfrak{m}_{S^6}\); on the fiber, \(\mathfrak{h}_3(\mathbb{O})^{\mathfrak{su}(3)} = \mathfrak{h}_3(\mathbb{C}_{e_1})\) (`dim 9`).
+
+---
+
+### 3.2 Exact \(G_2 \times S_3\) decomposition of \(\mathfrak{tri}(\mathbb{O})\) and averaging of `W-0035`'s modular flow
+
+**Theorem 2A (Exact Linearity, \(G_2 \times S_3\) Decomposition, and Averaging of \(D_u(h)\)).** For any \(u \in S^6 \subset \mathrm{Im}\,\mathbb{O}\) and any modular log-spectrum \(h = (h_1, h_2, h_3)\) (`\bar{h} = \tfrac{1}{3}(h_1 + h_2 + h_3)`, \(\alpha = (h_2 - h_3, h_3 - h_1, h_1 - h_2)\), \(\beta_s = \bar{h} - h_s\)), the `W-0035` lifted modular derivation \(D_u(h) \in \mathfrak{tri}(\mathbb{O}) \subset \mathfrak{f}_4\) has the exact slotwise formula
+\[
+D_u(h)\Big|_{\text{slot } s}(x) = \beta_s\, u x + (\alpha_s - \beta_s)\bigl(\langle 1, x \rangle u - \langle u, x \rangle 1\bigr) \qquad (s = 1, 2, 3),
+\]
+which is **exact linear** in \(u \in \mathrm{Im}\,\mathbb{O}\) and in \(h \in \mathbb{R}^3 / \mathbb{R}(1,1,1)\). Consequently:
+
+1. **Exact \(G_2 \times S_3\)-isomorphism:** The map \((u, h) \mapsto D_u(h)\) is \(G_2 \times S_3\)-equivariant (`[X, D_u(h)] = D_{X(u)}(h)` for all \(X \in \mathfrak{g}_2\); \(\mathrm{Ad}_G(D_u(h)) = D_u(G \cdot h)\) for all \(G \in S_3\)) and yields the exact Killing-orthogonal decomposition
+   \[
+   \mathfrak{tri}(\mathbb{O}) \;\cong\; \bigl(\mathfrak{g}_2 \otimes \mathbf{1}_{S_3}\bigr) \;\oplus\; \bigl(\mathrm{Im}\,\mathbb{O} \otimes V_{\mathrm{std}}(S_3)\bigr) \qquad (28 = 14 \cdot 1 + 7 \cdot 2).
+   \]
+2. **First-order annihilation:** Because \(\mathbf{7}^{G_2} = \{0\}\) and \(V_{\mathrm{std}}^{S_3} = \{0\}\) (and \(D_{-u}(h) = -D_u(h)\)), both the \(G_2\)-Haar average over \(S^6\) and the \(S_3\)-Weyl average vanish identically:
+   \[
+   \int_{S^6} D_u(h)\, d\mu_{G_2}(u) = 0, \qquad \frac{1}{6}\sum_{G \in S_3} \mathrm{Ad}_G\bigl(D_u(h)\bigr) = D_u(\bar{h}, \bar{h}, \bar{h}) = 0.
+   \]
+3. **Second-order quadratic Casimir & dissipative dephasing survivor:** Setting \(Q(h) := (h_1 - h_2)^2 + (h_2 - h_3)^2 + (h_3 - h_1)^2 = \sum \alpha_s^2 = 3\sum \beta_s^2\), the Hilbert–Schmidt norm is **independent of \(u \in S^6\) and \(S_3\)-invariant** with exact equipartition between \(\mathbb{C}_u\) (`2`-dim) and \(\mathbb{C}_u^\perp\) (`6`-dim):
+   \[
+   \mathrm{Tr}_{27}\bigl(D_u(h)^2\bigr) = -2\sum_{s=1}^3 \alpha_s^2 - 6\sum_{s=1}^3 \beta_s^2 = -2 Q(h) - 2 Q(h) = -4 Q(h).
+   \]
+   Because \(u \mapsto D_u(h)^2\) is homogeneous quadratic in \(u \in S^6\) and \(\int_{S^6} u_a u_b\, d\mu_{G_2}(u) = \tfrac{1}{7}\delta_{ab}\), the exact \(G_2\)-averaged second-order operator \(\mathcal{L}_h := \int_{S^6} D_u(h)^2\, d\mu_{G_2}(u) = \tfrac{1}{7}\sum_{a=1}^7 D_{e_a}(h)^2\) is **self-adjoint negative semidefinite** (`\preceq 0`) with exact diagonal eigenvalues \(0\) on \(\mathbb{R}^3\), \(-\alpha_s^2\) on \(\mathbb{R}\cdot 1_s\), and \(-\tfrac{\alpha_s^2 + 6\beta_s^2}{7}\) on \(\mathrm{Im}\,\mathbb{O}_s\). Averaging further over \(S_3\) gives
+   \[
+   \overline{\mathcal{L}}_h := \frac{1}{6}\sum_{G \in S_3} \mathrm{Ad}_G(\mathcal{L}_h)
+   = \mathrm{diag}\!\left(0^{(3)},\; \Bigl(-\frac{1}{3} Q(h)\Bigr)^{(3)}_{\mathfrak{h}_3(\mathbb{R})_{\mathrm{off}}},\; \Bigl(-\frac{1}{7} Q(h)\Bigr)^{(21)}_{\mathrm{Im}\,\mathbb{O}^3}\right)
+   \]
+   (exact trace \(-Q(h) - 3 Q(h) = -4 Q(h)\); exact real-to-imaginary damping ratio \(7:3\)).
+
+*Proof sketch.* Checking \(x = 1\), \(x = u\), and \(x \in \mathbb{C}_u^\perp\) directly confirms \(\beta_s u x + (\alpha_s - \beta_s)(\langle 1, x\rangle u - \langle u, x\rangle 1)\) equals \(\alpha_s L_u(x)\) on \(\mathbb{C}_u\) and \(\beta_s L_u(x)\) on \(\mathbb{C}_u^\perp\). Linearity in \(u\) and the Leibniz rule for \(X \in \mathrm{Der}(\mathbb{O}) = \mathfrak{g}_2\) give \([X, L_u] = L_{X(u)}\) and \([X, u \wedge 1] = X(u) \wedge 1\), hence \([X, D_u(h)] = D_{X(u)}(h)\). Since \(\dim \mathrm{Im}\,\mathbb{O} \otimes V_{\mathrm{std}} = 14\) and \(\mathfrak{g}_2\) (`14`) is non-isomorphic to \(\mathbf{7} \oplus \mathbf{7}\), the two spaces are Killing-orthogonal and exhaust \(\dim \mathfrak{tri}(\mathbb{O}) = 28\). The remaining formulas follow directly from \(\int_{S^6} u_a u_b\, d\mu = \tfrac{1}{7}\delta_{ab}\) and \(\sum \beta_s^2 = \tfrac{1}{3} Q(h)\). \(\square\)
+
+---
+
+### 3.3 Exact \(F_4\)-Haar averaging on \(\mathbb{O}\mathrm{P}^2\) and \(\mathcal{F} = F_4/\mathrm{Spin}(8)\), rational 2-designs, and Lorentzian frame duality
+
+**Theorem 2B (Unconditional Schur Formula, Exact Rational 2-Design on \(\mathbb{O}\mathrm{P}^2(\mathbb{Q})\), Peirce Depolarization, and \(\mathfrak{so}(9,1)_k\) Duality).**
+
+1. **Unconditional real-type irreducibility of \(\mathfrak{h}_3(\mathbb{O})_0\) (`26`):** Under \(\mathfrak{so}(9)_3 \subset \mathfrak{f}_4\), \(\ker(\mathfrak{so}(9)_3|_{\mathfrak{h}_3(\mathbb{O})_0}) = \mathbb{R}(e_3 - \tfrac{1}{3} I_3)\) is **1-dimensional**, and the \(\mathfrak{f}_4\)-cyclic span of \(v_0 := e_3 - \tfrac{1}{3} I_3\) has exact dimension **26**. Hence every \(M \in \mathrm{End}_{\mathfrak{f}_4}(\mathfrak{h}_3(\mathbb{O})_0)\) satisfies \(M(v_0) = \lambda v_0 \implies M = \lambda I_{26}\), proving \(\dim \mathrm{End}_{\mathfrak{f}_4}(\mathfrak{h}_3(\mathbb{O})) = 2\) (spanned by \(\Pi_{\mathbf{1}}(X) = \tfrac{1}{3}\mathrm{Tr}(X) I_3\) and \(\Pi_{\mathbf{26}} = I_{27} - \Pi_{\mathbf{1}}\)). Consequently, for **every** \(T \in \mathrm{End}(\mathfrak{h}_3(\mathbb{O}))\):
+   \[
+   \overline{T}^{F_4} := \int_{F_4} g\, T\, g^{-1}\, d\mu_{F_4}(g) = c_{\mathbf{1}}(T)\,\Pi_{\mathbf{1}} + c_{\mathbf{26}}(T)\,\Pi_{\mathbf{26}},
+   \qquad c_{\mathbf{1}}(T) = \frac{\langle I_3, T(I_3)\rangle_{\mathrm{tr}}}{3},
+   \qquad c_{\mathbf{26}}(T) = \frac{\mathrm{Tr}_{27}(T) - c_{\mathbf{1}}(T)}{26}.
+   \]
+2. **Exact 259-point weighted rational projective 2-design on \(\mathbb{O}\mathrm{P}^2(\mathbb{Q})\):** Take the **3** diagonal primitive idempotents \(\{e_1, e_2, e_3\}\) with total weight \(w_{\mathrm{diag}} = \tfrac{1}{13}\) (each \(\tfrac{1}{39}\)) together with the **256** balanced rational primitive idempotents
+   \[
+   p_*(x_0, x_1) := \frac{1}{3}\bigl(I_3 + F_{23}(x_0) + F_{31}(x_1) + F_{12}(\overline{x_0 x_1})\bigr) \qquad \bigl(x_0, x_1 \in \{\pm e_0, \dots, \pm e_7\}\bigr)
+   \]
+   with total weight \(w_{\mathrm{bal}} = \tfrac{12}{13}\) (each \(\tfrac{3}{832}\)). By alternativity of \(\mathbb{O}\), every \(p_*(x_0, x_1)\) satisfies \(p_*^2 = p_*\) and \(\mathrm{Tr}(p_*) = 1\) identically. Their weighted discrete averages match ALL FOUR exact \(F_4\)-Haar integrals identically:
+   \[
+   \int_{\mathbb{O}\mathrm{P}^2} p\, d\mu_{F_4}(p) = \frac{1}{3} I_3, \qquad
+   \int_{\mathbb{O}\mathrm{P}^2} L_{p - \frac{1}{3} I_3}\, d\mu_{F_4}(p) = 0,
+   \]
+   \[
+   \overline{\Phi}^{F_4} := \int_{F_4/\mathrm{Spin}(8)} \Phi_{\mathcal{F}}\, d\mu_{F_4}(\mathcal{F}) = 3 \int_{\mathbb{O}\mathrm{P}^2} |p\rangle\langle p|\, d\mu_{F_4}(p) = \Pi_{\mathbf{1}} + \frac{1}{13}\Pi_{\mathbf{26}},
+   \]
+   \[
+   \int_{\mathbb{O}\mathrm{P}^2} \bigl(L_{p - \frac{1}{3} I_3}\bigr)^2\, d\mu_{F_4}(p) = \frac{2}{9}\Pi_{\mathbf{1}} + \frac{8}{117}\Pi_{\mathbf{26}} \qquad (\mathrm{Tr}_{27} = 2).
+   \]
+   Perturbing the weight ratio \(w_{\mathrm{diag}} : w_{\mathrm{bal}} = 1 : 12\) to uniform weights (`1/259` each) breaks \(\mathfrak{f}_4\)-invariance immediately.
+3. **Destruction of repeatable classical records vs. survival of entropy production (`OP-22`):** A single selected Jordan frame \(\mathcal{F} = \{e_1, e_2, e_3\}\) defines the rank-3 **idempotent** Peirce projection \(\Phi_{\mathcal{F}} = \sum_{k=1}^3 |e_k\rangle\langle e_k|\) (`\Phi_{\mathcal{F}}^2 = \Phi_{\mathcal{F}}`, kernel dim 24), which stabilizes every diagonal classical record \(\rho_{\mathrm{diag}} = \mathrm{diag}(p_1, p_2, p_3)\) identically. By contrast, \(\overline{\Phi}^{F_4} = \Pi_{\mathbf{1}} + \tfrac{1}{13}\Pi_{\mathbf{26}}\) has full rank **27** (invertible), is **not idempotent** (`(\overline{\Phi}^{F_4})^2 = \Pi_{\mathbf{1}} + \tfrac{1}{169}\Pi_{\mathbf{26}}`), and has the **unique** trace-1 fixed point \(\rho_{\max} = \tfrac{1}{3} I_3\). On \(\rho_{\mathrm{diag}} = \mathrm{diag}(\tfrac{1}{2}, \tfrac{1}{3}, \tfrac{1}{6})\) (purity \(\tfrac{7}{18}\)), \(\Phi_{\mathcal{F}}(\rho_{\mathrm{diag}}) = \rho_{\mathrm{diag}}\), whereas \(\overline{\Phi}^{F_4}(\rho_{\mathrm{diag}}) = \mathrm{diag}(\tfrac{9}{26}, \tfrac{1}{3}, \tfrac{25}{78})\) strictly shrinks purity to \(\tfrac{1015}{3042} < \tfrac{7}{18}\) (strict majorization \(\implies\) higher entropy, zero repeatable record).
+4. **Exact \(S_3\) intersection vs. span duality for `W-0043`'s three Lorentzian subalgebras \(\mathfrak{so}(9,1)_k\):** Each \(\mathfrak{so}(9,1)_k = \mathfrak{so}(9)_k \oplus \mathcal{B}_k\) (`\dim = 36 + 9 = 45`, \(\mathcal{B}_k = \{L_v : v \in V_0(e_k) \cap \mathfrak{h}_3(\mathbb{O})_0\}\)) satisfies:
+   \[
+   \mathfrak{so}(9,1)_i \cap \mathfrak{so}(9,1)_j = \bigcap_{k=1}^3 \mathfrak{so}(9,1)_k = \mathfrak{so}(8) \;\;(\dim 28,\;\text{ZERO boosts}),
+   \qquad
+   \sum_{k=1}^3 \mathfrak{so}(9,1)_k = \mathfrak{e}_{6(-26)} \;\;(\dim 78).
+   \]
+   Likewise \(\tfrac{1}{3}\sum_{k=1}^3 L_{e_k - \frac{1}{3} I_3} = 0\).
+
+---
+
+### 3.4 Unified load-tracking across \(\mathbb{K} \in \{\mathbb{R}, \mathbb{C}, \mathbb{H}, \mathbb{O}\}\) and standing false controls
+
+Across all four division algebras \(\mathbb{K}\) (`d = \dim_{\mathbb{R}} \mathbb{K} \in \{1, 2, 4, 8\}\), plus the classical limit \(d = 0\) for \(\mathbb{R}^3\)), the exact same \((3 + 4d^2)\)-point weighted rational projective 2-design (`w_{\mathrm{diag}} = \tfrac{2}{2 + 3d}`, `w_{\mathrm{bal}} = \tfrac{3d}{2 + 3d}`) and the exact same 2-line Schur proof on the \((2 + 3d)\)-dimensional traceless irrep \(\mathfrak{h}_3(\mathbb{K})_0\) yield:
+
+| Algebra \(\mathfrak{h}_3(\mathbb{K})\) | \(d\) | \(\dim \mathfrak{h}_3(\mathbb{K})\) | \(\dim \mathrm{Der}\) | Rational 2-design points \(3 + 4d^2\) | Depolarizing ratio \(\lambda_d = \tfrac{2}{2 + 3d}\) |
+|---|---|---|---|---|---|
+| Classical \(\mathbb{R}^3\) (FC3) | \(0\) | \(3\) | \(0\) | \(3\) | \(1\) (\(\Phi = \mathrm{id}\), records intact) |
+| \(\mathfrak{h}_3(\mathbb{R})\) | \(1\) | \(6\) | \(3\) (\(\mathfrak{so}(3)\)) | \(7\) | \(2/5\) |
+| \(\mathfrak{h}_3(\mathbb{C})\) | \(2\) | \(9\) | \(8\) (\(\mathfrak{su}(3)\)) | \(19\) | \(1/4\) |
+| \(\mathfrak{h}_3(\mathbb{H})\) (FC2) | \(4\) | \(15\) | \(21\) (\(\mathfrak{sp}(3)\)) | \(67\) | \(1/7\) |
+| \(\mathfrak{h}_3(\mathbb{O})\) | \(8\) | \(27\) | \(52\) (\(\mathfrak{f}_4\)) | \(259\) | \(1/13\) |
+
+**Standing false controls for Theorem 2:**
+- **FC1 — Split octonions \(\mathbb{O}_s\):** Non-compact \(G_{2(2)}\) and \(F_{4(4)}\) have infinite Haar volume (no invariant probability measure), and \(\mathrm{Im}\,\mathbb{O}_s\) splits into three norm orbits: spacelike \(u_{\mathrm{space}} = e_1\) (`N_s = +1, u^2 = -1`), timelike \(u_{\mathrm{time}} = e_4\) (`N_s = -1, u^2 = +1`, split-complex rather than complex), and null \(u_{\mathrm{null}} = e_1 + e_5\) (`N_s = 0, u^2 = 0`, nilpotent \(L_u\)).
+- **FC2 — Quaternionic \(\mathfrak{h}_3(\mathbb{H})\):** Fixing \(u = e_1 \in S^2\) gives abelian \(\mathrm{Stab}_{\mathfrak{tri}(\mathbb{H})}(\mathbb{C}_{e_1}) \cong \mathfrak{u}(1)^3\) (`dim 3`) with a **1-dim free kernel** on \(j \cdot \mathbb{C}_{e_1}\) (unlike \(\mathbb{O}\)'s unique lift with center dim 2), and \(\mathfrak{h}_3(\mathbb{H})\) admits non-classical BGW composites (Theorem 1).
+- **FC3 — Classical \(\mathbb{R}^3\) (`d = 0`):** \(\mathrm{Der}(\mathbb{R}^3) = 0\), \(\Phi = I_3\) (`\lambda_0 = 1`), and the discrete \(S_3\) permutation average equals \(\tfrac{1}{3} J_3\) (annihilating \(e_1 - e_2\)).
+
+### 3.5 Machine verification ledger for Theorem 2
+
+`examples/src/classical-interface-selection.mjs` (`checkSelectionVsInvariantAveraging`, registered as Theorem 2 under `[W-0044]` in `examples/run.mjs`) verifies Parts A–E in 100% exact `BigInt` \(\mathbb{Q}\) arithmetic (`1.5 s`):
+- Part A: `so(9)_k` (`36`), `p_{e3}` (`16`), `[p, p] = so(9)_3` (`rank 36`), `[so(9)_3, p] = p` (`rank 16`), `S^8` fiber `q_{S^8}` (`8`, `[q, q] ⊂ tri(O)`), Peirce fiber split `27 = 1 + 1 + 9 + 16`; diagonal `g_2` (`14`), `su(3)` (`8`), `m_{S^6}` (`6`), non-symmetric torsion `[m, m] ⊄ su(3)`, `J_{e1}` commutant, and `h_3(O)^{su(3)} = h_3(C_{e1})` (`dim 9`).
+- Part B: All 6 `S_3` Jordan autos certified; `D_u(h) ∈ tri(O)` certified on `e_1..e_7` + rational `u_gen = (1/3)(2e_1+2e_2+e_3)`; exact `28 = 14 + 14` Killing-orthogonal split `tri(O) = g_2 ⊕ (Im O ⊗ V_std)` + all `98` exact `[X, D_u(h)] = D_{X(u)}(h)` identities; first-order zero on both the 14-point axial and independent 56-point non-axial `S^6(Q)` designs + `S_3`; exact `Tr(D_u(h)^2) = -4 Q(h) = -504`, exact diagonal `L_h`, and `Lbar_h` eigenvalues `(0, -42, -18)` (ratio `7:3`).
+- Part C: Unconditional Schur check (`dim ker(so(9)_3|_{26}) = 1`, `f_4`-cyclic rank `26`); all `259` rational primitive idempotents certified (`p^2 = p, Tr = 1`) matching all four `F_4`-Haar integrals identically + commuting with all `52` generators of `f_4`; uniform-weight mutation rejected; classical-record purity contrast (`7/18 -> 1015/3042`); `S_3` duality `dim(so(9,1)_i ∩ so(9,1)_j) = 28` (`tri(O)`) and `dim(∑ so(9,1)_k) = 78` (`e_{6(-26)}`).
+- Part D: Exact Schur + `(3 + 4d^2)`-point rational 2-designs across `R, C, H, O` (`7, 19, 67, 259`; `lambda_d = 2/5, 1/4, 1/7, 1/13`).
+- Part E: FC1 split `O_s` 3 orbits (`u_space^2 = -1, u_time^2 = +1, u_null^2 = 0`), FC2 `h_3(H)` 1-dim free kernel, FC3 classical `R^3` (`Der = 0, lambda_0 = 1, S_3` average `= (1/3) J_3`).
+
+---
+
+## 4. Remaining Track 4A theorems (queued on this branch)
+
+- **Theorem 3 (`W-0026` × `W-0035` × `W-0042` × `OP-24`):** Exact observable-algebra and stabilizer boundary for \(G_2 \to \mathrm{SU}(3)_c\) and \(F_4 \to \mathrm{SU}(3)_c \times \mathrm{SU}(3)_{\mathrm{ew}}\) (exact invariant subalgebras, commutant/superselection structure, separating genuine algebra from numerology).
+- **Theorem 4 (Track 4A Consolidation, Blind Red-Leg Audit & `W-0044`):** Unified cross-check against `W-0022`, `W-0025`, `W-0026`, `W-0035`, `W-0036`, `W-0037`, `W-0040`, `W-0041`, `W-0042`, `W-0043`, authorship-blind red-leg audit (`reviews/classical-interface-selection-red-leg.md`), and final wiki entry `wiki/entries/w-0044-classical-interface-and-selection.md`.
 
 ---
 
@@ -159,7 +288,10 @@ What fails is **only Layer 1**: `(C_min)^* = C_max \supsetneq C_min` breaks self
 - H. Barnum, M. A. Graydon, A. Wilce (2020), *Composites and Categories of Euclidean Jordan Algebras*, Quantum 4, 359, [arXiv:1606.09331](https://arxiv.org/html/1606.09331).
 - H. Barnum, A. Wilce (2014), *Local tomography and the Jordan structure of quantum theory*, Found. Phys. 44, 192–212, [arXiv:1202.4513](https://arxiv.org/html/1202.4513).
 - G. Aubrun, L. Lami, C. Palazuelos, M. Plávala (2021), *Entangleability of cones*, Geom. Funct. Anal. 31, 181–205, [arXiv:1911.09663](https://arxiv.org/pdf/1911.09663).
+- L. F. Alday, S. M. Chester, T. Hansen, D.-L. Zhong (2026), *AdS5 pure spinor measure*, [arXiv:2611.29622](https://arxiv.org/abs/2611.29622).
+- J. C. Baez (2002), *The Octonions*, Bull. Amer. Math. Soc. 39, 145–205, [arXiv:math/0105155](https://arxiv.org/abs/math/0105155).
 - C. B. Chua (2003), *Relating homogeneous cones and positive definite cones via T-algebras*, SIAM J. Optim. 14(2), 500–506, [doi:10.1137/S1052623402406765](https://epubs.siam.org/doi/10.1137/S1052623402406765).
 - J. Faraut, A. Korányi (1994), *Analysis on Symmetric Cones*, Oxford University Press.
+- H. Hanche-Olsen, E. Størmer (1984), *Jordan Operator Algebras*, Pitman.
 - J. Saunderson, P. A. Parrilo, A. S. Willsky (2015), *Semidefinite descriptions of the convex hull of rotation matrices*, [MIT DSpace](https://dspace.mit.edu/bitstream/handle/1721.1/100895/Saunderson-2015-Semidefinite%20descriptions.pdf?sequence=1&isAllowed=y).
 - R. R. MacGregor (2026), *finite-quantum-memory* (`RealSeventeen.lean`), [GitHub](https://github.com/macgregor-sudo/finite-quantum-memory/blob/main/src/FiniteMemory/Twelve/FieldLifts/RealSeventeen.lean).
