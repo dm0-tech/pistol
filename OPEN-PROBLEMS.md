@@ -518,6 +518,18 @@ sphere).*
   flow across the four rank-3 Euclidean Jordan algebras **uniquely selects
   `𝔥_3(ℂ)`** (`dim Der(𝔥_3(𝕂))^{H_ρ} = dim 𝔷(𝔥_ρ) = (0, 2, 0, 0)` across
   `ℝ, ℂ, ℍ, 𝕆`, exact rational computation in `examples/run.mjs` [W-0035]).
+  **Thread P Track 4A verdict on the third candidate (December 30, 2026;
+  `notes/classical-interface-and-selection.md`, `W-0044`, Issue #31):**
+  invariant averaging (`W-0036` card 4) is **refuted as a substitute for
+  symmetry-breaking selection** inside `𝔥₃(𝕆)`. On `S⁶ = G₂/SU(3)` and
+  `𝕆P² = F₄/Spin(9)`, `G₂`/`S₃` averaging annihilates `W-0035`'s modular
+  flow `D_u(h)` to first order (leaving only dissipative dephasing `ℒ̄_h`,
+  ratio `7 : 3`), `F₄` averaging over exact `259`-pt rational projective
+  2-designs replaces idempotent Peirce decoherence with a non-idempotent
+  depolarizer `Φ̄^{F₄} = Π₁ + (1/13) Π₂₆` erasing `168/169` of pointer bit
+  `e₁` under Petz recovery, and `⋂_k 𝔰𝔬(9, 1)_k = 𝔰𝔬(8)` kills all
+  Lorentz boosts. Selection of `u ∈ S⁶`, `e₁ ∈ 𝕆P²`, or a stabilizer rung
+  `G ⊂ F₄` remains open.
 - **OP-22. Does reversible becoming distinguish a direction of time?**
   Stability (A2, W-0013) makes coming-to-be and ceasing-to-be mutually
   inverse. By itself it selects no orientation and supplies no
@@ -566,6 +578,22 @@ sphere).*
   algebras (breaking on the non-self-dual square gbit and split `𝔥₃(𝕆_s)`).
   What remains open for OP-22 is what selects the classical measurement
   context `W` / frame `{e_i}` internally rather than externally.
+  **Thread P Track 4A update (December 30, 2026; `notes/classical-interface-and-selection.md`,
+  `W-0044` [checked], Issue #31):** For every compact stabilizer `G ⊂ F₄` in the
+  9-stabilizer superselection lattice, orthogonal Haar projection
+  `E_G : 𝔥₃(𝕆) → 𝔥₃(𝕆)^G` is the unique idempotent `G`-invariant unital
+  trace-preserving Jordan conditional expectation onto `𝔥₃(𝕆)^G`, obeying
+  the universal bimodule law, monotone generalized octonionic Hadamard
+  staircase (`27 → 9 → 5 → 3 → 2 → 1`, strict `<` on the open dense locus
+  `E_{G_k}(X) ∉ 𝔥₃(𝕆)^{G_{k+1}}`, generalizing `W-0041`'s Peirce Second Law),
+  and exact Jordan–Petz sufficiency (`ℛ_{ρ, E_G}(E_G(X)) = E_G(X)` across
+  all 9 stabilizers and all 3 `G`-invariant prior regimes: non-diagonal
+  complex/real, diagonal `diag(1, 4, 9)`/`diag(1, 4, 4)`, and scalar `I₃`).
+  By contrast, `F₄`-invariant averaging `Φ̄^{F₄}` is non-idempotent and
+  irreversibly destroys `168/169` of classical records. Thus repeatable
+  classical records require symmetry-broken conditional expectations `E_G`
+  rather than full `F₄`-invariant averaging, while the dynamical mechanism
+  selecting `G` remains open.
 - **OP-23. Is the exceptional composition obstruction a shadow of the
   octonion associator?** Octonionic single-system possibility exists as
   the exceptional Jordan algebra 𝔥₃(𝕆). Barnum–Graydon–Wilce show that,
@@ -660,6 +688,48 @@ sphere).*
   frequencies `β_k = h̄ − h_k = (h₁ + h₂ + h₃)/3 − h_k` (violating
   associative KMS off `𝔥_3(ℂ_u)`), contrasted with `𝔥_3(ℍ)`'s abelian
   `𝔲(1)³` with a 1-dim kernel on `𝔥_3(ℂ_u)` (`examples/run.mjs` [W-0035]).
+  **Thread P Track 4A resolution (December 30, 2026; `notes/classical-interface-and-selection.md`,
+  `W-0044` [checked], Issue #31, PR #32):** All four Track 4A objectives are resolved
+  over exact `ℚ` and `ℚ[i]` (`examples/run.mjs` [W-0044]):
+  (1) **BGW axiom audit:** Prop. 4.14 drops Def. 4.1(b) dagger, Def. 4.1(c)
+  generation, and local tomography — Layer 1 (EJA composite, Def. 2.1) +
+  Layer 2(a) (continuous dynamical non-compact boost equivariance, Def. 4.1(a))
+  alone force `B ≅ ℝⁿ` and `⟨π(A × B)⟩ ≅ A^⊕n` (and `AB ≅ A^⊕n` when Def. 4.1(c)
+  holds), sharp against both the `F₄ × PU(2)` spectrahedral EJA composite
+  `L_X ⊗ Y ⊂ 𝔥₅₄(ℂ)` (entangled, sole failure `Tr₂₇(L_p − L_p²) = 4`) and
+  ALPP entangled dynamical GPT cones `C_min ⊊ C_max`.
+  (2) **Continuous classical interfaces & averaging vs. selection:** `S⁶ =
+  G₂/SU(3)` and `𝕆P² = F₄/Spin(9)` act as continuous classical interfaces,
+  and invariant averaging kills first-order modular flow, Lorentz boosts,
+  and idempotent classical records (`Φ̄^{F₄} = Π₁ + (1/13) Π₂₆`).
+  (3) **`SU(3)_c` & SM observable-algebra boundary:** Closes `W-0026`'s
+  Fano-derived weights (`Im 𝕆 = 1 ⊕ 3 ⊕ 3̄`, `𝔤₂ = 2 ⊕ 6_long ⊕ 6_short`),
+  unifies `W-0035` (`𝔱_ew == span{D_{e₁}(h)}`), certifies exact `ℤ₃` and
+  `ℤ₆` quotients for identity component `Stab_{F₄}(𝔥₃(ℂ_u))_0 =
+  (SU(3)_c × SU(3)_ew)/ℤ₃` and `G_SM`, and pins the sharp Reading 1
+  (non-chiral `16`, zero RH singlets) vs. Reading 2
+  (`Cent_{𝔢_{6(-26)}}(𝔰𝔬(3,1)₁) = 𝔰𝔲(4) ⊕ 𝔰𝔬(1,1)`, zero internal
+  `𝔰𝔲(2)_L`, unbroken `u`-preserving `U(3)`) obstruction inside one real
+  `𝔥₃(𝕆)`.
+  (4) **Cross-track consolidation:** Proves exact 9-stabilizer idempotent
+  Jordan conditional expectations `E_G` with monotone generalized Hadamard
+  staircase (strict `<` on the open dense locus `E_{G_k}(X) ∉ 𝔥₃(𝕆)^{G_{k+1}}`)
+  and Jordan–Petz sufficiency across all 3 `G`-invariant prior regimes,
+  proves `W-0042`'s Cayley–Dickson `γ = exp(π H₂) ∈ SU(3)_c` commutes with
+  `𝔰𝔲(3)_ew`, closed 6-dim `𝔰𝔬(3,1)₁`, `𝔲(1)_Y` and all 6 `W-0043` `S₃`
+  autos, and certifies `W-0041`'s `V_{1/2}(e₁)` non-BPS flat moduli as a
+  Reading-2 4D spin-1/2 Weyl spinor (`C₂ = −(3/4) I₁₆`).
+  (5) **Dec 31 §5.6 boundary links:** `notes/glennie-luders-filter-decomposition.md`
+  (PR #33) bypasses Theorem 1's composite-system BGW wall via a 64-configuration
+  single-qutrit spin-1 Lüders–Peirce witness of `G₈` (`1408/15625` on the rational
+  witness vs. `0` on special EJAs), yet `γ = exp(π H₂) ∈ T_c ⊂ SU(3)_c` closes
+  `𝔍₀ = 𝔥₃(ℍ) ⊃ 𝔥₃(ℂ_{e₁})` under Jordan products and Lüders filters (`Q_GL^{op} ≡ 0`),
+  relocating the physical wall from composability to `γ`-odd / color-non-singlet
+  access into `𝔍₁ = ℍ^⊥`.
+  *Grade: established (BGW boundary, continuous interfaces, averaging
+  refutation, 9-stabilizer `E_G` ladder, and Reading 1/2 SM obstruction) /
+  open (internal selection of `u, e₁, G`; chiral `SU(2)_L` & 3 generations
+  beyond one real `𝔥₃(𝕆)`).*
 
 ## Cohesive versus holomorphic/motivic boundary (Dec 6, 2026)
 
@@ -715,9 +785,12 @@ sphere).*
   \(\langle [G_4] h^2, [M]\rangle\) odd and **excludes every primitive
   \((2,2)\) supersymmetric Becker–Becker flux** on a slab over \(M\) while
   remaining blind to the \((p,q)\) Hodge filtration (independent
-  verification of `[G01]` and its Lean archive remains external). *Grade:
+  verification of `[G01]` and its Lean archive remains external); as noted
+  in `W-0044` §5.6, this smooth-spin quantization supplies no internal
+  algebraic selection mechanism on \(S^6\), \(\mathbb{O}\mathrm{P}^2\), or
+  Track 4A's stabilizer ladder. *Grade:
   claimed (`[G01]` RHH sextic parity exclusion) / open (twisted MU
   compatibility on torsion varieties; non-slab CY₄ image) / conjectural
-  (cohesive-motivic bridge). Cross-refs OP-21, OP-22, W-0008, W-0021,
-  W-0024, W-0028, W-0031, W-0032, W-0033.*
+  (cohesive-motivic bridge). Cross-refs OP-21, OP-22, OP-24, W-0008, W-0021,
+  W-0024, W-0028, W-0031, W-0032, W-0033, W-0044.*
 
