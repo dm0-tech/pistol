@@ -719,6 +719,13 @@ sphere).*
   `𝔰𝔲(3)_ew`, closed 6-dim `𝔰𝔬(3,1)₁`, `𝔲(1)_Y` and all 6 `W-0043` `S₃`
   autos, and certifies `W-0041`'s `V_{1/2}(e₁)` non-BPS flat moduli as a
   Reading-2 4D spin-1/2 Weyl spinor (`C₂ = −(3/4) I₁₆`).
+  (5) **Dec 31 §5.6 boundary links:** `notes/glennie-luders-filter-decomposition.md`
+  (PR #33) bypasses Theorem 1's composite-system BGW wall via a 64-configuration
+  single-qutrit spin-1 Lüders–Peirce witness of `G₈` (`1408/15625` on the rational
+  witness vs. `0` on special EJAs), yet `γ = exp(π H₂) ∈ T_c ⊂ SU(3)_c` closes
+  `𝔍₀ = 𝔥₃(ℍ) ⊃ 𝔥₃(ℂ_{e₁})` under Jordan products and Lüders filters (`Q_GL^{op} ≡ 0`),
+  relocating the physical wall from composability to `γ`-odd / color-non-singlet
+  access into `𝔍₁ = ℍ^⊥`.
   *Grade: established (BGW boundary, continuous interfaces, averaging
   refutation, 9-stabilizer `E_G` ladder, and Reading 1/2 SM obstruction) /
   open (internal selection of `u, e₁, G`; chiral `SU(2)_L` & 3 generations
@@ -778,9 +785,12 @@ sphere).*
   \(\langle [G_4] h^2, [M]\rangle\) odd and **excludes every primitive
   \((2,2)\) supersymmetric Becker–Becker flux** on a slab over \(M\) while
   remaining blind to the \((p,q)\) Hodge filtration (independent
-  verification of `[G01]` and its Lean archive remains external). *Grade:
+  verification of `[G01]` and its Lean archive remains external); as noted
+  in `W-0044` §5.6, this smooth-spin quantization supplies no internal
+  algebraic selection mechanism on \(S^6\), \(\mathbb{O}\mathrm{P}^2\), or
+  Track 4A's stabilizer ladder. *Grade:
   claimed (`[G01]` RHH sextic parity exclusion) / open (twisted MU
   compatibility on torsion varieties; non-slab CY₄ image) / conjectural
-  (cohesive-motivic bridge). Cross-refs OP-21, OP-22, W-0008, W-0021,
-  W-0024, W-0028, W-0031, W-0032, W-0033.*
+  (cohesive-motivic bridge). Cross-refs OP-21, OP-22, OP-24, W-0008, W-0021,
+  W-0024, W-0028, W-0031, W-0032, W-0033, W-0044.*
 
