@@ -764,8 +764,23 @@ sphere).*
   \((4,0)\oplus(2,2)\oplus(0,4)\) classes) and imposes no nontrivial
   divisibility filter beyond quadratic tadpole integrality, then
   Hypothesis H does not soften the Hodge conjecture and the cohesive
-  and motivic rising seas remain separate. *Grade: open (twisted
-  character and CY₄ image) / conjectural (cohesive-motivic bridge).
-  Cross-refs OP-21, OP-22, W-0008, W-0021, W-0024, W-0028, W-0031,
-  W-0032.*
+  and motivic rising seas remain separate.
+
+  **Update (2026-12-31, `[G01]` RHH test on sextic CY₄s):** Schreiber's
+  `[G01]` release (`Completing-11D-Supergravity-I.pdf`, tracked in W-0033
+  and cross-linked in W-0032) shows that strict tangential
+  \(\mathrm{Sp}(2)\)-Hypothesis H fails curvature-corrected admissibility
+  (Rem. 2.1) and replaces it with Renewed Hypothesis H (Def. 2.4). On any
+  smooth sextic fourfold \(M \subset \mathbb{CP}^5\) (including the Fermat
+  sextic with Braun–Valandro planes), RHH's Prop. 3.16(iii) / Ex. 3.33
+  imposes the purely topological Steenrod-square obstruction
+  \(\mathrm{Sq}^2\rho_2(a) = 0\), which forces
+  \(\langle [G_4] h^2, [M]\rangle\) odd and **excludes every primitive
+  \((2,2)\) supersymmetric Becker–Becker flux** on a slab over \(M\) while
+  remaining blind to the \((p,q)\) Hodge filtration (independent
+  verification of `[G01]` and its Lean archive remains external). *Grade:
+  claimed (`[G01]` RHH sextic parity exclusion) / open (twisted MU
+  compatibility on torsion varieties; non-slab CY₄ image) / conjectural
+  (cohesive-motivic bridge). Cross-refs OP-21, OP-22, W-0008, W-0021,
+  W-0024, W-0028, W-0031, W-0032, W-0033.*
 
