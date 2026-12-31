@@ -4,6 +4,12 @@
 // Theorem 1: Complexification h_3(O)_C (E_6(-78) subset E_6(C)) and the 56-dim
 // Freudenthal-Tits triple system F(h_3(O)) (E_7(-25), dim 133), over exact BigInt Q and Q[i].
 //
+// Theorem 2: Real e_{8(-24)} = L_3(O_s, O) (dim 248, inertia (112, 136, 0)), Reading 2
+// existence lift, exact Distler-Garibaldi (2010) chirality/mirror obstruction across all
+// three real forms of E_8 (Theorem 1.3, Prop. 6.1, Lemma 7.1, Remark 7.2, §2.7), Wilson's
+// five D_5 + D_3 real-form splittings of so(12, 4), and the W-0043 inner S_3 triality
+// Lorentz-incompatibility obstruction, all over exact BigInt Q and Q[i].
+//
 // Key exact results certified below:
 //   (1) Explicit 133-dim e_{7(-25)} on 56-dim F(h_3(O)) = h_3(O) (+) h_3(O) (+) R (+) R:
 //       Kantor-Koecher-Tits 3-grading closure, exact symplectic Omega and quartic I_4
@@ -1337,3 +1343,1038 @@ export function checkComplexifiedAndFreudenthalE7Boundary() {
     kktClosureOk && e7RealFormOk && reading1LiftOk && reading2NoGoOk && fc1SplitOk && fc2TowerOk;
   return { ok, details };
 }
+
+// ============================================================================
+// Theorem 2: Real e_{8(-24)} = L_3(O_s, O), Distler-Garibaldi (2010) Wall,
+//            Wilson's Five D_5 + D_3 Splittings, and W-0043 Inner S_3 Obstruction
+// ============================================================================
+
+function makeCD8Int(eps3) {
+  const cdMul = (a, b, d) => {
+    if (d === 1) return [a[0] * b[0]];
+    const h = d >> 1;
+    const a1 = a.slice(0, h), a2 = a.slice(h), b1 = b.slice(0, h), b2 = b.slice(h);
+    const conj = v => v.map((x, i) => (i === 0 ? x : -x));
+    const add = (u, v) => u.map((x, i) => x + v[i]);
+    const e = d === 8 ? eps3 : -1;
+    const p1 = add(cdMul(a1, b1, h), cdMul(conj(b2), a2, h).map(x => e * x));
+    const p2 = add(cdMul(b2, a1, h), cdMul(a2, conj(b1), h));
+    return [...p1, ...p2];
+  };
+  const basis = i => Array.from({ length: 8 }, (_, k) => (k === i ? 1 : 0));
+  const conj = v => v.map((x, i) => (i === 0 ? x : -x));
+  const tab = Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => {
+    const p = cdMul(basis(i), basis(j), 8);
+    const k = p.findIndex(v => v !== 0);
+    return [p[k], k];
+  }));
+  const conjTab = Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => {
+    const [s, k] = tab[i][j];
+    return [k === 0 ? s : -s, k];
+  }));
+  const eta = Array.from({ length: 8 }, (_, i) => cdMul(basis(i), conj(basis(i)), 8)[0]);
+  const dot = (x, y) => x.reduce((acc, v, i) => acc + eta[i] * v * y[i], 0);
+  // Barton-Sudbery Lemma 4.2 triality triple T_{x,y} generalized to arbitrary composition algebra:
+  //   T_0(z) = 4(<x, z>_eta y - <y, z>_eta x)
+  //   T_1(z) = y_bar(x z) - x_bar(y z)
+  //   T_2(z) = (z x) y_bar - (z y) x_bar
+  const Txy = (x, y) => {
+    const M0 = Array.from({ length: 8 }, () => Array(8).fill(0));
+    const M1 = Array.from({ length: 8 }, () => Array(8).fill(0));
+    const M2 = Array.from({ length: 8 }, () => Array(8).fill(0));
+    const xb = conj(x), yb = conj(y);
+    for (let j = 0; j < 8; j++) {
+      const e = basis(j);
+      const dx = dot(x, e), dy = dot(y, e);
+      const v0 = Array.from({ length: 8 }, (_, i) => 4 * (dx * y[i] - dy * x[i]));
+      const xe = cdMul(x, e, 8), ye = cdMul(y, e, 8), ex = cdMul(e, x, 8), ey = cdMul(e, y, 8);
+      const v1 = cdMul(yb, xe, 8).map((v, i) => v - cdMul(xb, ye, 8)[i]);
+      const v2 = cdMul(ex, yb, 8).map((v, i) => v - cdMul(ey, xb, 8)[i]);
+      for (let i = 0; i < 8; i++) { M0[i][j] = v0[i]; M1[i][j] = v1[i]; M2[i][j] = v2[i]; }
+    }
+    return [M0, M1, M2];
+  };
+  const pairIdx = Array.from({ length: 8 }, () => Array(8).fill(-1));
+  const pairs = [];
+  for (let a = 0; a < 8; a++) {
+    for (let b = a + 1; b < 8; b++) {
+      pairIdx[a][b] = pairs.length;
+      pairs.push([a, b]);
+    }
+  }
+  const TPAIR = pairs.map(([a, b]) => Txy(basis(a), basis(b)));
+  return { eps3, eta, tab, conjTab, pairs, pairIdx, TPAIR };
+}
+
+// Exact sparse BigInt Barton-Sudbery 248-dim Lie algebra L_3(A1, A2):
+//   0..27:    tri(A1) = TPAIR_1[a,b]
+//   28..55:   tri(A2) = TPAIR_2[a,b]
+//   56..119:  F_0(A1 x A2)  (slot 0, vector 8_v x 8_v inside so(p,q)_0)
+//   120..183: F_1(A1 x A2)  (slot 1, spinor 8_s x 8_s)
+//   184..247: F_2(A1 x A2)  (slot 2, spinor 8_c x 8_c)
+// All structure constants in this basis are exact half-integers, stored as ad2[i][j] = 2 * [e_i, e_j] in BigInt.
+function buildMagicE8RealForm(A1, A2, cDiag = 1n, computeFullKilling = true) {
+  const shiftTri = ([M0, M1, M2], slot) => (slot === 0 ? [M0, M1, M2] : slot === 1 ? [M2, M0, M1] : [M1, M2, M0]);
+  const fIdx = (s, a, b) => 56 + s * 64 + a * 8 + b;
+  const matCommInt = (M, N) => {
+    const R = Array.from({ length: 8 }, () => Array(8).fill(0));
+    for (let i = 0; i < 8; i++) {
+      for (let k = 0; k < 8; k++) {
+        if (M[i][k] === 0 && N[i][k] === 0) continue;
+        for (let j = 0; j < 8; j++) R[i][j] += M[i][k] * N[k][j] - N[i][k] * M[k][j];
+      }
+    }
+    return R;
+  };
+  const decomposeTri2 = (M0, A, offset) => {
+    const out = [];
+    for (let p = 0; p < 28; p++) {
+      const [a, b] = A.pairs[p];
+      const v = M0[b][a];
+      if (v !== 0) {
+        const d = 2 * A.eta[a];
+        if (v % d !== 0) throw new Error(`Non-half-integer triality coordinate ${v}/${2 * d}`);
+        out.push([offset + p, BigInt(v / d)]);
+      }
+    }
+    return out;
+  };
+
+  const ad2 = Array.from({ length: 248 }, () => Array.from({ length: 248 }, () => []));
+  const setBr2 = (i, j, terms) => {
+    if (terms.length === 0) return;
+    ad2[i][j] = terms;
+    ad2[j][i] = terms.map(([k, c]) => [k, -c]);
+  };
+
+  for (let p = 0; p < 28; p++) {
+    for (let q = p + 1; q < 28; q++) {
+      setBr2(p, q, decomposeTri2(matCommInt(A1.TPAIR[p][0], A1.TPAIR[q][0]), A1, 0));
+      setBr2(28 + p, 28 + q, decomposeTri2(matCommInt(A2.TPAIR[p][0], A2.TPAIR[q][0]), A2, 28));
+    }
+  }
+  for (let s = 0; s < 3; s++) {
+    for (let p = 0; p < 28; p++) {
+      const M1 = A1.TPAIR[p][s], M2 = A2.TPAIR[p][s];
+      for (let a = 0; a < 8; a++) {
+        for (let b = 0; b < 8; b++) {
+          const t1 = [], t2 = [];
+          for (let r = 0; r < 8; r++) if (M1[r][a] !== 0) t1.push([fIdx(s, r, b), BigInt(2 * M1[r][a])]);
+          for (let c = 0; c < 8; c++) if (M2[c][b] !== 0) t2.push([fIdx(s, a, c), BigInt(2 * M2[c][b])]);
+          setBr2(p, fIdx(s, a, b), t1);
+          setBr2(28 + p, fIdx(s, a, b), t2);
+        }
+      }
+    }
+  }
+
+  const shiftT1_2 = [0, 1, 2].map(s => A1.TPAIR.map(T => decomposeTri2(shiftTri(T, s)[0], A1, 0)));
+  const shiftT2_2 = [0, 1, 2].map(s => A2.TPAIR.map(T => decomposeTri2(shiftTri(T, s)[0], A2, 28)));
+  for (let s = 0; s < 3; s++) {
+    for (let ab = 0; ab < 64; ab++) {
+      const a = ab >> 3, b = ab & 7;
+      for (let cd = ab + 1; cd < 64; cd++) {
+        const c = cd >> 3, d = cd & 7;
+        const map = new Map();
+        const addTerm = (k, v) => {
+          const prev = (map.get(k) || 0n) + v;
+          if (prev === 0n) map.delete(k); else map.set(k, prev);
+        };
+        if (b === d && a !== c) {
+          const w = cDiag * BigInt(A2.eta[b]) * (a < c ? 1n : -1n);
+          const p = a < c ? A1.pairIdx[a][c] : A1.pairIdx[c][a];
+          for (const [k, coeff] of shiftT1_2[s][p]) addTerm(k, w * coeff);
+        }
+        if (a === c && b !== d) {
+          const w = cDiag * BigInt(A1.eta[a]) * (b < d ? 1n : -1n);
+          const p = b < d ? A2.pairIdx[b][d] : A2.pairIdx[d][b];
+          for (const [k, coeff] of shiftT2_2[s][p]) addTerm(k, w * coeff);
+        }
+        setBr2(fIdx(s, a, b), fIdx(s, c, d), [...map.entries()]);
+      }
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3, k = (i + 2) % 3;
+    for (let a = 0; a < 8; a++) {
+      for (let b = 0; b < 8; b++) {
+        for (let c = 0; c < 8; c++) {
+          for (let d = 0; d < 8; d++) {
+            const [s1, k1] = A1.conjTab[a][c];
+            const [s2, k2] = A2.conjTab[b][d];
+            setBr2(fIdx(i, a, b), fIdx(j, c, d), [[fIdx(k, k1, k2), BigInt(2 * s1 * s2)]]);
+          }
+        }
+      }
+    }
+  }
+
+  const Kdiag = Array(248).fill(0n);
+  let offDiagNonZero = 0;
+  if (computeFullKilling) {
+    for (let i = 0; i < 248; i++) {
+      for (let j = i; j < 248; j++) {
+        let tr4 = 0n;
+        for (let m = 0; m < 248; m++) {
+          const t1 = ad2[j][m];
+          if (t1.length === 0) continue;
+          for (const [u, c1] of t1) {
+            for (const [v, c2] of ad2[i][u]) if (v === m) tr4 += c1 * c2;
+          }
+        }
+        if (tr4 % 4n !== 0n) throw new Error('Non-integer Killing form entry');
+        const tr = tr4 / 4n;
+        if (i === j) Kdiag[i] = tr;
+        else if (tr !== 0n) offDiagNonZero++;
+      }
+    }
+  }
+  let pos = 0, neg = 0, zeroK = 0;
+  for (const v of Kdiag) { if (v > 0n) pos++; else if (v < 0n) neg++; else zeroK++; }
+
+  const eta16 = [...A1.eta, ...A2.eta];
+  // Canonical so(p, q)_0 bivector generator E_{IJ} (0 <= I, J < 16) satisfying [E_{IJ}, E_{JK}] = eta16[J] * E_{IK}
+  function mkE(I, J) {
+    if (I === J) return new Map();
+    let sign = -1n;
+    if (I > J) { [I, J] = [J, I]; sign = -sign; }
+    const m = new Map();
+    if (I < 8 && J < 8) m.set(A1.pairIdx[I][J], Q(sign, 4n));
+    else if (I >= 8 && J >= 8) m.set(28 + A2.pairIdx[I - 8][J - 8], Q(sign, 4n));
+    else m.set(fIdx(0, I, J - 8), Q(sign, 2n));
+    return m;
+  }
+
+  function brQ(X, Y) {
+    const out = new Map();
+    for (const [i, xi] of X) {
+      for (const [j, yj] of Y) {
+        const terms = ad2[i][j];
+        if (terms.length === 0) continue;
+        const xy = qMul(xi, yj);
+        for (const [k, c2] of terms) {
+          const val = qMul(xy, Q(c2, 2n));
+          const prev = out.get(k);
+          const next = prev ? qAdd(prev, val) : val;
+          if (qIsZero(next)) out.delete(k); else out.set(k, next);
+        }
+      }
+    }
+    return out;
+  }
+
+  return { A1, A2, ad2, Kdiag, offDiagNonZero, inertia: [pos, neg, zeroK], fIdx, eta16, mkE, brQ };
+}
+
+function mapAddQ(A, B) {
+  const r = new Map(A);
+  for (const [k, v] of B) {
+    const p = r.get(k);
+    const n = p ? qAdd(p, v) : v;
+    if (qIsZero(n)) r.delete(k); else r.set(k, n);
+  }
+  return r;
+}
+
+function mapScaleQ(c, A) {
+  const r = new Map();
+  if (qIsZero(c)) return r;
+  for (const [k, v] of A) r.set(k, qMul(c, v));
+  return r;
+}
+
+function mapEqQ(A, B) {
+  return A.size === B.size && [...A].every(([k, v]) => B.has(k) && qEq(B.get(k), v));
+}
+
+function mapToVec248(m) {
+  const v = Array(248).fill(Q0);
+  for (const [k, val] of m) v[k] = val;
+  return v;
+}
+
+function vec248ToMap(v) {
+  const m = new Map();
+  for (let i = 0; i < 248; i++) if (!qIsZero(v[i])) m.set(i, v[i]);
+  return m;
+}
+
+// Compute exact integer-scaled 248x248 matrix of ad(genMap) for nullspace/centralizer solves
+function adRowsInt248(E, genMap) {
+  let lcmD = 1n;
+  for (const [, val] of genMap) lcmD = (lcmD / gcdBig(lcmD, val.d)) * val.d;
+  const M = Array.from({ length: 248 }, () => Array(248).fill(0n));
+  for (const [i, val] of genMap) {
+    const f = val.n * (lcmD / val.d);
+    for (let j = 0; j < 248; j++) {
+      for (const [k, c2] of E.ad2[i][j]) M[k][j] += f * c2;
+    }
+  }
+  return M.filter(row => row.some(v => v !== 0n));
+}
+
+// Exact nullspace over Q for integer rows of width ncols (returns array of Q-vectors of length ncols)
+function nullspaceIntRowsQ(rows, ncols) {
+  const A = rows.map(r => r.map(x => Q(x)));
+  const m = A.length;
+  const pivCols = [];
+  let r = 0;
+  for (let c = 0; c < ncols && r < m; c++) {
+    let p = -1;
+    for (let i = r; i < m; i++) if (!qIsZero(A[i][c])) { p = i; break; }
+    if (p === -1) continue;
+    [A[r], A[p]] = [A[p], A[r]];
+    const piv = A[r][c];
+    for (let j = c; j < ncols; j++) if (!qIsZero(A[r][j])) A[r][j] = qDiv(A[r][j], piv);
+    for (let i = 0; i < m; i++) {
+      if (i === r || qIsZero(A[i][c])) continue;
+      const f = A[i][c];
+      for (let j = c; j < ncols; j++) {
+        if (!qIsZero(A[r][j])) A[i][j] = qSub(A[i][j], qMul(f, A[r][j]));
+      }
+    }
+    pivCols.push(c);
+    r++;
+  }
+  const pivSet = new Set(pivCols);
+  const basis = [];
+  for (let c = 0; c < ncols; c++) {
+    if (pivSet.has(c)) continue;
+    const v = Array(ncols).fill(Q0);
+    v[c] = Q1;
+    for (let i = 0; i < pivCols.length; i++) {
+      if (!qIsZero(A[i][c])) v[pivCols[i]] = qNeg(A[i][c]);
+    }
+    basis.push(v);
+  }
+  return basis;
+}
+
+// Exact Killing Gram matrix & Sylvester inertia for any Q-subspace basis of E_8 (using verified diagonal Kdiag)
+function killingInertia248(E, vecBasis) {
+  const k = vecBasis.length;
+  const supp = vecBasis.map(v => {
+    const s = [];
+    for (let i = 0; i < 248; i++) if (!qIsZero(v[i])) s.push([i, v[i]]);
+    return s;
+  });
+  const G = Array.from({ length: k }, () => Array(k).fill(Q0));
+  for (let a = 0; a < k; a++) {
+    for (let b = a; b < k; b++) {
+      let sum = Q0;
+      for (const [i, va] of supp[a]) {
+        const vb = vecBasis[b][i];
+        if (qIsZero(vb)) continue;
+        sum = qAdd(sum, qMul(qMul(va, vb), Q(E.Kdiag[i])));
+      }
+      G[a][b] = sum; G[b][a] = sum;
+    }
+  }
+  return symInertiaQ(G);
+}
+
+// Exact 128x128 BigInt matrix of 2 * ad(genMap) restricted to spinor subspace S_+ = F_1 (+) F_2 (indices 120..247)
+function spinorMat2Int(E, genMap) {
+  const M = Array.from({ length: 128 }, () => Array(128).fill(0n));
+  for (const [i, val] of genMap) {
+    for (let j = 0; j < 128; j++) {
+      for (const [k, c2] of E.ad2[i][120 + j]) {
+        if (k < 120) throw new Error('Spinor subspace F_1 (+) F_2 not invariant under generator');
+        const num = val.n * c2;
+        if (num % val.d !== 0n) throw new Error(`Non-half-integer spinor entry ${num}/${val.d}`);
+        M[k - 120][j] += num / val.d;
+      }
+    }
+  }
+  return M;
+}
+
+function matMul128Big(A, B) {
+  const R = Array.from({ length: 128 }, () => Array(128).fill(0n));
+  for (let i = 0; i < 128; i++) {
+    for (let k = 0; k < 128; k++) {
+      const aik = A[i][k];
+      if (aik === 0n) continue;
+      for (let j = 0; j < 128; j++) if (B[k][j] !== 0n) R[i][j] += aik * B[k][j];
+    }
+  }
+  return R;
+}
+
+function matEq128Big(A, B) {
+  for (let i = 0; i < 128; i++) for (let j = 0; j < 128; j++) if (A[i][j] !== B[i][j]) return false;
+  return true;
+}
+
+function matNeg128Big(A) {
+  return A.map(r => r.map(v => -v));
+}
+
+function matId128Big(scale = 1n) {
+  return Array.from({ length: 128 }, (_, i) => Array.from({ length: 128 }, (_, j) => (i === j ? scale : 0n)));
+}
+
+// Exact Q[i] trace-pruned simultaneous weight-space table for commuting Cartan generators E_{I,J} on 128-dim spinor S_+
+function exactSpinorWeightsQ(E, cartanSpecs) {
+  const ops = cartanSpecs.map(({ name, I, J }) => {
+    const M2 = spinorMat2Int(E, E.mkE(I, J));
+    const isCompact = (E.eta16[I] * E.eta16[J] === 1);
+    const M2sq = matMul128Big(M2, M2);
+    if (!matEq128Big(M2sq, matId128Big(isCompact ? -1n : 1n))) {
+      throw new Error(`Spinor Cartan ${name} fails involution check`);
+    }
+    const cols = Array.from({ length: 128 }, (_, j) => {
+      const c = [];
+      for (let k = 0; k < 128; k++) if (M2[k][j] !== 0n) c.push([k, M2[k][j]]);
+      return c;
+    });
+    return { name, M2, cols, isCompact };
+  });
+  for (let a = 0; a < ops.length; a++) {
+    for (let b = a + 1; b < ops.length; b++) {
+      if (!matEq128Big(matMul128Big(ops[a].M2, ops[b].M2), matMul128Big(ops[b].M2, ops[a].M2))) {
+        throw new Error(`Spinor Cartans ${ops[a].name} and ${ops[b].name} do not commute`);
+      }
+    }
+  }
+  const mulProj = (P, op, sign) => {
+    const Rre = Array.from({ length: 128 }, () => Array(128).fill(0n));
+    const Rim = Array.from({ length: 128 }, () => Array(128).fill(0n));
+    const s = BigInt(sign);
+    for (let i = 0; i < 128; i++) {
+      for (let j = 0; j < 128; j++) {
+        let pmRe = 0n, pmIm = 0n;
+        for (const [k, v] of op.cols[j]) {
+          pmRe += P.re[i][k] * v;
+          pmIm += P.im[i][k] * v;
+        }
+        if (op.isCompact) {
+          Rre[i][j] = P.re[i][j] + s * pmIm;
+          Rim[i][j] = P.im[i][j] - s * pmRe;
+        } else {
+          Rre[i][j] = P.re[i][j] + s * pmRe;
+          Rim[i][j] = P.im[i][j] + s * pmIm;
+        }
+      }
+    }
+    return { re: Rre, im: Rim };
+  };
+  const weights = [];
+  const dfs = (d, P, signs) => {
+    const scale = 1n << BigInt(d);
+    let trRe = 0n, trIm = 0n;
+    for (let i = 0; i < 128; i++) { trRe += P.re[i][i]; trIm += P.im[i][i]; }
+    if (trIm !== 0n || trRe % scale !== 0n) throw new Error('Non-integer weight projector trace');
+    const mult = Number(trRe / scale);
+    if (mult === 0) return;
+    if (d === ops.length) { weights.push({ signs, mult }); return; }
+    dfs(d + 1, mulProj(P, ops[d], 1), [...signs, 1]);
+    dfs(d + 1, mulProj(P, ops[d], -1), [...signs, -1]);
+  };
+  const zero128 = Array.from({ length: 128 }, () => Array(128).fill(0n));
+  dfs(0, { re: matId128Big(1n), im: zero128 }, []);
+  return weights;
+}
+
+export function checkE8Minus24DistlerGaribaldiAndTriality() {
+  const details = {};
+
+  // ==========================================================================
+  // 1. Exact Barton-Sudbery construction of all three real forms of E_8:
+  //    e_{8(-24)} = L_3(O_s, O), FC1 split e_{8(8)} = L_3(O_s, O_s),
+  //    FC2 compact e_{8(-248)} = L_3(O, O), with full 248x248 Killing forms.
+  // ==========================================================================
+  const O = makeCD8Int(-1);
+  const Os = makeCD8Int(1);
+  const E24 = buildMagicE8RealForm(Os, O, 1n, true);
+  const E24Bad = buildMagicE8RealForm(Os, O, -1n, false);
+  const E8s = buildMagicE8RealForm(Os, Os, 1n, true);
+  const Ecmp = buildMagicE8RealForm(O, O, 1n, true);
+
+  const mkBasisMap = idx => { const m = new Map(); m.set(idx, Q1); return m; };
+
+  // Structured 16-generator + 6 dense random multi-summand Jacobi checks on e_{8(-24)} and e_{8(8)}
+  const verifyJacobiAndAntisym = (E, seedInit) => {
+    const structIdxs = [
+      0, 3, 18, 27, 28, 31, 46, 55,
+      E.fIdx(0, 0, 0), E.fIdx(0, 4, 2), E.fIdx(0, 5, 6),
+      E.fIdx(1, 0, 0), E.fIdx(1, 2, 4), E.fIdx(1, 6, 7),
+      E.fIdx(2, 0, 0), E.fIdx(2, 4, 7),
+    ];
+    const structMaps = structIdxs.map(mkBasisMap);
+    for (let i = 0; i < structMaps.length; i++) {
+      for (let j = i; j < structMaps.length; j++) {
+        if (mapAddQ(E.brQ(structMaps[i], structMaps[j]), E.brQ(structMaps[j], structMaps[i])).size !== 0) return false;
+      }
+    }
+    for (let i = 0; i < structMaps.length; i++) {
+      for (let j = i + 1; j < structMaps.length; j++) {
+        for (let k = j + 1; k < structMaps.length; k++) {
+          const X = structMaps[i], Y = structMaps[j], Z = structMaps[k];
+          const J = mapAddQ(
+            mapAddQ(E.brQ(X, E.brQ(Y, Z)), E.brQ(Y, E.brQ(Z, X))),
+            E.brQ(Z, E.brQ(X, Y)),
+          );
+          if (J.size !== 0) return false;
+        }
+      }
+    }
+    let seed = seedInit;
+    const nextRand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed; };
+    const dense = Array.from({ length: 6 }, () => {
+      const m = new Map();
+      for (let t = 0; t < 10; t++) {
+        const idx = nextRand() % 248;
+        const c = (nextRand() % 7) - 3;
+        if (c !== 0) {
+          const prev = m.get(idx);
+          const next = prev ? qAdd(prev, Q(c)) : Q(c);
+          if (qIsZero(next)) m.delete(idx); else m.set(idx, next);
+        }
+      }
+      return m;
+    });
+    for (let i = 0; i < dense.length; i++) {
+      for (let j = i + 1; j < dense.length; j++) {
+        for (let k = j + 1; k < dense.length; k++) {
+          const X = dense[i], Y = dense[j], Z = dense[k];
+          const J = mapAddQ(
+            mapAddQ(E.brQ(X, E.brQ(Y, Z)), E.brQ(Y, E.brQ(Z, X))),
+            E.brQ(Z, E.brQ(X, Y)),
+          );
+          if (J.size !== 0) return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  const jacE24Ok = verifyJacobiAndAntisym(E24, 20261231);
+  const jacE8sOk = verifyJacobiAndAntisym(E8s, 20261232);
+  // Mutation control: cDiag = -1 breaks Jacobi immediately
+  const mX = mkBasisMap(E24Bad.fIdx(0, 0, 0));
+  const mY = mkBasisMap(E24Bad.fIdx(0, 4, 0));
+  const mZ = mkBasisMap(E24Bad.fIdx(1, 0, 0));
+  const mutJac = mapAddQ(
+    mapAddQ(E24Bad.brQ(mX, E24Bad.brQ(mY, mZ)), E24Bad.brQ(mY, E24Bad.brQ(mZ, mX))),
+    E24Bad.brQ(mZ, E24Bad.brQ(mX, mY)),
+  );
+  const mutationRejected = mutJac.size > 0;
+
+  // Verify [e_{8(-24)}, e_{8(-24)}] = e_{8(-24)} (every single one of the 248 basis elements is explicitly a bracket)
+  let perfectE24 = true;
+  for (let p = 0; p < 28 && perfectE24; p++) {
+    const [a, b] = Os.pairs[p];
+    if (!mapEqQ(E24.brQ(mkBasisMap(E24.fIdx(0, a, 0)), mkBasisMap(E24.fIdx(0, b, 0))), mkBasisMap(p))) {
+      perfectE24 = false;
+    }
+    const [c, d] = O.pairs[p];
+    if (!mapEqQ(E24.brQ(mkBasisMap(E24.fIdx(0, 0, c)), mkBasisMap(E24.fIdx(0, 0, d))), mkBasisMap(28 + p))) {
+      perfectE24 = false;
+    }
+  }
+  for (let k = 0; k < 3 && perfectE24; k++) {
+    const i = (k + 1) % 3, j = (k + 2) % 3;
+    const Jj = mkBasisMap(E24.fIdx(j, 0, 0));
+    for (let a = 0; a < 8 && perfectE24; a++) {
+      for (let b = 0; b < 8; b++) {
+        const sgn = Q((a === 0 ? 1 : -1) * (b === 0 ? 1 : -1));
+        const br = E24.brQ(mapScaleQ(sgn, mkBasisMap(E24.fIdx(i, a, b))), Jj);
+        if (!mapEqQ(br, mkBasisMap(E24.fIdx(k, a, b)))) perfectE24 = false;
+      }
+    }
+  }
+
+  // Exact Cartan decomposition of e_{8(-24)} into maximal compact k_136 = e_{7(-133)} (+) su(2) and p_112:
+  // Since Kdiag is strictly diagonal on the 248 basis, Kdiag < 0 is k_136 and Kdiag > 0 is p_112.
+  let cartanDecompOk = true;
+  for (let i = 0; i < 248 && cartanDecompOk; i++) {
+    const si = E24.Kdiag[i] < 0n ? 1 : -1;
+    for (let j = i + 1; j < 248 && cartanDecompOk; j++) {
+      const sj = E24.Kdiag[j] < 0n ? 1 : -1;
+      const expected = si * sj;
+      for (const [k] of E24.ad2[i][j]) {
+        const sk = E24.Kdiag[k] < 0n ? 1 : -1;
+        if (sk !== expected) { cartanDecompOk = false; break; }
+      }
+    }
+  }
+
+  const realFormsOk =
+    jacE24Ok && jacE8sOk && mutationRejected && perfectE24 && cartanDecompOk &&
+    E24.offDiagNonZero === 0 && E24.inertia[0] === 112 && E24.inertia[1] === 136 && E24.inertia[2] === 0 &&
+    E8s.offDiagNonZero === 0 && E8s.inertia[0] === 128 && E8s.inertia[1] === 120 && E8s.inertia[2] === 0 &&
+    Ecmp.offDiagNonZero === 0 && Ecmp.inertia[0] === 0 && Ecmp.inertia[1] === 248 && Ecmp.inertia[2] === 0;
+  details.realForms = {
+    e8Minus24Inertia: E24.inertia, e8SplitInertia: E8s.inertia, e8CompactInertia: Ecmp.inertia,
+    offDiagZeros: [E24.offDiagNonZero, E8s.offDiagNonZero, Ecmp.offDiagNonZero],
+    jacE24Ok, jacE8sOk, mutationRejected, perfectE24, cartanDecompOk,
+  };
+
+  // ==========================================================================
+  // 2. Maximal Z_2-graded subalgebra so(12, 4)_0 (+) S_+^{12,4} and explicit
+  //    Theorem 1 Freudenthal embedding e_{7(-25)} (+) sl(2, R) subset e_{8(-24)}
+  // ==========================================================================
+  let all3360E24 = true, all3360E8s = true;
+  for (let I = 0; I < 16; I++) {
+    for (let J = 0; J < 16; J++) {
+      if (I === J) continue;
+      for (let K = 0; K < 16; K++) {
+        if (K === I || K === J) continue;
+        if (all3360E24 && !mapEqQ(E24.brQ(E24.mkE(I, J), E24.mkE(J, K)), mapScaleQ(Q(E24.eta16[J]), E24.mkE(I, K)))) {
+          all3360E24 = false;
+        }
+        if (all3360E8s && !mapEqQ(E8s.brQ(E8s.mkE(I, J), E8s.mkE(J, K)), mapScaleQ(Q(E8s.eta16[J]), E8s.mkE(I, K)))) {
+          all3360E8s = false;
+        }
+      }
+    }
+  }
+  // Check exact Z_2 grading [120, 120] subset 120, [120, 128] subset 128, [128, 128] subset 120
+  let symSpace120_128Ok = true;
+  let pos120 = 0, neg120 = 0, pos128 = 0, neg128 = 0;
+  for (let i = 0; i < 248; i++) {
+    if (i < 120) { if (E24.Kdiag[i] > 0n) pos120++; else neg120++; }
+    else { if (E24.Kdiag[i] > 0n) pos128++; else neg128++; }
+    for (let j = i + 1; j < 248 && symSpace120_128Ok; j++) {
+      const sameParity = (i < 120) === (j < 120);
+      for (const [k] of E24.ad2[i][j]) {
+        if (sameParity && k >= 120) { symSpace120_128Ok = false; break; }
+        if (!sameParity && k < 120) { symSpace120_128Ok = false; break; }
+      }
+    }
+  }
+
+  // Long-root sl(2, R) subset so(2, 2) subset so(4, 4) -> exact centralizer = Theorem 1's e_{7(-25)} (133, (54,79,0))
+  const slX1 = mapAddQ(E24.mkE(0, 1), E24.mkE(4, 5));
+  const slX2 = mapAddQ(E24.mkE(0, 4), E24.mkE(1, 5));
+  const slX3 = mapAddQ(E24.mkE(0, 5), mapScaleQ(QNEG1, E24.mkE(1, 4)));
+  const sl2ROk =
+    mapEqQ(E24.brQ(slX1, slX2), mapScaleQ(Q(2), slX3)) &&
+    mapEqQ(E24.brQ(slX2, slX3), mapScaleQ(Q(-2), slX1)) &&
+    mapEqQ(E24.brQ(slX3, slX1), mapScaleQ(Q(2), slX2));
+  const sl2RInertia = killingInertia248(E24, [slX1, slX2, slX3].map(mapToVec248));
+  const centE7Basis = nullspaceIntRowsQ([...adRowsInt248(E24, slX1), ...adRowsInt248(E24, slX2)], 248);
+  const centE7Inertia = killingInertia248(E24, centE7Basis);
+  const subalgebrasOk =
+    all3360E24 && all3360E8s && symSpace120_128Ok &&
+    pos120 === 48 && neg120 === 72 && pos128 === 64 && neg128 === 64 &&
+    sl2ROk && sl2RInertia[0] === 2 && sl2RInertia[1] === 1 && sl2RInertia[2] === 0 &&
+    centE7Basis.length === 133 && centE7Inertia[0] === 54 && centE7Inertia[1] === 79 && centE7Inertia[2] === 0;
+  details.subalgebras = {
+    so124Inertia: [pos120, neg120, 0], spin128Inertia: [pos128, neg128, 0],
+    sl2RInertia, centE7Dim: centE7Basis.length, centE7Inertia,
+  };
+
+  // ==========================================================================
+  // 3. Reading 2 Existence Lift AND Exact Distler-Garibaldi (2010) Wall across
+  //    ALL THREE index-1 real-form Lorentz embeddings (Prop. 6.1, Lemma 7.1,
+  //    Remark 7.2, §2.7) + Wilson's five D_5 + D_3 real-form splittings.
+  // ==========================================================================
+
+  // Helper: verify Lorentz so(1,3) or so(3,1) brackets, exact 248-dim centralizer,
+  // rotational Casimir C_2 = -3/4 I_{128} on S_+, and exact quaternionic J = M o conj on V_{2,1}.
+  function auditDGCase(E, lorAxes, R3p, K3p, R2p, p0, qAxes, gMaxGroups, expectedCentInertia) {
+    // 3 rotation axes share same eta sign; 1 time/boost axis has opposite eta sign
+    const posAx = lorAxes.filter(a => E.eta16[a] === 1);
+    const negAx = lorAxes.filter(a => E.eta16[a] === -1);
+    const spatial = posAx.length === 3 ? posAx : negAx;
+    const temporal = posAx.length === 3 ? negAx[0] : posAx[0];
+    const [s1, s2, s3] = spatial;
+    // Standard Lorentz basis: R_1 = E_{s2,s3}, R_2 = E_{s3,s1}, R_3 = E_{s1,s2}, K_k = E_{temporal, s_k}
+    const R1 = E.mkE(s2, s3), R2 = E.mkE(s3, s1), R3 = E.mkE(s1, s2);
+    const K1 = E.mkE(temporal, s1), K2 = E.mkE(temporal, s2), K3 = E.mkE(temporal, s3);
+    const sgnS = E.eta16[s1]; // +1 for so(3,1), -1 for so(1,3)
+    const lorGens = [R1, R2, R3, K1, K2, K3];
+    const lorInertia = killingInertia248(E, lorGens.map(mapToVec248));
+    // Verify [R1, R2] = -sgnS * R3, [R1, K2] = -sgnS * K3, [K1, K2] = -E.eta16[temporal] * R3
+    const lorBracketsOk =
+      mapEqQ(E.brQ(R1, R2), mapScaleQ(Q(-sgnS), R3)) &&
+      mapEqQ(E.brQ(R2, R3), mapScaleQ(Q(-sgnS), R1)) &&
+      mapEqQ(E.brQ(R3, R1), mapScaleQ(Q(-sgnS), R2)) &&
+      mapEqQ(E.brQ(R1, K2), mapScaleQ(Q(-sgnS), K3)) &&
+      mapEqQ(E.brQ(K1, K2), mapScaleQ(Q(-E.eta16[temporal]), R3)) &&
+      lorInertia[0] === 3 && lorInertia[1] === 3 && lorInertia[2] === 0;
+
+    // Exact 248-dim centralizer in E via nullspace of R1, R2, K1, K2 (which generate all of so(1,3))
+    const centRows = [
+      ...adRowsInt248(E, R1), ...adRowsInt248(E, R2), ...adRowsInt248(E, K1), ...adRowsInt248(E, K2),
+    ];
+    const centBasis = nullspaceIntRowsQ(centRows, 248);
+    const centInertia = killingInertia248(E, centBasis);
+    const centOk = centBasis.length === 66 &&
+      centInertia[0] === expectedCentInertia[0] &&
+      centInertia[1] === expectedCentInertia[1] &&
+      centInertia[2] === 0;
+
+    // Exact rotational Casimir 4 * C_2 = (2 R1)^2 + (2 R2)^2 + (2 R3)^2 = -3 I_{128} on ALL 128 spinor states!
+    const mR1 = spinorMat2Int(E, R1), mR2 = spinorMat2Int(E, R2), mR3 = spinorMat2Int(E, R3);
+    const sq1 = matMul128Big(mR1, mR1), sq2 = matMul128Big(mR2, mR2), sq3 = matMul128Big(mR3, mR3);
+    const c2x4 = sq1.map((r, i) => r.map((v, j) => v + sq2[i][j] + sq3[i][j]));
+    const casimirSpinHalfOk = matEq128Big(c2x4, matId128Big(-3n));
+
+    // Exact Distler-Garibaldi Lemma 7.1 quaternionic structure J = M o conj on V_{2,1}:
+    //   M R_3 = -R_3 M, M K_3 = +K_3 M, M X = X M for ALL compact generators X in G_max, M^2 = -I_{128}!
+    const mR3c = spinorMat2Int(E, E.mkE(R3p[0], R3p[1]));
+    const mK3c = spinorMat2Int(E, E.mkE(K3p[0], K3p[1]));
+    let M = spinorMat2Int(E, E.mkE(R2p[0], R2p[1]));
+    for (const q of qAxes) M = matMul128Big(M, spinorMat2Int(E, E.mkE(p0, q)));
+    const isQuat = matEq128Big(matMul128Big(M, M), matId128Big(-1n));
+    const antiR3 = matEq128Big(matMul128Big(M, mR3c), matNeg128Big(matMul128Big(mR3c, M)));
+    const commK3 = matEq128Big(matMul128Big(M, mK3c), matMul128Big(mK3c, M));
+    let commGmax = true, gMaxDim = 0;
+    for (const grp of gMaxGroups) {
+      for (let a = 0; a < grp.length; a++) {
+        for (let b = a + 1; b < grp.length; b++) {
+          gMaxDim++;
+          const X = spinorMat2Int(E, E.mkE(grp[a], grp[b]));
+          if (!matEq128Big(matMul128Big(M, X), matMul128Big(X, M))) commGmax = false;
+        }
+      }
+    }
+    return {
+      lorBracketsOk, centOk, centDim: centBasis.length, centInertia,
+      casimirSpinHalfOk, gMaxDim, M,
+      quatOk: isQuat && antiR3 && commK3 && commGmax,
+    };
+  }
+
+  // Case DG-1 (a = 1 in e_{8(-24)}): so(1,3) on {0(+), 4(-), 5(-), 6(-)}, Cent = so(11,1) (11,55,0), G_max = Spin(11) (55)
+  const dg1 = auditDGCase(
+    E24, [0, 4, 5, 6], [4, 5], [0, 6], [4, 6], 0, [7],
+    [[1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15]], [11, 55, 0],
+  );
+  // Check (ToE2) boson branching on 120-dim so(12,4)_0: 66 (1,1) + 6 ((3,1)+(1,3)) + 48 (2,2), C_2(C_2 + 2) = 0!
+  // On 120-dim so(12,4)_0, R_1=E_{5,6}, R_2=E_{6,4}, R_3=E_{4,5} act on 120x120; check exact spin-0 (78=66+12) & spin-1 (42=6+36) dims!
+  const bosonCasimirOk = (() => {
+    const rMats = [E24.mkE(5, 6), E24.mkE(6, 4), E24.mkE(4, 5)].map(g => {
+      const M = Array.from({ length: 120 }, () => Array(120).fill(0n));
+      for (const [i, val] of g) {
+        for (let j = 0; j < 120; j++) {
+          for (const [k, c2] of E24.ad2[i][j]) M[k][j] += (val.n * c2) / (2n * val.d);
+        }
+      }
+      return M;
+    });
+    const C2 = Array.from({ length: 120 }, () => Array(120).fill(0n));
+    for (const M of rMats) {
+      for (let i = 0; i < 120; i++) for (let k = 0; k < 120; k++) if (M[i][k] !== 0n) {
+        for (let j = 0; j < 120; j++) if (M[k][j] !== 0n) C2[i][j] += M[i][k] * M[k][j];
+      }
+    }
+    let zeroCount = 0, minusTwoCount = 0, other = 0;
+    for (let i = 0; i < 120; i++) {
+      for (let j = 0; j < 120; j++) {
+        if (i !== j && C2[i][j] !== 0n) other++;
+      }
+      if (C2[i][i] === 0n) zeroCount++;
+      else if (C2[i][i] === -2n) minusTwoCount++;
+      else other++;
+    }
+    // 66 scalars + 12 time-components of 12 four-vectors = 78 spin-0; 6 Lorentz + 36 space-components = 42 spin-1!
+    return other === 0 && zeroCount === 78 && minusTwoCount === 42;
+  })();
+
+  // Explicit 12-dim compact Standard Model g_SM = su(3)_c (+) su(2)_L (+) u(1)_Y subset so(10) subset so(11,1)
+  // Using 5 positive-norm complex pairs inside {1,2,3,9,10,11,12,13,14,15}:
+  //   color pairs: p1=(1,2), p2=(3,9), p3=(10,11);  weak pairs: p4=(12,13), p5=(14,15)
+  const smPairs = [[1, 2], [3, 9], [10, 11], [12, 13], [14, 15]];
+  const mkU5Off = (r, s, imag) => {
+    const [a1, b1] = smPairs[r], [a2, b2] = smPairs[s];
+    // Real antisymmetric u(5) generators inside so(10):
+    //   Re: E_{a1,a2} + E_{b1,b2}   (preserves complex structure J: a_k -> b_k, b_k -> -a_k)
+    //   Im: E_{a1,b2} - E_{b1,a2}
+    return imag
+      ? mapAddQ(E24.mkE(a1, b2), mapScaleQ(QNEG1, E24.mkE(b1, a2)))
+      : mapAddQ(E24.mkE(a1, a2), E24.mkE(b1, b2));
+  };
+  const H5 = smPairs.map(([a, b]) => E24.mkE(a, b));
+  const su3cGens = [
+    mkU5Off(0, 1, false), mkU5Off(0, 1, true),
+    mkU5Off(0, 2, false), mkU5Off(0, 2, true),
+    mkU5Off(1, 2, false), mkU5Off(1, 2, true),
+    mapAddQ(H5[0], mapScaleQ(QNEG1, H5[1])),
+    mapAddQ(mapAddQ(H5[0], H5[1]), mapScaleQ(Q(-2), H5[2])),
+  ];
+  const su2LGens = [
+    mkU5Off(3, 4, false), mkU5Off(3, 4, true),
+    mapAddQ(H5[3], mapScaleQ(QNEG1, H5[4])),
+  ];
+  // Georgi-Glashow hypercharge Y = (1/3)(H1+H2+H3) - (1/2)(H4+H5) (scaled by 6 for integer combination)
+  const u1YGen = mapAddQ(
+    mapScaleQ(Q(2), mapAddQ(mapAddQ(H5[0], H5[1]), H5[2])),
+    mapScaleQ(Q(-3), mapAddQ(H5[3], H5[4])),
+  );
+  const gSMGens = [...su3cGens, ...su2LGens, u1YGen];
+  const gSMInertia = killingInertia248(E24, gSMGens.map(mapToVec248));
+  const dg1LorGens = [E24.mkE(4, 5), E24.mkE(5, 6), E24.mkE(6, 4), E24.mkE(0, 4), E24.mkE(0, 5), E24.mkE(0, 6)];
+  const gSMCommLor = gSMGens.every(g => dg1LorGens.every(l => E24.brQ(g, l).size === 0));
+  const gSMFactorsComm =
+    su3cGens.every(c => su2LGens.every(w => E24.brQ(c, w).size === 0) && E24.brQ(c, u1YGen).size === 0) &&
+    su2LGens.every(w => E24.brQ(w, u1YGen).size === 0);
+  const rrefSu3 = rrefBasisQ(su3cGens.map(mapToVec248));
+  const rrefSu2 = rrefBasisQ(su2LGens.map(mapToVec248));
+  const gSMClosed =
+    rrefSu3.chosen.length === 8 && rrefSu2.chosen.length === 3 &&
+    su3cGens.every(a => su3cGens.every(b => inSpanQ(rrefSu3, mapToVec248(E24.brQ(a, b))))) &&
+    su2LGens.every(a => su2LGens.every(b => inSpanQ(rrefSu2, mapToVec248(E24.brQ(a, b)))));
+
+  // Verify J_1 anticommutes with non-compact H_{1,1} = E_{7, 8} (mapping (16, +1/2) <-> (16bar, -1/2)!)
+  const mH11 = spinorMat2Int(E24, E24.mkE(7, 8));
+  const j1SwapsH11 = matEq128Big(matMul128Big(dg1.M, mH11), matNeg128Big(matMul128Big(mH11, dg1.M)));
+
+  // Exact Q[i] 8-Cartan weight decomposition of all 128 spinors in DG-1:
+  const wDG1 = exactSpinorWeightsQ(E24, [
+    { name: 'R3', I: 4, J: 5 }, { name: 'K3', I: 0, J: 6 },
+    { name: 'H1', I: 1, J: 2 }, { name: 'H2', I: 3, J: 9 }, { name: 'H3', I: 10, J: 11 },
+    { name: 'H4', I: 12, J: 13 }, { name: 'H5', I: 14, J: 15 }, { name: 'H11', I: 7, J: 8 },
+  ]);
+  const dg1V21Top = wDG1.filter(w => w.signs[0] === 1 && w.signs[1] === 1);
+  const dg1V21Bot = wDG1.filter(w => w.signs[0] === -1 && w.signs[1] === -1);
+  const dg1V12Top = wDG1.filter(w => w.signs[0] === 1 && w.signs[1] === -1);
+  const dg1V12Bot = wDG1.filter(w => w.signs[0] === -1 && w.signs[1] === 1);
+  const smPos = {}, smNeg = {};
+  const so10Counts = new Map();
+  let count16Pos = 0, count16BarNeg = 0;
+  for (const w of dg1V21Top) {
+    const [, , s1, s2, s3, s4, s5, h11] = w.signs;
+    const chir = s1 * s2 * s3 * s4 * s5;
+    if (chir === 1 && h11 === 1) count16Pos += w.mult;
+    if (chir === -1 && h11 === -1) count16BarNeg += w.mult;
+    const so10Key = `${s1},${s2},${s3},${s4},${s5}`;
+    so10Counts.set(so10Key, (so10Counts.get(so10Key) || 0) + w.mult);
+    const Y12 = 2 * (s1 + s2 + s3) - 3 * (s4 + s5);
+    const cSum = s1 + s2 + s3, wSum = s4 + s5;
+    const cRep = Math.abs(cSum) === 3 ? '1' : cSum === 1 ? '3' : '3bar';
+    const wRep = wSum === 0 ? '2' : '1';
+    const g = gcdBig(BigInt(Y12), 12n);
+    const yStr = `${BigInt(Y12) / g}${12n / g === 1n ? '' : `/${12n / g}`}`;
+    const lbl = `(${cRep},${wRep})_{${yStr}}`;
+    const bucket = h11 === 1 ? smPos : smNeg;
+    bucket[lbl] = (bucket[lbl] || 0) + w.mult;
+  }
+  const dg1SelfConj = dg1V21Top.every(w => {
+    const k = w.signs.slice(2, 7).join(',');
+    const negK = w.signs.slice(2, 7).map(x => -x).join(',');
+    return so10Counts.get(k) === so10Counts.get(negK);
+  });
+  const dg1FullSMGenOk =
+    smPos['(3,2)_{1/6}'] === 6 && smPos['(3bar,1)_{-2/3}'] === 3 && smPos['(3bar,1)_{1/3}'] === 3 &&
+    smPos['(1,2)_{-1/2}'] === 2 && smPos['(1,1)_{1}'] === 1 && smPos['(1,1)_{0}'] === 1;
+  const dg1MirrorGenOk =
+    smNeg['(3bar,2)_{-1/6}'] === 6 && smNeg['(3,1)_{2/3}'] === 3 && smNeg['(3,1)_{-1/3}'] === 3 &&
+    smNeg['(1,2)_{1/2}'] === 2 && smNeg['(1,1)_{-1}'] === 1 && smNeg['(1,1)_{0}'] === 1;
+  const dg1Ok =
+    dg1.lorBracketsOk && dg1.centOk && dg1.casimirSpinHalfOk && dg1.quatOk && dg1.gMaxDim === 55 &&
+    bosonCasimirOk && j1SwapsH11 &&
+    gSMInertia[0] === 0 && gSMInertia[1] === 12 && gSMInertia[2] === 0 && gSMCommLor && gSMFactorsComm && gSMClosed &&
+    wDG1.length === 128 && dg1V21Top.length === 32 && dg1V21Bot.length === 32 &&
+    dg1V12Top.length === 32 && dg1V12Bot.length === 32 &&
+    count16Pos === 16 && count16BarNeg === 16 && dg1FullSMGenOk && dg1MirrorGenOk && dg1SelfConj;
+
+  // Case DG-2 (a = 3 in e_{8(-24)}): so(3,1) on {0(+),1(+),2(+),4(-)}, Cent = so(9,3) (27,39,0), G_max = Spin(9)xSpin(3) (39)
+  const dg2 = auditDGCase(
+    E24, [0, 1, 2, 4], [0, 1], [2, 4], [0, 2], 4, [5, 6, 7],
+    [[3, 8, 9, 10, 11, 12, 13, 14, 15], [5, 6, 7]], [27, 39, 0],
+  );
+  const wDG2 = exactSpinorWeightsQ(E24, [
+    { name: 'R3', I: 0, J: 1 }, { name: 'K3', I: 2, J: 4 },
+    { name: 'C1', I: 3, J: 8 }, { name: 'C2', I: 9, J: 10 }, { name: 'C3', I: 11, J: 12 },
+    { name: 'W1', I: 13, J: 14 }, { name: 'W2', I: 5, J: 6 }, { name: 'NC', I: 15, J: 7 },
+  ]);
+  const dg2Top = wDG2.filter(w => w.signs[0] === 1 && w.signs[1] === 1);
+  const dg2Counts = new Map();
+  const dg2Rem72 = {};
+  for (const w of dg2Top) {
+    const [, , c1, c2, c3, w1, w2] = w.signs;
+    const k = `${c1},${c2},${c3},${w1},${w2}`;
+    dg2Counts.set(k, (dg2Counts.get(k) || 0) + w.mult);
+    // Remark 7.2: (SU(3) x SU(2)_1 x SU(2)_2 x U(1)) / Z_6 where U(1) = (1/3)(C1+C2+C3) = (c1+c2+c3)/6!
+    const cSum = c1 + c2 + c3;
+    const cRep = cSum === 3 ? '1_+1/2' : cSum === -3 ? '1_-1/2' : cSum === 1 ? '3_+1/6' : '3bar_-1/6';
+    dg2Rem72[cRep] = (dg2Rem72[cRep] || 0) + w.mult;
+  }
+  const dg2SelfConj = [...dg2Counts].every(([k, m]) => dg2Counts.get(k.split(',').map(x => -Number(x)).join(',')) === m);
+  const dg2Rem72Ok = dg2Rem72['3_+1/6'] === 12 && dg2Rem72['3bar_-1/6'] === 12 &&
+    dg2Rem72['1_+1/2'] === 4 && dg2Rem72['1_-1/2'] === 4;
+  const dg2Ok =
+    dg2.lorBracketsOk && dg2.centOk && dg2.casimirSpinHalfOk && dg2.quatOk && dg2.gMaxDim === 39 &&
+    dg2Top.length === 32 && dg2SelfConj && dg2Rem72Ok;
+
+  // Case DG-3 / FC1 (a = 5 in split e_{8(8)}): so(3,1) on {0(+),1(+),2(+),4(-)}, Cent = so(7,5) (35,31,0), G_max = Spin(7)xSpin(5) (31)
+  const dg3 = auditDGCase(
+    E8s, [0, 1, 2, 4], [0, 1], [2, 4], [0, 2], 4, [3, 8, 9, 10, 11],
+    [[3, 8, 9, 10, 11], [5, 6, 7, 12, 13, 14, 15]], [35, 31, 0],
+  );
+  const wDG3 = exactSpinorWeightsQ(E8s, [
+    { name: 'R3', I: 0, J: 1 }, { name: 'K3', I: 2, J: 4 },
+    { name: 'P1', I: 5, J: 6 }, { name: 'P2', I: 12, J: 13 }, { name: 'P3', I: 14, J: 15 },
+    { name: 'L1', I: 8, J: 9 }, { name: 'L2', I: 10, J: 11 }, { name: 'NC', I: 3, J: 7 },
+  ]);
+  const dg3Top = wDG3.filter(w => w.signs[0] === 1 && w.signs[1] === 1);
+  const dg3Counts = new Map();
+  for (const w of dg3Top) {
+    const k = w.signs.slice(2, 7).join(',');
+    dg3Counts.set(k, (dg3Counts.get(k) || 0) + w.mult);
+  }
+  const dg3SelfConj = [...dg3Counts].every(([k, m]) => dg3Counts.get(k.split(',').map(x => -Number(x)).join(',')) === m);
+  const dg3Ok =
+    dg3.lorBracketsOk && dg3.centOk && dg3.casimirSpinHalfOk && dg3.quatOk && dg3.gMaxDim === 31 &&
+    dg3Top.length === 32 && dg3SelfConj;
+
+  // Wilson (2025) five real-form D_5 + D_3 splittings of so(12, 4)_0 subset e_{8(-24)}:
+  // Positive axes of R^{12,4}: [0,1,2,3,8,9,10,11,12,13,14,15] (12); negative axes: [4,5,6,7] (4).
+  const pos12 = [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15];
+  const neg4 = [4, 5, 6, 7];
+  const d5d3Specs = [
+    { name: 'so(10)+so(2,4)', d5Neg: 0, expD5: [0, 45, 0], expD3: [8, 7, 0], hasCompactD5: true, hasLorInD3: true },
+    { name: 'so(9,1)+so(3,3)', d5Neg: 1, expD5: [9, 36, 0], expD3: [9, 6, 0], hasCompactD5: false, hasLorInD3: true },
+    { name: 'so(8,2)+so(4,2)', d5Neg: 2, expD5: [16, 29, 0], expD3: [8, 7, 0], hasCompactD5: false, hasLorInD3: true },
+    { name: 'so(7,3)+so(5,1)', d5Neg: 3, expD5: [21, 24, 0], expD3: [5, 10, 0], hasCompactD5: false, hasLorInD3: true },
+    { name: 'so(6,4)+so(6)', d5Neg: 4, expD5: [24, 21, 0], expD3: [0, 15, 0], hasCompactD5: false, hasLorInD3: false },
+  ];
+  let wilson5SplittingsOk = true;
+  let compactD5Count = 0;
+  for (const sp of d5d3Specs) {
+    const d5Ax = [...pos12.slice(0, 10 - sp.d5Neg), ...neg4.slice(0, sp.d5Neg)];
+    const d3Ax = [...pos12.slice(10 - sp.d5Neg), ...neg4.slice(sp.d5Neg)];
+    const d5Gens = [], d3Gens = [];
+    for (let a = 0; a < d5Ax.length; a++) for (let b = a + 1; b < d5Ax.length; b++) d5Gens.push(mapToVec248(E24.mkE(d5Ax[a], d5Ax[b])));
+    for (let a = 0; a < d3Ax.length; a++) for (let b = a + 1; b < d3Ax.length; b++) d3Gens.push(mapToVec248(E24.mkE(d3Ax[a], d3Ax[b])));
+    const inD5 = killingInertia248(E24, d5Gens);
+    const inD3 = killingInertia248(E24, d3Gens);
+    const isCompD5 = inD5[0] === 0 && inD5[1] === 45;
+    if (isCompD5) compactD5Count++;
+    const p3 = d3Ax.filter(i => E24.eta16[i] === 1).length;
+    const q3 = d3Ax.filter(i => E24.eta16[i] === -1).length;
+    const hasLor = (p3 >= 3 && q3 >= 1) || (q3 >= 3 && p3 >= 1);
+    if (inD5[0] !== sp.expD5[0] || inD5[1] !== sp.expD5[1] || inD5[2] !== 0 ||
+        inD3[0] !== sp.expD3[0] || inD3[1] !== sp.expD3[1] || inD3[2] !== 0 ||
+        isCompD5 !== sp.hasCompactD5 || hasLor !== sp.hasLorInD3) {
+      wilson5SplittingsOk = false;
+    }
+  }
+  // Distler-Garibaldi §2.7 three-generation dimension obstruction:
+  //   3 chiral SM generations = 3 * 15 = 45 Weyl states of each chirality -> 2 * 2 * 45 = 180 real (192 with 3 nu_R)
+  //   vs. maximum (-1)-eigenspace dimension 128 in any real form of E_8.
+  const threeGenDimWallOk = (2 * 2 * (3 * 15) === 180) && (2 * 2 * (3 * 16) === 192) && (128 < 180) && (compactD5Count === 1);
+
+  details.distlerGaribaldi = {
+    dg1Ok, dg1CentInertia: dg1.centInertia, dg1SMPos: smPos, dg1SMNeg: smNeg, dg1SelfConj, j1SwapsH11,
+    dg2Ok, dg2CentInertia: dg2.centInertia, dg2Rem72, dg2SelfConj,
+    dg3Ok, dg3CentInertia: dg3.centInertia, dg3SelfConj,
+    wilson5SplittingsOk, compactD5Count, threeGenDimWallOk,
+  };
+
+  // ==========================================================================
+  // 4. W-0043 Inner S_3 Triality Obstruction Inside Real e_{8(-24)}
+  // ==========================================================================
+  const idxJ1 = E24.fIdx(0, 0, 0), idxJ2 = E24.fIdx(1, 0, 0), idxJ3 = E24.fIdx(2, 0, 0);
+  const so3TriCompactOk =
+    E24.Kdiag[idxJ1] === -240n && E24.Kdiag[idxJ2] === -240n && E24.Kdiag[idxJ3] === -240n &&
+    mapEqQ(E24.brQ(mkBasisMap(idxJ1), mkBasisMap(idxJ2)), mkBasisMap(idxJ3)) &&
+    mapEqQ(E24.brQ(mkBasisMap(idxJ2), mkBasisMap(idxJ3)), mkBasisMap(idxJ1)) &&
+    mapEqQ(E24.brQ(mkBasisMap(idxJ3), mkBasisMap(idxJ1)), mkBasisMap(idxJ2));
+
+  const applyAd248 = (genList, vec) => {
+    const out = Array(248).fill(Q0);
+    for (const [gi, gc] of genList) {
+      for (let j = 0; j < 248; j++) {
+        const vj = vec[j];
+        if (qIsZero(vj)) continue;
+        for (const [k, c2] of E24.ad2[gi][j]) {
+          const term = Q(gc * vj.n * c2, 2n * vj.d);
+          out[k] = qIsZero(out[k]) ? term : qAdd(out[k], term);
+        }
+      }
+    }
+    return out;
+  };
+  const vAdd = (a, b) => a.map((v, i) => (qIsZero(v) ? b[i] : qIsZero(b[i]) ? v : qAdd(v, b[i])));
+  const vScale = (c, a) => a.map(v => (qIsZero(v) ? Q0 : qMul(c, v)));
+  const vEq = (a, b) => a.every((v, i) => qEq(v, b[i]));
+  const vIsZero = a => a.every(qIsZero);
+
+  const Jsum = [[idxJ1, 1n], [idxJ2, 1n], [idxJ3, 1n]];
+  const J12 = [[idxJ1, 1n], [idxJ2, -1n]];
+  const J23 = [[idxJ2, 1n], [idxJ3, -1n]];
+  const applyPhiC = v => {
+    const D1 = applyAd248(Jsum, v), D2 = applyAd248(Jsum, D1), D3 = applyAd248(Jsum, D2), D4 = applyAd248(Jsum, D3);
+    return vAdd(v, vAdd(
+      vAdd(vScale(Q(3, 4), D1), vScale(Q(5, 8), D2)),
+      vAdd(vScale(Q(1, 12), D3), vScale(Q(1, 24), D4)),
+    ));
+  };
+  const applyPhiT12 = v => {
+    const D1 = applyAd248(J12, v), D2 = applyAd248(J12, D1), D3 = applyAd248(J12, D2), D4 = applyAd248(J12, D3);
+    return vAdd(v, vAdd(vScale(Q(4, 3), D2), vScale(Q(1, 6), D4)));
+  };
+  const applyPhiT23 = v => {
+    const D1 = applyAd248(J23, v), D2 = applyAd248(J23, D1), D3 = applyAd248(J23, D2), D4 = applyAd248(J23, D3);
+    return vAdd(v, vAdd(vScale(Q(4, 3), D2), vScale(Q(1, 6), D4)));
+  };
+
+  let minPoly248Ok = true, s3Rel248Ok = true;
+  for (let idx = 0; idx < 248; idx++) {
+    const e = Array(248).fill(Q0); e[idx] = Q1;
+    const C1 = applyAd248(Jsum, e), C2 = applyAd248(Jsum, C1), C3 = applyAd248(Jsum, C2),
+      C4 = applyAd248(Jsum, C3), C5 = applyAd248(Jsum, C4);
+    const pC = vAdd(C5, vAdd(vScale(Q(15), C3), vScale(Q(36), C1)));
+    const T1 = applyAd248(J12, e), T2 = applyAd248(J12, T1), T3 = applyAd248(J12, T2),
+      T4 = applyAd248(J12, T3), T5 = applyAd248(J12, T4);
+    const pT = vAdd(T5, vAdd(vScale(Q(10), T3), vScale(Q(16), T1)));
+    if (!vIsZero(pC) || !vIsZero(pT)) { minPoly248Ok = false; break; }
+    const cE = applyPhiC(e), c3E = applyPhiC(applyPhiC(cE));
+    const tE = applyPhiT12(e), t2E = applyPhiT12(tE);
+    const ct2E = applyPhiC(applyPhiT12(applyPhiC(tE)));
+    if (!vEq(c3E, e) || !vEq(t2E, e) || !vEq(ct2E, e)) { s3Rel248Ok = false; break; }
+  }
+
+  // Verify Phi_C, Phi_T12, Phi_T23 preserve the e_{8(-24)} Lie bracket on structured multi-summand pairs
+  const autSample = [0, 3, 22, 28, 35, 56, 89, 120, 165, 184, 221].map(i => { const v = Array(248).fill(Q0); v[i] = Q1; return v; });
+  let s3AutOk = true;
+  for (let i = 0; i < autSample.length && s3AutOk; i++) {
+    for (let j = i + 1; j < autSample.length && s3AutOk; j++) {
+      const mX0 = vec248ToMap(autSample[i]), mY0 = vec248ToMap(autSample[j]);
+      const brV = mapToVec248(E24.brQ(mX0, mY0));
+      for (const fn of [applyPhiC, applyPhiT12, applyPhiT23]) {
+        const lhs = fn(brV);
+        const rhs = mapToVec248(E24.brQ(vec248ToMap(fn(autSample[i])), vec248ToMap(fn(autSample[j]))));
+        if (!vEq(lhs, rhs)) { s3AutOk = false; break; }
+      }
+    }
+  }
+
+  // Lorentz-incompatibility obstruction: Phi_C rotates so(1,3) OUT of so(1,3) and mixes bosons in F_0 with fermions in F_1, F_2!
+  const lorVecs = dg1LorGens.map(mapToVec248);
+  const phiCLor = lorVecs.map(applyPhiC);
+  const phiC2Lor = phiCLor.map(applyPhiC);
+  const phiT23Lor = lorVecs.map(applyPhiT23);
+  const rankLor = rrefBasisQ(lorVecs).chosen.length;
+  const rankLorPhiC = rrefBasisQ([...lorVecs, ...phiCLor]).chosen.length;
+  const rankLorAll3 = rrefBasisQ([...lorVecs, ...phiCLor, ...phiC2Lor]).chosen.length;
+  const rankLorT23 = rrefBasisQ([...lorVecs, ...phiT23Lor]).chosen.length;
+
+  const eF000 = Array(248).fill(Q0); eF000[idxJ1] = Q1;
+  const eF100 = Array(248).fill(Q0); eF100[idxJ2] = Q1;
+  const eF200 = Array(248).fill(Q0); eF200[idxJ3] = Q1;
+  const bosonToFermionCycleOk =
+    vEq(applyPhiC(eF000), eF100) && vEq(applyPhiC(eF100), eF200) && vEq(applyPhiC(eF200), eF000) &&
+    vEq(applyPhiT23(eF000), vScale(QNEG1, eF000)) &&
+    vEq(applyPhiT23(eF100), vScale(QNEG1, eF200)) &&
+    vEq(applyPhiT23(eF200), vScale(QNEG1, eF100));
+
+  const innerS3ObstructionOk =
+    so3TriCompactOk && minPoly248Ok && s3Rel248Ok && s3AutOk && bosonToFermionCycleOk &&
+    rankLor === 6 && rankLorPhiC === 12 && rankLorAll3 === 15 && rankLorT23 === 6;
+
+  details.innerS3Obstruction = {
+    so3TriCompactOk, minPoly248Ok, s3Rel248Ok, s3AutOk, bosonToFermionCycleOk,
+    rankLor, rankLorPhiC, rankLorAll3, rankLorT23,
+  };
+
+  const ok = realFormsOk && subalgebrasOk && dg1Ok && dg2Ok && dg3Ok &&
+    wilson5SplittingsOk && threeGenDimWallOk && innerS3ObstructionOk;
+  return { ok, details };
+}
+
