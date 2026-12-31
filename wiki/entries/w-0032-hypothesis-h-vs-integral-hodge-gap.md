@@ -2,9 +2,9 @@
 
 - **ID:** W-0032
 - **Provenance:** sourced (Totaro 1997; Soulé–Voisin 2005; Braun–Valandro 2021; Braun–Fortin–Lopez Garcia–Villaflor Loyola 2024; Sati–Schreiber) + human-conjecture (Hypothesis H vs. Hodge irony; rising-sea inquiry) + llm-derived (S⁴ → Mfr → MU → Hℤ factorization and boundary split)
-- **Verification:** source-audited (Totaro 1997; Soulé–Voisin 2005; Braun et al. 2024; Sati–Schreiber); unverified (tangentially J-twisted MU compatibility)
-- **Grade:** established (untwisted MU factorization; Fermat sextic ℤ[1/6]-vs-ℤ gap; framed cobordism ≠ algebraic cycles) / open (twisted J-cohomotopy vs. non-torsion CY₄ integral Hodge classes) / conjectural (cohesive-motivic bridge)
-- **Sources:** Burt Totaro, *Torsion algebraic cycles and complex cobordism*, J. Amer. Math. Soc. 10 (1997), no. 2, 467–493, [arXiv:alg-geom/9609016](https://arxiv.org/pdf/alg-geom/9609016); C. Soulé and C. Voisin, *Torsion cohomology classes and algebraic cycles on complex projective manifolds*, Adv. Math. 198 (2005), no. 1, 107–127, [arXiv:math/0403254](https://arxiv.org/html/math/0403254); Olivier Benoist and John Christian Ottem, *Failure of the integral Hodge conjecture for threefolds of Kodaira dimension zero*, Comment. Math. Helv. 95 (2020), [arXiv:1802.01845](https://arxiv.org/html/1802.01845v3); Andreas P. Braun and Roberto Valandro, *G₄ flux, algebraic cycles and complex structure moduli stabilization*, JHEP 01 (2021) 207, [arXiv:2009.11873](https://ar5iv.labs.arxiv.org/html/2009.11873); Andreas P. Braun, Hugo Fortin, Daniel Lopez Garcia, and Roberto Villaflor Loyola, *More on G-flux and General Hodge Cycles on the Fermat Sextic*, JHEP 06 (2024) 046, [arXiv:2401.00470](https://arxiv.org/html/2401.00470); Hisham Sati and Urs Schreiber, [*Introduction to Hypothesis H*](https://ncatlab.org/schreiber/files/IntroductionHypothesisH-231229c.pdf) (2023/2025); Tetsuji Shioda, *The Hodge conjecture for Fermat varieties*, Math. Ann. 245 (1979), 175–184; Eduardo Cattani, Pierre Deligne, and Aroldo Kaplan, *On the locus of Hodge classes*, J. Amer. Math. Soc. 8 (1995), no. 2, 483–506
+- **Verification:** source-audited (Totaro 1997; Soulé–Voisin 2005; Braun et al. 2024; Sati–Schreiber; Schreiber `[G01]` 2026-12-27 proofs manuscript `Completing-11D-Supergravity-I.pdf` Rem. 2.1, Def. 2.4, Prop. 3.16, Exs. 3.33 & 3.35); unverified (tangentially twisted MU compatibility on torsion varieties; independent reproof/Lean check of `[G01]`)
+- **Grade:** established (untwisted MU factorization; Fermat sextic ℤ[1/6]-vs-ℤ gap; framed cobordism ≠ algebraic cycles) / claimed (`[G01]` RHH replacement of strict Sp(2)-Hypothesis H and Prop. 3.16 / Ex. 3.33 primitive-(2,2) parity exclusion on smooth sextic slabs) / open (twisted MU compatibility on torsion varieties; non-slab / generalized CY₄ flux lifts) / conjectural (cohesive-motivic bridge)
+- **Sources:** Burt Totaro, *Torsion algebraic cycles and complex cobordism*, J. Amer. Math. Soc. 10 (1997), no. 2, 467–493, [arXiv:alg-geom/9609016](https://arxiv.org/pdf/alg-geom/9609016); C. Soulé and C. Voisin, *Torsion cohomology classes and algebraic cycles on complex projective manifolds*, Adv. Math. 198 (2005), no. 1, 107–127, [arXiv:math/0403254](https://arxiv.org/html/math/0403254); Olivier Benoist and John Christian Ottem, *Failure of the integral Hodge conjecture for threefolds of Kodaira dimension zero*, Comment. Math. Helv. 95 (2020), [arXiv:1802.01845](https://arxiv.org/html/1802.01845v3); Andreas P. Braun and Roberto Valandro, *G₄ flux, algebraic cycles and complex structure moduli stabilization*, JHEP 01 (2021) 207, [arXiv:2009.11873](https://ar5iv.labs.arxiv.org/html/2009.11873); Andreas P. Braun, Hugo Fortin, Daniel Lopez Garcia, and Roberto Villaflor Loyola, *More on G-flux and General Hodge Cycles on the Fermat Sextic*, JHEP 06 (2024) 046, [arXiv:2401.00470](https://arxiv.org/html/2401.00470); Hisham Sati and Urs Schreiber, [*Introduction to Hypothesis H*](https://ncatlab.org/schreiber/files/IntroductionHypothesisH-231229c.pdf) (2023/2025); Urs Schreiber, *Completing 11D Supergravity (I): Twisted Cohomotopy and Hořava–Witten Theory* (`[G01]`, [95-page proofs manuscript, 2026-12-27](https://www.dropbox.com/scl/fi/fpnmi96moo8qxkmh74j20/Completing-11D-Supergravity-I.pdf?rlkey=almupdlzotlmn21x6o6kxtn7t&st=alm00zvg&dl=1), Rem. 2.1, Def. 2.4, Prop. 3.16, Exs. 3.33 & 3.35); Tetsuji Shioda, *The Hodge conjecture for Fermat varieties*, Math. Ann. 245 (1979), 175–184; Eduardo Cattani, Pierre Deligne, and Aroldo Kaplan, *On the locus of Hodge classes*, J. Amer. Math. Soc. 8 (1995), no. 2, 483–506
 - **Transcript:** T-2026-12-06-A
 - **Cross-refs:** OP-26; OP-21; OP-22; W-0008; W-0021; W-0024; [W-0028](w-0028-s4-born-reading-needs-symmetry-reduction.md); [W-0031](w-0031-k-from-m-small-cyclification.md); [W-0033](w-0033-i8-project-vertical-obstruction-watch.md)
 - **Status:** draft
@@ -59,14 +59,32 @@ the integral Hodge conjecture. Consequently:
    nonlinear obstructions in \(S^4 \to \Omega^\infty\Sigma^4\mathbb{S}\)
    (such as Whitehead-product / \(G_4 \wedge G_4\) integrality), not
    from \(MU\)-torsion.
-3. **Tangential \(J\)-twist boundary (open / unverified).** Hypothesis H
-   proper quantizes the M-theory C-field in tangentially \(J\)-twisted
-   4-cohomotopy \(\pi^4_J(X)\), producing the shifted integrality
-   condition \(G_4 + \frac{1}{4}p_1 \in H^4(X, \mathbb{Z})\). Just as
-   [W-0031](w-0031-k-from-m-small-cyclification.md) warns for K-from-M, properties of untwisted
-   \(\pi^4(X)\) do not silently transfer to \(\pi^4_J(X)\); checking how
-   the tangential twist interacts with \(MU\)-orientation when
-   \(c_2(X) \neq 0\) is an explicit unverified bridge.
+3. **Tangential twist and Renewed Hypothesis H ("RHH") boundary (updated 2026-12-31; claimed / open).**
+   Original strict tangentially \(\mathrm{Sp}(2)\)-twisted 4-cohomotopy
+   (\(\pi^4_J(X)\)) produced shifted integrality
+   \(G_4 + \frac{1}{4}p_1 \in H^4(X, \mathbb{Z})\), but as
+   [W-0033](w-0033-i8-project-vertical-obstruction-watch.md) records from
+   Schreiber's Dec 31 `[G01]` release (`Completing-11D-Supergravity-I.pdf`,
+   Rem. 2.1), the strict \(\mathrm{Sp}(2)\) twist fails curvature-corrected
+   admissibility by a spurious \(-\frac{1}{8}\lambda^2\) summand and wrong
+   \(I_8\) coefficient. `[G01]` replaces it with **Renewed Hypothesis H**
+   (RHH, Def. 2.4: weakly tangentially twisted 4-Cohomotopy
+   \(S^4 \sslash \widehat{\mathrm{Spin}(10)} \to B\mathrm{Spin}(10)\)).
+   Directly on this entry's torsion-free CY₄ testbed, RHH's Prop. 3.16(iii)
+   and Ex. 3.33 (pp. 52–54) impose the unstable Steenrod-square condition
+   \(\mathrm{Sq}^2\rho_2(a) = 0\) (from \(H^6(B\mathrm{Sp}(1);\mathbb{F}_2)=0\)),
+   which forces \(\langle [G_4] h^2, [M]\rangle \in 2\mathbb{Z}+1\) (odd)
+   on **any** smooth sextic fourfold \(M \subset \mathbb{CP}^5\) — thereby
+   **excluding every primitive \((2,2)\) supersymmetric Becker–Becker flux**
+   (\(h\cdot [G_4] = 0\)) on a slab over \(M\) (demonstrated explicitly on
+   the Fermat sextic using Braun–Valandro planes). Rather than selecting
+   algebraic primitive \((2,2)\) cycles, the unstable RHH obstruction is
+   purely topological (blind to the \((p,q)\) Hodge filtration) and clashes
+   with primitive \((2,2)\) supersymmetry on sextic fourfolds. Meanwhile,
+   how the weak tangential twist interacts with \(MU\)-orientation on
+   projective varieties with torsion cohomology remains unverified (just as
+   [W-0031](w-0031-k-from-m-small-cyclification.md) warns for K-from-M),
+   and `[G01]`'s proofs and 1.9 MB Lean archive remain unverified here.
 4. **Smooth cobordism versus algebraic cycles (established mismatch).**
    By the Pontryagin–Thom theorem, 4-cohomotopy classifies cobordism
    classes of normally framed smooth codimension-4 submanifolds. Smooth
@@ -172,3 +190,4 @@ It exposes a failure mode complementary to three existing wiki threads:
 ## Log
 
 - 2026-12-06 — created from session T-2026-12-06-A; Totaro (1997), Soulé–Voisin (2005), Benoist–Ottem (2020), Braun–Valandro (2021), Braun et al. (2024), and Sati–Schreiber source-audited; untwisted \(S^4 \to MU \to H\mathbb{Z}\) factorization and three explicit boundaries recorded; twisted \(J\)-cohomotopy compatibility unverified and not yet red-legged; initial status draft.
+- 2026-12-31 — updated point 3 and metadata to cross-link Schreiber's `[G01]` release (`Completing-11D-Supergravity-I.pdf`, tracked in `W-0033`): strict tangential `Sp(2)`-Hypothesis H fails curvature-corrected admissibility (Rem. 2.1) and is replaced by Renewed Hypothesis H (Def. 2.4), whose Prop. 3.16(iii) / Ex. 3.33 Steenrod-square condition \(\mathrm{Sq}^2\rho_2(a) = 0\) forces \(\langle [G_4] h^2, [M]\rangle\) odd on every smooth sextic fourfold \(M \subset \mathbb{CP}^5\), excluding all primitive \((2,2)\) supersymmetric Becker–Becker fluxes on a slab over \(M\) while remaining blind to the \((p,q)\) Hodge filtration.
