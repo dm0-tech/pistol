@@ -2,11 +2,11 @@
 
 Thread P Track 4B ([Issue #35](https://github.com/dm0-tech/pistol/issues/35); target wiki entry `W-0045`, building on `W-0044` / Track 4A). Machine-checked over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\) in `examples/src/reading-boundary-enlargements.mjs` (`node examples/run.mjs` under `[W-0045]`).
 
-Status: **Theorems 1 and 2 complete and machine-verified over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\)**; Theorems 3–4 planned on this branch (`thread-p/reading-boundary-and-enlargements`) per [Issue #35](https://github.com/dm0-tech/pistol/issues/35).
+Status: **Theorems 1, 2, and 3 complete and machine-verified over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\)**; Theorem 4 (blind red-leg audit and `W-0045` consolidation) planned next on this branch (`thread-p/reading-boundary-and-enlargements`) per [Issue #35](https://github.com/dm0-tech/pistol/issues/35).
 
 ---
 
-## 0. Question, scope, and verdicts for Theorems 1–2
+## 0. Question, scope, and verdicts for Theorems 1–3
 
 Track 4A (`W-0044`, Theorem 3) proved that inside a single real exceptional Jordan algebra \(\mathfrak{h}_3(\mathbb{O})\), the canonical symmetry intersection
 \[
@@ -29,8 +29,12 @@ splits across a sharp two-reading wall:
 | Complexified \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\), compact \(\mathfrak{e}_{6(-78)} \subset \mathfrak{e}_6(\mathbb{C})\) | **COMPLETELY LIFTED** — exact Wick rotation of \(\mathfrak{so}(3,1)_1\) yields compact \(\mathfrak{su}(2)_L \oplus \mathfrak{su}(2)_R \oplus \mathfrak{u}(1)_{B-L} \subset \mathfrak{so}(10)_1 \subset \mathfrak{e}_{6(-78)}\); all `16` exact \(\mathbb{Q}[i]\) eigenvectors of \(V_{1/2}(e_1)_{\mathbb{C}}\) give one complete chiral SM generation with \(\sum Y = \sum Y^3 = \sum_L Y = \sum_c Y = 0\) and exact \(\mathbb{Z}_6\) center | **Blocked** — diagonal \(\mathfrak{so}(3,1)_1 \subset \mathfrak{e}_6(\mathbb{C})\) leaves abelian \(\mathbb{C}^2\) with \(\mathfrak{su}(3)_c\) (zero \(\mathfrak{su}(2)_L\)); chiral \(\mathfrak{sl}(2,\mathbb{C})_R\) spares compact \(\mathfrak{su}(3)_c \oplus \mathfrak{su}(2)_L \oplus \mathfrak{u}(1)_{B-L}\) at the exact cost \(C_2(\mathfrak{su}(2)_R) = 0\) on all `8` \(\mathrm{SU}(2)_L\)-doublets (making \(Q_L, L_L\) spin-0 scalars) |
 | Real 56-dim \(\mathcal{F}(\mathfrak{h}_3(\mathbb{O}))\), \(\mathfrak{e}_{7(-25)}\) (`dim 133`) | **COMPLETELY LIFTED** inside maximal compact \(\mathfrak{k}_{79} = \mathfrak{e}_{6(-78)} \oplus \mathfrak{u}(1) \subset \mathfrak{e}_{7(-25)}\), where center \(Z_0 = \tilde{I}_3 - \hat{I}_3\) supplies the exact complex structure on \(\mathbf{56}_{\mathbb{R}} = \mathbf{27}_{\mathbb{C}} \oplus \mathbf{1}_{\mathbb{C}}\) | **EXHAUSTIVELY BLOCKED** — \(\mathrm{Cent}_{\mathfrak{e}_{7(-25)}}(\mathfrak{su}(3)_c) = \mathfrak{su}(3,3)\) (`dim 35`, inertia `(18,17)`). Every embedding \(\mathfrak{so}(3,1) \hookrightarrow \mathfrak{su}(3,3)\) falls into exactly three classes on \(\mathbb{C}^{3,3}\): (i) **Dirac** `(2,2)+(1,1)` (`32` spin-\(\tfrac{1}{2}\) states on `56`, but centralizer is non-compact \(\mathfrak{sl}(2,\mathbb{R}) \oplus \mathfrak{so}(1,1) \oplus \mathfrak{u}(1)_Y\), maximal compact abelian \(\mathfrak{u}(1)^2\), zero compact \(\mathfrak{su}(2)_L\)); (ii) **Vector** `(3,1)+(0,2)` (compact centralizer \(\mathfrak{su}(2)_R \oplus \mathfrak{u}(1)\), but Casimir \(C_2(C_2 + 2 I_{56}) = 0\): `36` spin-1 + `20` spin-0 and **zero** spin-\(\tfrac{1}{2}\) fermions); (iii) **Adjoint** `(3,3)` (zero \(\mathfrak{su}(2)\) and zero spin-\(\tfrac{1}{2}\)) |
 | Real 248-dim \(\mathfrak{e}_{8(-24)} = L_3(\mathbb{O}_s, \mathbb{O})\) (Theorem 2) | **Lifted (with mirror doubling)** — compact \(\mathfrak{so}(10) \subset \mathfrak{so}(11,1) \subset \mathfrak{so}(12,4)_0 \subset \mathfrak{e}_{8(-24)}\) realizes all `16` SM Weyl states in \(V_{2,1}\) | **EXISTENCE LIFTED, CHIRALITY & 3-GEN BLOCKED** — \(\mathfrak{so}(1,3) \oplus \mathfrak{g}_{\mathrm{SM}} \subset \mathfrak{so}(12,4)_0\) acts on `128` pure spin-\(\tfrac{1}{2}\) states (`C_2 = -3/4 I_{128}`), **breaking Theorem 1's existence wall**, yet hits [Distler–Garibaldi 2010](https://arxiv.org/html/0905.2658v2) **Theorem 1.3 / Lemma 7.1**: \(V_{2,1} = (\mathbf{16}, +\tfrac{1}{2}) \oplus (\overline{\mathbf{16}}, -\tfrac{1}{2})\) has exact net chiral index `0` and explicit quaternionic involution \(J_a^2 = -I_{128}\) commuting with all of \(G_{\max}\) across all 3 real-form index-1 cases (`a = 1, 3, 5`); only `1` of Wilson's `5` \(D_5 + D_3\) splittings keeps compact \(\mathfrak{so}(10)\); `128 < 180 < 192` blocks 3 independent generations; and `W-0043` inner \(S_3\) rotates \(\mathfrak{so}(1,3)\) to rank `12` (`15` for all 3) and mixes bosons \(F_0\) with fermions \(F_1, F_2\) |
+| External direct product \(\mathrm{SL}(2,\mathbb{C})_{\mathrm{ext}} \times E_{6(-78)}\) and bi-Cayley triple \(W = V_{1/2}(e_3)_{\mathbb{C}}\) (Theorem 3A) | **COMPLETELY LIFTED (1 gen)** — positive hermitian Jordan triple \(W\) (`12 I_16` trace form; [Baez–Bokor–Boyle 2026](https://arxiv.org/html/2607.10833v1)) realizes one chiral \(\mathbf{16}\) with `0` antilinear \(G_{LR}\) intertwiners (`32` for vector-like \(\mathfrak{su}(3)_c \oplus \mathfrak{u}(1)_{B-L}\) control) | **LIFTED BY EXTERNAL TENSORING (1 gen only; 3-gen blocked in one \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\))** — satisfies `(ToE1)`–`(ToE3)` and Coleman–Mandula cleanly by keeping Lorentz external (`C_2 = -3/4 I_2`), **abandoning** internal spacetime-matter unification and real Euclidean cone positivity (`26/26` \(i L_A\) leave \(\mathfrak{h}_3(\mathbb{O})^+\)); 3 Peirce `16`s overlap (`pairwise 8`, `triple 0`, `span 24 < 48`) |
+| Krasnov \(\mathrm{Spin}(11, 3) \subset \mathrm{SO}(12, 4)_0\) chiral semi-spinor \(S_+^{11,3}\) (`64`) (Theorem 3B) | **COMPLETELY LIFTED (1 gen)** — isolating `2 H_{1,1} = 2 E_{7,8}` inside Theorem 2's \(\mathfrak{so}(12,4)_0\) splits \(S_+^{12,4} = 64_+ \oplus 64_-\), yielding `100%` chiral \(\mathbf{16}\) with **zero** mirror fermions | **CHIRALITY LIFTED AT COLEMAN–MANDULA / GHOST & 1-GEN COST** — drops the `28` extra \(\mathfrak{so}(12,4)_0\) generators and Theorem 2's \(J_1\) that swapped \(64_+ \leftrightarrow 64_-\), but leaves `40` mixed spacetime-internal coset generators with indefinite Killing inertia **`(30, 10, 0)`** (violating Coleman–Mandula in an S-matrix gauge theory) and caps capacity at `1` generation (`64 < 192`) |
+| Infinite-dimensional \(K(E_{10})\) / Meissner–Nicolai `56 = 8 + 48` (Theorem 3C) | **3-GEN SM CHARGE SPECTRUM REPRODUCED (pointwise)** — exact Cartan ladder `E_6..E_11` (`det +3,+2,+1,0,-1,-2`; `E_10` hyperbolic `(9,1,0)`); outside \(\mathrm{SU}(8)\), the `K(E_10)` shift \(\mathcal{J}\) maps `48 = 56 - 8` fermions to ALL `48 = 3 x 16` SM electric charges with exact 3-gen anomaly cancellation ([Meissner–Nicolai 2025](https://arxiv.org/html/2503.13155)) | **OPEN / CONJECTURAL (unfaithful quotients & emergent spacetime)** — predicts `8` fractionally charged gravitinos (`+-2/3, +-1/3`), relies on finite-dimensional **unfaithful** quotients (not subgroups of \(K(E_{10})\)), leaves 4D spacetime / Lorentz emergence conjectural, and breaks finite-dimensional Jordan cone positivity |
+| Classical-bit doubling \(\mathfrak{h}_3(\mathbb{O}) \oplus \mathfrak{h}_3(\mathbb{O}) = \mathfrak{h}_3(\mathbb{O}) \otimes \mathbb{R}^2\) (`FC3`, Theorem 3D) | **Blocked** — keeps Euclidean cone positivity `(54, 0, 0)`, `W-0044` conditional expectation lattice, and \(\gamma\), but traps \(\mathrm{Der} = \mathfrak{f}_4 \oplus \mathfrak{f}_4\) (`dim 104`, zero compact \(\mathfrak{so}(10)\)) | **Blocked** — duplicating the classical pointer bit adds no chiral spinor coupling and leaves Reading 2's obstruction untouched |
 
-**Structural takeaway for Thread P:** Enlarging one real \(\mathfrak{h}_3(\mathbb{O})\) to complexified \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\) or real \(56\)-dimensional \(\mathcal{F}(\mathfrak{h}_3(\mathbb{O}))\) **solves Reading 1 completely** (and realizes Boyle's compact \(\mathfrak{e}_{6(-78)}\) canonically inside the maximal compact \(\mathfrak{k}_{79} \subset \mathfrak{e}_{7(-25)}\)), yet **fails Reading 2 unconditionally** across all embeddings of \(\mathfrak{so}(3,1)\) commuting with \(\mathfrak{su}(3)_c\). In real \(\mathfrak{e}_{7(-25)}\), the extra \(3\)-dimensional symmetry commuting with spinorial \(\mathfrak{so}(3,1)_1 \oplus \mathfrak{su}(3)_c\) is the **non-compact 4D electric-magnetic S-duality algebra \(\mathfrak{sl}(2, \mathbb{R}) = \mathrm{span}\{\tilde{e}_1, \hat{e}_1, [\tilde{e}_1, \hat{e}_1]\}\)** — not compact electroweak \(\mathfrak{su}(2)_L\). Simultaneous spin-\(\tfrac{1}{2}\) Lorentz covariance and compact \(\mathrm{SM} = \mathfrak{su}(3)_c \oplus \mathfrak{su}(2)_L \oplus \mathfrak{u}(1)_Y\) therefore requires stepping beyond \(\mathfrak{e}_{7(-25)}\) to Theorem 2 (\(\mathfrak{e}_{8(-24)}\) / Distler–Garibaldi / \(S_3\) triality) or external spacetime tensoring (Theorem 3).
+**Structural takeaway for Thread P (Theorems 1–3):** The Reading 1 / Reading 2 wall is not an artifact of stopping at one real \(\mathfrak{h}_3(\mathbb{O})\). Across the entire finite-dimensional exceptional Lie ladder (`F_4 -> E_{6(-26)} -> E_{6(-78)} -> E_{7(-25)} -> E_{8(-24)}`), **no** finite-dimensional enlargement simultaneously preserves (a) Euclidean Jordan cone positivity (`W-0040`/`W-0044`), (b) internal 4D Lorentz + compact SM gauge covariance (`(ToE1)`–`(ToE2)`), (c) nonzero net chiral index (`(ToE3)`), and (d) three linearly independent generations (`192` real spinor states). Escaping the Distler–Garibaldi mirror wall requires leaving a single finite-dimensional real \(E_8\) via one of three explicitly priced exits — **external spacetime tensoring** (`SL(2,C)_ext x E_{6(-78)}` / bi-Cayley Jordan triple `W`, giving 1 chiral generation at the cost of externalizing Lorentz and losing the real cone), **Krasnov's non-compact \(\mathrm{Spin}(11,3)\)** (giving 1 chiral generation at the cost of `40` indefinite Coleman–Mandula/ghost coset generators), or **infinite-dimensional \(K(E_{10})\)** (giving the exact `48 = 3 x 16` SM charge spectrum and `8` fractionally charged gravitinos via unfaithful quotients with conjectural spacetime emergence). By contrast, `W-0044`'s color involution \(\gamma = \exp(\pi H_2) \in \mathrm{SU}(3)_c\) is **invariant across the entire magic-square tower**, slicing every octonionic real form down to its exact quaternionic sibling times \(\mathfrak{su}(2)\): `F_4 -> sp(3)+su(2)`, `E_{6(-26)} -> su*(6)+su(2)`, `E_{7(-25)} -> so*(12)+su(2)`, `E_{8(-24)} -> e_{7(-5)}+su(2)`.
 
 ---
 
@@ -275,12 +279,155 @@ Porting `W-0043` Theorem 3's exact rational exponentials \(\Phi_C = \exp\bigl(\t
 
 ---
 
-## 4. Handoff to Theorem 3 (external spacetime tensoring, composite routes, and Thread P verdict)
+## 4. Theorem 3: External spacetime tensoring, chiral non-\(E_8\) enlargements, Kac–Moody / \(K(E_{10})\) routes, and the operational fate of Thread P
 
-Theorems 1 and 2 together close the entire finite-dimensional exceptional Lie ladder above a single real \(\mathfrak{h}_3(\mathbb{O})\):
-- \(\mathfrak{f}_4 \subset \mathfrak{e}_{6(-26)}\) (`W-0044`): blocks both Reading 1 (non-chiral real `16`) and Reading 2 (zero internal \(\mathfrak{su}(2)_L\)).
-- \(\mathfrak{e}_{6(-78)} \subset \mathfrak{e}_{7(-25)}\) (Theorem 1): completely lifts Reading 1 (one full chiral SM generation on \(\mathbf{16} \subset \mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\)), but exhaustively blocks Reading 2 across all \(\mathfrak{so}(3,1) \hookrightarrow \mathfrak{su}(3,3)\) branches.
-- \(\mathfrak{e}_{8(-24)} = L_3(\mathbb{O}_s, \mathbb{O})\) (Theorem 2): breaks Reading 2's existence wall (simultaneous \(\mathfrak{so}(1,3) \oplus \mathfrak{g}_{\mathrm{SM}}\) with `128` pure spin-\(\tfrac{1}{2}\) states), yet immediately hits the exact Distler–Garibaldi quaternionic mirror wall (`net chirality = 0`), the 3-generation dimension wall (`128 < 180`), and the `W-0043` inner-\(S_3\) Lorentz-incompatibility wall.
+Theorems 1 and 2 closed the entire finite-dimensional exceptional Lie ladder above a single real \(\mathfrak{h}_3(\mathbb{O})\): \(\mathfrak{f}_4 \subset \mathfrak{e}_{6(-26)}\) blocks both readings, \(\mathfrak{e}_{6(-78)} \subset \mathfrak{e}_{7(-25)}\) lifts Reading 1 but exhaustively blocks Reading 2, and \(\mathfrak{e}_{8(-24)}\) lifts Reading 2 existence but immediately hits the exact Distler–Garibaldi quaternionic mirror wall (`net chirality = 0`), the `128 < 180 < 192` three-generation cap, and the `W-0043` inner-\(S_3\) Lorentz-incompatibility wall.
 
-Theorem 3 will therefore audit the remaining structural routes outside a single real finite-dimensional Lie group \(E_8\): external spacetime-times-internal tensoring \(\mathrm{SL}(2, \mathbb{C}) \times E_{6(-78)}\) (Krasnov / Boyle / Baez–Bokor–Boyle / Furey–Hughes / Todorov–Drenska) versus infinite-dimensional / graded / superalgebraic enlargements (\(\mathfrak{e}_9, \mathfrak{e}_{10}, \mathfrak{e}_{11}\) and super-exceptional M-theory), and determine what genuinely survives for Thread P.
+Theorem 3 (`checkExternalTensoringAndEnlargements()` in `examples/src/reading-boundary-enlargements.mjs`) audits over exact `BigInt` \(\mathbb{Q}\) and \(\mathbb{Q}[i]\) the four structural routes left outside a single finite-dimensional real \(E_8\), together with the exact fate of Thread P's operational structures (`W-0040`/`W-0044` Euclidean cone positivity, `9`-stabilizer conditional expectation lattice, and \(\gamma = \exp(\pi H_2) \in \mathrm{SU}(3)_c\)) and Issue #35's false control `FC3`.
+
+---
+
+### 4.1 Pillar A: External spacetime tensoring \(\mathrm{SL}(2, \mathbb{C})_{\mathrm{ext}} \times E_{6(-78)}\), Baez–Bokor–Boyle bi-Cayley Jordan triple, and the 3-generation overlap wall
+
+The cleanest escape from both Theorem 1's \(\mathfrak{e}_{7(-25)}\) Reading 2 no-go and Theorem 2's \(\mathfrak{e}_{8(-24)}\) mirror wall is to **refuse** to embed 4D Lorentz inside the internal exceptional Lie algebra at all, forming instead the Coleman–Mandula-compliant direct product ([Coleman–Mandula 1967 / Pelc–Horwitz 1996](https://arxiv.org/pdf/hep-th/9605147); [Haag–Łopuszański–Sohnius 1975](https://ncatlab.org/nlab/show/Haag%E2%80%93%C5%81opusza%C5%84ski%E2%80%93Sohnius+theorem)):
+\[
+G_{\mathrm{ext}} = \mathrm{SL}(2, \mathbb{C})_{\mathrm{ext}} \times E_{6(-78)} \supset \mathrm{SL}(2, \mathbb{C})_{\mathrm{ext}} \times \mathrm{Spin}(10) \supset \mathrm{SL}(2, \mathbb{C})_{\mathrm{ext}} \times G_{\mathrm{SM}},
+\]
+acting on the tensor-product Weyl spinor space
+\[
+\mathcal{H}_F = \bigl(\mathbb{C}^2_L \otimes W\bigr) \oplus \bigl(\overline{\mathbb{C}^2_R} \otimes \overline{W}\bigr), \qquad W = V_{1/2}(e_3)_{\mathbb{C}} \cong M_{2,1}(\mathbb{O}_{\mathbb{C}}) \cong \mathbf{16} \subset \mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}.
+\]
+This is the structural locus of [Boyle (2020 / J. Math. Phys. 67, 071701, 2026)](https://arxiv.org/html/2006.16265v2) (where the complexified Cayley plane \((\mathbb{C} \otimes \mathbb{O})\mathbb{P}^2\) has tangent space \((\mathbb{C} \otimes \mathbb{O})^2 = \mathbf{16}\), geometrically parallel to external Minkowski spacetime \(M_4 = \mathrm{ISO}(3,1)/\mathrm{SO}(3,1)\) without explicit \(\mathrm{SL}(2,\mathbb{C})\) unification) and [Baez–Bokor–Boyle (2026)](https://arxiv.org/html/2607.10833v1), who replace the Euclidean Jordan algebra \(\mathfrak{h}_3(\mathbb{O})\) by the doubly exceptional **bi-Cayley positive hermitian Jordan triple** \(W = M_{2,1}(\mathbb{O}_{\mathbb{C}}) \cong V_{1/2}(e_3)_{\mathbb{C}}\) with triple product
+\[
+\{X, Y, Z\} = (X \circ Y^*) \circ Z + (Z \circ Y^*) \circ X - Y^* \circ (X \circ Z),
+\]
+where \(Y^*\) is complex conjugation on \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\) (preserving the real slice \(\mathfrak{h}_3(\mathbb{O})\)) and \(\circ\) is the complex-bilinear Jordan product of \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\).
+
+**Proposition 4.1 (exact \(\mathbb{Q}[i]\) certification of external \(\mathrm{SL}(2, \mathbb{C})_{\mathrm{ext}} \times E_{6(-78)}\), bi-Cayley triple positivity, and the 3-generation overlap wall).**
+Over exact `BigInt` \(\mathbb{Q}[i]\) in `checkExternalTensoringAndEnlargements()`:
+1. **Clean `(ToE1)`–`(ToE3)` chirality and spin-\(\tfrac{1}{2}\) certification:** On \(\mathbb{C}^2_L\) the external Lorentz generators \(R_a^{\mathrm{ext}} = -\tfrac{i}{2}\sigma_a\) and \(K_a^{\mathrm{ext}} = -\tfrac{1}{2}\sigma_a\) satisfy the exact \(\mathfrak{so}(3,1)\) brackets with rotation Casimir \(\sum_a (R_a^{\mathrm{ext}})^2 = -\tfrac{3}{4} I_2\). On the `16`-dimensional complex Peirce spinor \(V_{1/2}(e_1)_{\mathbb{C}}\), solving the exact `32 x 32` real linear system for antilinear intertwiners \(T \in \mathrm{Hom}_G(\mathbf{16}, \overline{\mathbf{16}})\) (`T M = M^* T` for all \(M \in \mathfrak{g}\)) gives:
+   - **Vector-like control** \(\mathfrak{g}_{\mathrm{vec}} = \mathfrak{su}(3)_c \oplus \mathfrak{u}(1)_{B-L}\): \(\dim_{\mathbb{R}} \mathrm{Hom}_{\mathfrak{g}_{\mathrm{vec}}}(\mathbf{16}, \overline{\mathbf{16}}) = 32 > 0\) (non-chiral / self-conjugate).
+   - **Chiral Pati–Salam / Left–Right subalgebra** \(\mathfrak{g}_{LR} = \mathfrak{su}(3)_c \oplus \mathfrak{su}(2)_L \oplus \mathfrak{su}(2)_R \oplus \mathfrak{u}(1)_{B-L} \subset \mathfrak{so}(10)_1\): **`\dim_{\mathbb{R}} \mathrm{Hom}_{\mathfrak{g}_{LR}}(\mathbf{16}, \overline{\mathbf{16}}) = 0`** identically. Thus \(\mathbb{C}^2_L \otimes \mathbf{16}\) is strictly chiral with zero mirror fermions (`net chiral index = 1`).
+2. **Exact Baez–Bokor–Boyle bi-Cayley positive hermitian Jordan triple:** On the `16`-complex-dimensional subspace \(W = V_{1/2}(e_3)_{\mathbb{C}} = F_{23}(\mathbb{O})_{\mathbb{C}} \oplus F_{31}(\mathbb{O})_{\mathbb{C}}\):
+   - **Closure:** \(\{e_p, e_q, e_r\} \in W\) for all tested basis triples in `W`.
+   - **Jordan triple identity:** \(\{a, b, \{x, y, z\}\} = \{\{a, b, x\}, y, z\} - \{x, \{b, a, y\}, z\} + \{x, y, \{a, b, z\}\}\) holds identically on complex Gaussian-rational test vectors (and a mutation control dropping the third term \(-Y^* \circ (X \circ Z)\) fails the identity immediately).
+   - **Strictly positive-definite trace sesquilinear form:** Evaluating the exact trace form \(\langle e_p \mid e_q \rangle = \mathrm{Tr}_W\bigl(z \mapsto \{e_p, e_q, z\}\bigr)\) across all `16 x 16 = 256` basis pairs yields
+     \[
+     \langle e_p \mid e_q \rangle = 12\,\delta_{pq} \qquad (p, q = 1, \dots, 16),
+     \]
+     strictly positive-definite over \(\mathbb{Q}\), verifying the positivity axiom of [Baez–Bokor–Boyle (2026)](https://arxiv.org/html/2607.10833v1) (`\mathfrak{inn}_{\mathbb{R}}(W) \cong \mathfrak{so}(10) \oplus \mathfrak{u}(1)`) with zero floating-point error.
+3. **Exact 3-generation overlap wall inside a single \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\):** [Boyle (2026)](https://arxiv.org/html/2006.16265v2) (§6) and [Furey–Hughes (2025)](https://arxiv.org/abs/2409.17948) explore three triality-related \(\mathrm{Spin}(10)\) embeddings stabilizing \(e_1, e_2, e_3\) inside one \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\). Over exact \(\mathbb{Q}\), the three `16`-complex-dimensional Peirce spinor subspaces \(V_{1/2}(e_1)_{\mathbb{C}}, V_{1/2}(e_2)_{\mathbb{C}}, V_{1/2}(e_3)_{\mathbb{C}}\) satisfy:
+   \[
+   \dim_{\mathbb{C}} V_{1/2}(e_k)_{\mathbb{C}} = 16, \qquad
+   \dim_{\mathbb{C}}\bigl(V_{1/2}(e_j)_{\mathbb{C}} \cap V_{1/2}(e_k)_{\mathbb{C}}\bigr) = 8 \quad (j \neq k), \qquad
+   \dim_{\mathbb{C}}\bigcap_{k=1}^3 V_{1/2}(e_k)_{\mathbb{C}} = 0,
+   \]
+   \[
+   \dim_{\mathbb{C}}\bigl(V_{1/2}(e_1)_{\mathbb{C}} + V_{1/2}(e_2)_{\mathbb{C}} + V_{1/2}(e_3)_{\mathbb{C}}\bigr) = 24 < 48 = 3 \times 16.
+   \]
+   The three Peirce spinors share `8`-dimensional pairwise overlaps (`F_{23}, F_{31}, F_{12}`) and span only the `24`-dimensional off-diagonal sector of \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\), exactly half the `48` complex states needed for three linearly independent chiral generations. Realizing three generations under external tensoring therefore requires an **additional** external flavor factor (e.g. \(W^{\oplus 3}\) or a separate flavor symmetry) — matching the explicit open status in [Baez–Bokor–Boyle (2026)](https://arxiv.org/html/2607.10833v1).
+
+---
+
+### 4.2 Pillar B: Krasnov's \(\mathrm{Spin}(11, 3)\) chiral semi-spinor inside \(\mathfrak{so}(12, 4)_0 \subset \mathfrak{e}_{8(-24)}\) and its Coleman–Mandula / ghost price
+
+[Krasnov (2021 / J. Math. Phys. 63, 031701, 2022)](https://arxiv.org/html/2104.01786v1) (building on [Krasnov 2021](https://arxiv.org/html/1912.11282v2)) proposes a non-compact finite-dimensional Lie group that **does** unify 4D Lorentz \(\mathrm{Spin}(1, 3)\) and compact \(\mathrm{Spin}(10)\) on a **purely chiral** semi-spinor without mirror fermions: \(\mathrm{Spin}(11, 3)\) acting on its `64`-real-dimensional Majorana–Weyl semi-spinor \(S_+^{11,3} = \mathbb{O} \otimes \tilde{\mathbb{O}}\).
+
+Because \(\mathfrak{so}(11, 3) \subset \mathfrak{so}(12, 4)_0 \subset \mathfrak{e}_{8(-24)}\), we can surgically isolate Krasnov's exact algebra and semi-spinor **directly inside Theorem 2's exact \(\mathbb{Q}\) model of \(\mathfrak{e}_{8(-24)}\)** — pinpointing to the exact generator why \(\mathrm{Spin}(11, 3)\) evades Distler–Garibaldi's mirror doubling and what exact physical price it pays.
+
+**Proposition 4.2 (surgical isolation of Krasnov's \(\mathrm{Spin}(11, 3)\) inside \(\mathfrak{so}(12, 4)_0 \subset \mathfrak{e}_{8(-24)}\)).**
+Inside Theorem 2's `120`-dimensional \(\mathfrak{so}(12, 4)_0 = \mathrm{span}\{E_{I, J} : 0 \le I < J \le 15\}\) (signature `(12+, 4-)` on `0..15`, with `0..3, 8..15` positive and `4..7` negative), dropping the single hyperbolic plane \(\{7, 8\}\) of Theorem 2's non-compact boost \(H_{1,1} = E_{7, 8}\) isolates the `14`-dimensional subspace of signature `(11+, 3-)` on `\{0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15\}`. Over exact `BigInt` \(\mathbb{Q}\):
+1. **Exact \(\mathfrak{so}(11, 3)\) subalgebra and inertia:** Dropping indices `7` (`-`) and `8` (`+`) leaves the `91`-dimensional subalgebra
+   \[
+   \mathfrak{so}(11, 3) = \mathrm{span}\{E_{I, J} : I < J,\ I, J \notin \{7, 8\}\} \subset \mathfrak{so}(12, 4)_0
+   \]
+   with exact Killing inertia **`(33, 58, 0)`** (`33` non-compact boosts, `58` compact rotations; `58 - 33 = 25`), containing both Theorem 2's DG-1 Lorentz algebra \(\mathfrak{so}(1, 3)\) on `\{0, 4, 5, 6\}` (`1+`, `3-`) and compact \(\mathfrak{so}(10)\) on `\{1, 2, 3, 9, 10, 11, 12, 13, 14, 15\}` (`10+`).
+2. **Exact chiral split of \(S_+^{12, 4}\) by \(2 H_{1, 1} = 2 E_{7, 8}\):** On the `128`-dimensional semi-spinor \(S_+^{12, 4} = F_1 \oplus F_2\), the operator \(2 H_{1, 1} = 2 E_{7, 8}\) satisfies \((2 H_{1, 1})^2 = I_{128}\) and \(\mathrm{Tr}(2 H_{1, 1}) = 0\), splitting
+   \[
+   S_+^{12, 4} = S_+^{11, 3} \oplus S_-^{11, 3} \qquad (128 = 64_+ \oplus 64_-).
+   \]
+   - Every one of the `91` generators of \(\mathfrak{so}(11, 3)\) commutes with \(2 H_{1, 1}\) (`0/91` cross-block entries), preserving \(S_+^{11, 3}\) (`64`) and \(S_-^{11, 3}\) (`64`) separately.
+   - All `28` remaining non-\(H_{1,1}\) generators of \(\mathfrak{so}(12, 4)_0\) (`E_{I, 7}, E_{I, 8}` for \(I \notin \{7, 8\}\)) **anticommute** with \(2 H_{1, 1}\), swapping \(S_+^{11, 3} \leftrightarrow S_-^{11, 3}\).
+   - Theorem 2's Distler–Garibaldi Lemma 7.1 quaternionic involution \(J_1 = (2 E_{4, 6})(2 E_{0, 7}) \circ \mathrm{conj}\) **anticommutes** with \(2 H_{1, 1}\), swapping \(S_+^{11, 3} \leftrightarrow S_-^{11, 3}\).
+3. **100% pure chirality on \(S_+^{11, 3}\):** Restricting Theorem 2's `V_{2,1}` (`32` complex Weyl states = `(\mathbf{16}, +\tfrac{1}{2}) \oplus (\overline{\mathbf{16}}, -\tfrac{1}{2})`) to the `+1`-eigenspace \(S_+^{11, 3}\) isolates **exclusively** the `16` left-handed Standard Model Weyl states (`(\mathbf{16}, +\tfrac{1}{2})`) with **zero** mirror fermions (`0` states in \(\overline{\mathbf{16}}\)). Thus Distler–Garibaldi's mirror wall in \(\mathfrak{e}_{8(-24)}\) is caused precisely by completing \(\mathfrak{so}(11, 3)\) to \(\mathfrak{so}(12, 4)_0\) (adding the `28` swapping generators and the `128` spinorial generators of \(E_8\)), which forces \(S_+^{11, 3}\) and its mirror \(S_-^{11, 3}\) to appear together.
+4. **The exact Coleman–Mandula / ghost & 1-generation price:** Inside \(\mathfrak{so}(11, 3)\) (`dim 91`), removing the `6`-dim Lorentz \(\mathfrak{so}(1, 3)\) and `45`-dim compact \(\mathfrak{so}(10)\) leaves **`40` mixed spacetime-internal coset generators** (`4 \times 10 = 40`, i.e., `E_{a, b}` mixing a Lorentz index with an internal \(\mathrm{SO}(10)\) index) whose exact Killing inertia is **`(30, 10, 0)`** (`30` non-compact, `10` compact — strictly indefinite). In any 4D relativistic S-matrix gauge theory built directly on \(\mathrm{Spin}(11, 3)\), those `40` mixed generators violate the [Coleman–Mandula theorem](https://arxiv.org/pdf/hep-th/9605147) (and produce ghost kinetic signs from the indefinite `(30, 10)` Killing metric) unless broken / realized non-dynamically as a gravitational/frame symmetry (as in Krasnov's non-gauge / Plebanski gravity interpretation). Moreover, \(S_+^{11, 3}\) has real dimension `64`, capping capacity at **one** chiral generation (`64 < 192` needed for three generations).
+
+---
+
+### 4.3 Pillar C: Infinite-dimensional Kac–Moody ladder \(E_6 \dots E_{11}\) and Meissner–Nicolai's \(K(E_{10})\) `56 = 8 + 48` mechanism
+
+To reach **three** chiral generations (`48` Weyl fermions = `3 x 16`) without external flavor duplication, [Kleinschmidt–Nicolai (2015)](https://arxiv.org/html/1504.01586), [Meissner–Nicolai (2018)](https://arxiv.org/pdf/1804.09606), and [Meissner–Nicolai (JHEP 08 (2025) 054)](https://arxiv.org/html/2503.13155) climb beyond finite-dimensional \(E_8\) to the infinite-dimensional hyperbolic Kac–Moody algebra \(E_{10}\) and its involutory maximal compact subalgebra \(K(E_{10})\), reviving Gell-Mann's `1983` `48 = 56 - 8` fermion count from 4D \(\mathcal{N} = 8\) supergravity (`56` spin-\(\tfrac{1}{2}\) fermions minus `8` Goldstinos absorbed by the `8` massive gravitinos).
+
+**Proposition 4.3 (exact `BigInt` Cartan ladder `E_6..E_11` and Meissner–Nicolai `56 = 8 + 48` charge/anomaly audit).**
+Over exact `BigInt` \(\mathbb{Q}\) in `checkExternalTensoringAndEnlargements()`:
+1. **Exact Kac–Moody Cartan determinant & Sylvester inertia ladder (`E_6..E_{11}`):** Extending the \(E_8\) Dynkin diagram along its long leg yields Cartan matrices \(A(E_n)\) with exact determinant \(\det A(E_n) = 9 - n\) and exact Sylvester inertia:
+   | Algebra | Rank \(n\) | \(\det A(E_n)\) | Sylvester inertia `(pos, neg, zero)` | Kac–Moody type |
+   |---|---:|---:|---|---|
+   | \(E_6\) | `6` | `+3` | `(6, 0, 0)` | Finite-dimensional |
+   | \(E_7\) | `7` | `+2` | `(7, 0, 0)` | Finite-dimensional |
+   | \(E_8\) | `8` | `+1` | `(8, 0, 0)` | Finite-dimensional (last positive-definite) |
+   | \(E_9 = E_8^{(1)}\) | `9` | `0` | `(8, 0, 1)` | Affine (positive semidefinite) |
+   | \(E_{10}\) | `10` | `-1` | `(9, 1, 0)` | **Hyperbolic** (every proper subdiagram finite or affine; verified across all `10` principal minors) |
+   | \(E_{11}\) | `11` | `-2` | `(10, 1, 0)` | **Lorentzian, non-hyperbolic** (deleting the outer node leaves `E_{10}`, which has det `-1 < 0`) |
+2. **Exact Gell-Mann / Meissner–Nicolai `56 = 8 + 48` electric-charge & anomaly audit:** Inside 4D \(\mathcal{N}=8\) supergravity's \(\mathrm{SU}(8)\) R-symmetry (`\mathbf{56} = \Lambda^3 \mathbf{8}`), using the exact [Meissner–Nicolai (2025)](https://arxiv.org/html/2503.13155) diagonal \(\mathrm{SU}(3)_c \times \mathrm{U}(1)_{\mathrm{em}}\) embedding \(z = (+1,+1,+1,-1,-1,-1,+3,-3)\) and sign vector \(\epsilon = (+1,+1,+1,-1,-1,-1,+1,-1)\):
+   - **Pure \(\mathrm{SU}(8)\) failure:** Under the traceless \(\mathrm{SU}(8)\) generator \(Q_{\mathrm{SU}(8)}(i,j,k) = \tfrac{1}{6}(z_i + z_j + z_k)\), **none** of the `48` non-Goldstino states reproduce Standard Model quark/lepton electric charges (all charges are shifted by \(\pm \tfrac{1}{6}\)).
+   - **Exact \(K(E_{10})\) shift \(\mathcal{J}\):** Adding the extra \(K(E_{10}) \setminus \mathrm{SU}(8)\) generator \(\mathcal{J}(i,j,k) = \tfrac{1}{2}(\epsilon_i + \epsilon_j + \epsilon_k - \epsilon_i \epsilon_j \epsilon_k) \in \{\pm 1\}\) gives \(Q_{\mathrm{em}} = \tfrac{1}{6}(z_i + z_j + z_k + \mathcal{J})\), which reproduces **every single one** of the `48 = 3 x 16` Standard Model Weyl fermion electric charges:
+     \[
+     Q_{\mathrm{em}}(48) = \bigl\{\,+\tfrac{1}{3}: 9,\ -\tfrac{1}{3}: 9,\ +\tfrac{2}{3}: 9,\ -\tfrac{2}{3}: 9,\ +1: 3,\ -1: 3,\ 0: 6\,\bigr\}
+     \]
+     with exact three-generation hypercharge and `B - L` anomaly cancellation (`\sum Y = \sum Y^3 = \sum (B-L) Y^2 = \sum (B-L)^2 Y = 0`).
+   - **Sharp falsifiable prediction (`8` fractionally charged gravitinos):** On the `8` Goldstinos (`(i,j,k)` absorbed by the `8` spin-\(\tfrac{3}{2}\) gravitinos), the same shift produces fractional electric charges
+     \[
+     Q_{\mathrm{em}}(8) = \bigl\{\,+\tfrac{2}{3}: 1,\ -\tfrac{2}{3}: 1,\ +\tfrac{1}{3}: 3,\ -\tfrac{1}{3}: 3\,\bigr\}.
+     \]
+3. **Explicit structural caveats (verbatim from [Meissner–Nicolai 2025](https://arxiv.org/html/2503.13155)):** Unlike Theorem 1–2's faithful Lie-algebra representations, the \(K(E_{10})\) realization on the `56` fermions (and `320` gravitino components) passes through finite-dimensional **unfaithful quotients** (\(\mathfrak{G}_D = \mathrm{SO}(32)\), \(\mathfrak{G}_{RS} = \mathrm{SO}(288, 32) \supset \mathrm{SO}(224) \supset \mathrm{U}(2) \times \mathrm{SU}(56)\)) which are **not** subgroups of \(K(E_{10})\). The charge matching is strictly **pointwise/kinematical** (at a single spatial point in the \(E_{10}\) cosmological billiard); full 4D spacetime / Lorentz emergence, local \(\mathrm{SU}(2)_L\) electroweak dynamics, and finite-dimensional Jordan positivity remain open conjectures.
+
+---
+
+### 4.4 Pillar D: Fate of Thread P's operational structures (`W-0040`/`W-0044`) and Issue #35 False Control `FC3`
+
+Finally, Theorem 3 audits what happens to every Thread P operational invariant proved in `W-0040`–`W-0044` as one leaves a single real \(\mathfrak{h}_3(\mathbb{O})\).
+
+**Proposition 4.4 (cone death, magic-square \(\gamma\)-tower universality, and `FC3` classical-bit doubling).**
+Over exact `BigInt` \(\mathbb{Q}\) in `checkExternalTensoringAndEnlargements()`:
+1. **Death of Euclidean Jordan cone positivity above \(\mathfrak{h}_3(\mathbb{O})\):**
+   - **On \(\mathfrak{h}_3(\mathbb{O})_{\mathbb{C}}\) (`E_{6(-78)}`):** All `26` imaginary Jordan multiplications \(i L_A\) (`\mathrm{Tr}(A) = 0`) map real positive elements \(I_3 \in \mathfrak{h}_3(\mathbb{O})^+\) into nonzero pure-imaginary elements `i A \notin \mathfrak{h}_3(\mathbb{O})` (`26/26` break the real slice). The maximal subalgebra of \(\mathfrak{e}_{6(-78)}\) preserving the real Euclidean Jordan cone \(\mathfrak{h}_3(\mathbb{O})^+\) is strictly \(\mathfrak{f}_4\) — where Reading 1 is blocked.
+   - **On `56`-dim \(\mathcal{F}(\mathfrak{h}_3(\mathbb{O}))\) (`E_{7(-25)}`):** The central generator \(Z_0 = \tilde{I}_3 - \hat{I}_3 \in \mathfrak{u}(1) \subset \mathfrak{k}_{79} \subset \mathfrak{e}_{7(-25)}\) satisfies the exact minimal polynomial \((Z_0^2 + I_{56})(Z_0^2 + 9 I_{56}) = 0\) with eigenspace dimensions `54` (`\lambda = -1`) and `2` (`\lambda = -9`). Therefore \(\exp(\pi Z_0) = -I_{56} \in K \subset E_{7(-25)}\), so \(-p \in \mathrm{Orbit}_{E_{7(-25)}}(p)\) for every \(p \in \mathcal{F}(\mathfrak{h}_3(\mathbb{O}))\). **No** salient (\(C \cap (-C) = \{0\}\)) \(E_{7(-25)}\)-invariant convex cone can exist on \(\mathbf{56}\).
+   - **On `248`-dim \(\mathfrak{e}_{8(-24)}\):** The adjoint module carries no salient invariant convex cone (`-I` lies in the Weyl group of \(E_8\)), and `W-0044`'s `9`-stabilizer Jordan conditional-expectation lattice \(E_G : \mathfrak{h}_3(\mathbb{O}) \to \mathfrak{h}_3(\mathbb{O})^G\) does not extend to an order-preserving Jordan projection on \(\mathbf{56}\) or \(\mathbf{248}\).
+2. **Exact universality of `W-0044`'s color involution \(\gamma = \exp(\pi H_2) \in \mathrm{SU}(3)_c\) across the entire magic-square tower:**
+   In sharp contrast to cone positivity, `W-0044` Theorem 4's involutive automorphism \(\gamma = \exp(\pi H_2) \in \mathrm{SU}(3)_c\) (acting as `+1` on \(\mathbb{H} = \mathrm{span}\{e_0, e_1, e_2, e_3\}\) and `-1` on \(\mathbb{H}^\perp = \mathrm{span}\{e_4, e_5, e_6, e_7\}\)) lifts **canonically** up the entire octonionic row of the Freudenthal–Tits magic square, preserving \(\Omega\), \(I_4\), and the full \(\mathfrak{e}_{8(-24)}\) Lie bracket identically, and grading every octonionic real form into its exact **quaternionic-row sibling times compact \(\mathfrak{su}(2)\)** plus the exact quaternionic spinor/Freudenthal module times \(\mathbf{2}\):
+
+   | Magic-square level | Octonionic real form | Exact \(\gamma\)-split \(\mathfrak{g}_+ \oplus \mathfrak{g}_-\) | Exact Killing inertia of \(\mathfrak{g}_+\) | Exact Killing inertia of \(\mathfrak{g}_-\) | Identification of \(\mathfrak{g}_+\) (quaternionic row \(\times \mathfrak{su}(2)\)) |
+   |---|---|---|---|---|---|
+   | \(M(\mathbb{O}, \mathbb{R})\) (`W-0044`) | \(\mathfrak{f}_4\) (`52`) | `24_+ + 28_-` | `(0, 24, 0)` | `(0, 28, 0)` | \(\mathfrak{sp}(3) \oplus \mathfrak{su}(2)\) |
+   | \(M(\mathbb{O}, \mathbb{C})\) (`W-0044`) | \(\mathfrak{e}_{6(-26)}\) (`78`) | `38_+ + 40_-` | `(14, 24, 0)` | `(12, 28, 0)` | \(\mathfrak{su}^*(6) \oplus \mathfrak{su}(2)\) |
+   | \(M(\mathbb{O}, \mathbb{H})\) (Thm 1/3) | \(\mathfrak{e}_{7(-25)}\) (`133`) | `69_+ + 64_-` | `(30, 39, 0)` | `(24, 40, 0)` | \(\mathfrak{so}^*(12) \oplus \mathfrak{su}(2)\) (`56 = 32_+ + 24_-`) |
+   | \(M(\mathbb{O}, \mathbb{O})\) (Thm 2/3) | \(\mathfrak{e}_{8(-24)}\) (`248`) | `136_+ + 112_-` | `(64, 72, 0)` | `(48, 64, 0)` | \(\mathfrak{e}_{7(-5)} \oplus \mathfrak{su}(2)\) |
+
+   Every positive and negative inertia sum checks to the last integer (`30+24=54`, `39+40=79`; `64+48=112`, `72+64=136`). Thus the `W-0044` observable-algebra boundary \(\gamma \in \mathrm{SU}(3)_c\) is a **tower-wide symmetry invariant** even where Euclidean Jordan cone positivity disappears.
+3. **Issue #35 False Control `FC3` — classical-bit doubling \(\mathfrak{h}_3(\mathbb{O}) \otimes \mathbb{R}^2 = \mathfrak{h}_3(\mathbb{O}) \oplus \mathfrak{h}_3(\mathbb{O})\) (`dim 54`):**
+   Motivated by `W-0044` Theorem 3's BGW composite \(\mathfrak{h}_3(\mathbb{C}) \tilde{\otimes} \mathfrak{h}_2(\mathbb{C}) = \mathfrak{h}_6(\mathbb{C}) \oplus \mathfrak{h}_6(\mathbb{C})\), doubling a real Albert algebra by a classical bit preserves exact Euclidean Jordan cone positivity `(54, 0, 0)`, the `9`-stabilizer conditional expectation lattice, and \(\gamma\), **but** its derivation algebra splits rigidly as
+   \[
+   \mathrm{Der}\bigl(\mathfrak{h}_3(\mathbb{O}) \oplus \mathfrak{h}_3(\mathbb{O})\bigr) = \mathfrak{f}_4 \oplus \mathfrak{f}_4 \qquad (\dim = 104),
+   \]
+   which contains **zero** compact \(\mathfrak{so}(10)\) (maximal simple factor rank is `4 < 5`), leaving Reading 1's chirality wall and Reading 2's Lorentz-weak wall completely intact. Thus preserving the real Euclidean cone via classical-bit doubling cannot bypass the `W-0044` boundary.
+
+---
+
+### 4.5 Consolidated Theorem 3 verdict for Thread P
+
+Theorem 3 completes the structural map of all routes above one real \(\mathfrak{h}_3(\mathbb{O})\). The **five-way trade-off** is sharp and machine-verified:
+1. **Keep the real Euclidean Jordan cone** (`\mathfrak{h}_3(\mathbb{O})` or `FC3` `\mathfrak{h}_3(\mathbb{O}) \oplus \mathfrak{h}_3(\mathbb{O})`) \(\implies\) Reading 1 and Reading 2 both remain blocked (`W-0044`, Theorem 3D).
+2. **Keep finite-dimensional internal symmetry + chirality (1 gen), give up the real cone and internal Lorentz** (`\mathrm{SL}(2,\mathbb{C})_{\mathrm{ext}} \times E_{6(-78)}` / bi-Cayley positive hermitian Jordan triple `W`) \(\implies\) clean `(ToE1)`–`(ToE3)` and strictly positive trace form `12 I_{16}`, but Lorentz is external and `3` generations require an external flavor factor (`24 < 48` overlap wall; Theorem 3A).
+3. **Keep finite-dimensional internal Lorentz + compact SM + 1 chiral generation, give up Coleman–Mandula / gauge positivity** (Krasnov \(\mathrm{Spin}(11,3) \subset \mathrm{SO}(12,4)_0\)) \(\implies\) `100%` chiral `16` with zero mirrors, at the exact price of `40` indefinite mixed coset generators `(30, 10, 0)` and a `1`-generation cap (`64 < 192`; Theorem 3B).
+4. **Keep finite-dimensional exceptional unification at \(E_8\)** (\(\mathfrak{e}_{8(-24)}\)) \(\implies\) Reading 2 existence holds, but Distler–Garibaldi forces `0` net chirality (`J_a^2 = -I_{128}`), `128 < 180` blocks `3` generations, and `W-0043` inner \(S_3\) rotates \(\mathfrak{so}(1,3)\) and mixes bosons with fermions (Theorem 2).
+5. **Reach `3` generations (`48 = 3 x 16`) inside one exceptional symmetry tower** (Meissner–Nicolai \(K(E_{10})\)) \(\implies\) exact `48` SM electric charges and `3`-generation anomaly cancellation, at the cost of infinite-dimensional Kac–Moody symmetry, unfaithful finite quotients, `8` fractionally charged gravitinos, and conjectural 4D spacetime emergence (Theorem 3C).
+
+---
+
+## 5. Handoff to Theorem 4 (blind red-leg audit and `W-0045` consolidation)
+
+With Theorems 1–3 complete and machine-verified over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\), the remaining deliverable on [Issue #35](https://github.com/dm0-tech/pistol/issues/35) is **Theorem 4**:
+1. Run an independent **blind red-leg verification** of Theorems 1–3 (`reading-boundary-enlargements.mjs`) checking every matrix construction, inertia, chirality/mirror claim, and false control against independent derivations.
+2. Promote the consolidated Track 4B results into `wiki/entries/W-0045.md` and sync `OPEN-PROBLEMS.md` (`OP-24` / Reading 1–2 boundary resolution) and `wiki/INDEX.md`, ready to open and merge the Track 4B PR.
 

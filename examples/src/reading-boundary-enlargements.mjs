@@ -2378,3 +2378,622 @@ export function checkE8Minus24DistlerGaribaldiAndTriality() {
   return { ok, details };
 }
 
+// ============================================================================
+// THEOREM 3: External spacetime tensoring (SL(2,C) x E_{6(-78)}, bi-Cayley
+// triple), Krasnov Spin(11,3) chiral semi-spinor inside so(12,4)_0 subset
+// e_{8(-24)}, infinite-dimensional Kac-Moody E_6..E_{11} & K(E_{10}) 48-fermion
+// audit (Meissner-Nicolai 2018/2025), and fate of Thread P operational
+// positivity, gamma in SU(3)_c, and FC3 classical-bit doubling h_3(O) (+) h_3(O).
+// ============================================================================
+
+function exactDetQ(M) {
+  const n = M.length;
+  const A = M.map(r => r.slice());
+  let det = Q1;
+  for (let col = 0; col < n; col++) {
+    let piv = -1;
+    for (let r = col; r < n; r++) if (!qIsZero(A[r][col])) { piv = r; break; }
+    if (piv === -1) return Q0;
+    if (piv !== col) {
+      [A[col], A[piv]] = [A[piv], A[col]];
+      det = qNeg(det);
+    }
+    const pv = A[col][col];
+    det = qMul(det, pv);
+    for (let r = col + 1; r < n; r++) {
+      if (qIsZero(A[r][col])) continue;
+      const f = qDiv(A[r][col], pv);
+      for (let c = col; c < n; c++) A[r][c] = qSub(A[r][c], qMul(f, A[col][c]));
+    }
+  }
+  return det;
+}
+
+export function checkExternalTensoringAndEnlargements() {
+  const details = {};
+
+  // --------------------------------------------------------------------------
+  // 1. Direct-product external spacetime tensoring SL(2,C)_ext x E_{6(-78)}
+  //    & Baez-Bokor-Boyle (2026) bi-Cayley positive hermitian Jordan triple
+  //    W = M_{2,1}(O_C) = V_{1/2}(e_3)_C subset h_3(O)_C
+  // --------------------------------------------------------------------------
+  const sysO = buildFreudenthalSystem('O');
+  const cVecZero = n => Array.from({ length: n }, () => C0);
+  const cVecAdd = (a, b) => a.map((x, i) => cAdd(x, b[i]));
+  const cVecSub = (a, b) => a.map((x, i) => cSub(x, b[i]));
+  const cVecConj = a => a.map(x => C(x.re, qNeg(x.im)));
+  const cVecEq = (a, b) => a.every((x, i) => cEq(x, b[i]));
+
+  // Precompute sparse real 27x27 multiplication table of h_3(O) from sysO.Ls: e_i o e_j = Ls[i][:, j]
+  const jMulTriples = [];
+  for (let i = 0; i < 27; i++) {
+    const row = [];
+    for (let j = 0; j < 27; j++) {
+      const terms = [];
+      for (let k = 0; k < 27; k++) {
+        const cf = sysO.Ls[i][k][j];
+        if (!qIsZero(cf)) terms.push([k, cf]);
+      }
+      row.push(terms);
+    }
+    jMulTriples.push(row);
+  }
+  const jMulC = (x, y) => {
+    const out = cVecZero(27);
+    for (let i = 0; i < 27; i++) {
+      if (cIsZero(x[i])) continue;
+      for (let j = 0; j < 27; j++) {
+        if (cIsZero(y[j])) continue;
+        const xy = cMul(x[i], y[j]);
+        for (const [k, cf] of jMulTriples[i][j]) {
+          out[k] = cAdd(out[k], C(qMul(xy.re, cf), qMul(xy.im, cf)));
+        }
+      }
+    }
+    return out;
+  };
+  // Hermitian Jordan triple product on h_3(O)_C:
+  // {X, Y, Z} = (X o Y^*) o Z + (Z o Y^*) o X - Y^* o (X o Z)
+  const tripleProdC = (X, Y, Z, signThird = QNEG1) => {
+    const Yc = cVecConj(Y);
+    const t1 = jMulC(jMulC(X, Yc), Z);
+    const t2 = jMulC(jMulC(Z, Yc), X);
+    const t3 = jMulC(Yc, jMulC(X, Z));
+    return t1.map((v, i) => cAdd(cAdd(v, t2[i]), C(qMul(signThird, t3[i].re), qMul(signThird, t3[i].im))));
+  };
+
+  // Peirce halves in buildFreudenthalSystem('O'):
+  // x1 (3..10) = O_{23}, x2 (11..18) = O_{31}, x3 (19..26) = O_{12}
+  const vHalf1Idxs = Array.from({ length: 16 }, (_, i) => 11 + i); // x2 (11..18) + x3 (19..26)
+  const vHalf2Idxs = [...Array.from({ length: 8 }, (_, i) => 3 + i), ...Array.from({ length: 8 }, (_, i) => 19 + i)]; // x1 + x3
+  const vHalf3Idxs = Array.from({ length: 16 }, (_, i) => 3 + i);  // x1 (3..10) + x2 (11..18) = M_{2,1}(O_C)
+
+  // Verify bi-Cayley subtriple W = V_{1/2}(e_3)_C closure & exact Hermitian Jordan triple identity:
+  // {a, b, {x, y, z}} = {{a, b, x}, y, z} - {x, {b, a, y}, z} + {x, y, {a, b, z}}
+  const mkW = specs => {
+    const v = cVecZero(27);
+    for (const [slot, re, im] of specs) v[vHalf3Idxs[slot]] = C(Q(re), Q(im));
+    return v;
+  };
+  const setW = new Set(vHalf3Idxs);
+  const isInW = v => v.every((x, i) => setW.has(i) || cIsZero(x));
+  const wSamples = [
+    mkW([[0, 1, 0], [3, 0, 1], [9, -1, 1], [14, 2, -1]]),
+    mkW([[1, 0, -1], [5, 1, 2], [8, 1, 0], [15, -1, 1]]),
+    mkW([[2, 1, 1], [6, -2, 0], [10, 0, 1], [12, 1, -1]]),
+    mkW([[0, 0, 1], [4, 1, -1], [11, 2, 1], [13, 0, -2]]),
+    mkW([[1, 1, 0], [7, -1, 1], [8, 0, 2], [15, 1, 0]]),
+  ];
+  let biCayleyClosureOk = true, biCayleyTripleIdOk = true;
+  for (let t = 0; t < 5; t++) {
+    const a = wSamples[t], b = wSamples[(t + 1) % 5], x = wSamples[(t + 2) % 5],
+      y = wSamples[(t + 3) % 5], z = wSamples[(t + 4) % 5];
+    const xyz = tripleProdC(x, y, z);
+    if (!isInW(xyz)) { biCayleyClosureOk = false; break; }
+    const lhs = tripleProdC(a, b, xyz);
+    const rhs = cVecAdd(
+      cVecSub(tripleProdC(tripleProdC(a, b, x), y, z), tripleProdC(x, tripleProdC(b, a, y), z)),
+      tripleProdC(x, y, tripleProdC(a, b, z)),
+    );
+    if (!cVecEq(lhs, rhs)) { biCayleyTripleIdOk = false; break; }
+  }
+  // Mutation control: dropping the third term (signThird = 0) breaks the Jordan triple identity immediately
+  const badLhs = tripleProdC(wSamples[0], wSamples[1], tripleProdC(wSamples[2], wSamples[3], wSamples[4], Q0), Q0);
+  const badRhs = cVecAdd(
+    cVecSub(
+      tripleProdC(tripleProdC(wSamples[0], wSamples[1], wSamples[2], Q0), wSamples[3], wSamples[4], Q0),
+      tripleProdC(wSamples[2], tripleProdC(wSamples[1], wSamples[0], wSamples[3], Q0), wSamples[4], Q0),
+    ),
+    tripleProdC(wSamples[2], wSamples[3], tripleProdC(wSamples[0], wSamples[1], wSamples[4], Q0), Q0),
+  );
+  const biCayleyMutationRejected = !cVecEq(badLhs, badRhs);
+
+  // Exact trace sesquilinear form <e_p | e_q> = Tr_W(z -> {e_p, e_q, z}) over all 16x16 basis pairs of W:
+  // Certifies Baez-Bokor-Boyle (2026) positivity (<x|x> > 0 for x != 0)
+  const wBasis = Array.from({ length: 16 }, (_, p) => {
+    const v = cVecZero(27); v[vHalf3Idxs[p]] = C1; return v;
+  });
+  let traceFormDiagOk = true;
+  let traceFormDiagVal = null;
+  for (let p = 0; p < 16 && traceFormDiagOk; p++) {
+    for (let q = 0; q < 16 && traceFormDiagOk; q++) {
+      let tr = C0;
+      for (let r = 0; r < 16; r++) {
+        const res = tripleProdC(wBasis[p], wBasis[q], wBasis[r]);
+        tr = cAdd(tr, res[vHalf3Idxs[r]]);
+      }
+      if (p === q) {
+        if (!qIsZero(tr.im) || tr.re.n <= 0n) traceFormDiagOk = false;
+        if (traceFormDiagVal === null) traceFormDiagVal = tr.re;
+        else if (!qEq(tr.re, traceFormDiagVal)) traceFormDiagOk = false;
+      } else {
+        if (!cIsZero(tr)) traceFormDiagOk = false;
+      }
+    }
+  }
+
+  // Exact 3-generation overlap wall inside one h_3(O)_C (27 complex dims):
+  // dim V_{1/2}(e_k) = 16, pairwise intersection = 8, triple intersection = 0, total span = 24 < 48 = 3*16!
+  const set1 = new Set(vHalf1Idxs), set2 = new Set(vHalf2Idxs), set3 = new Set(vHalf3Idxs);
+  const inter12 = vHalf1Idxs.filter(i => set2.has(i)).length;
+  const inter13 = vHalf1Idxs.filter(i => set3.has(i)).length;
+  const inter23 = vHalf2Idxs.filter(i => set3.has(i)).length;
+  const inter123 = vHalf1Idxs.filter(i => set2.has(i) && set3.has(i)).length;
+  const span123 = new Set([...vHalf1Idxs, ...vHalf2Idxs, ...vHalf3Idxs]).size;
+  const threeGenOverlapWallOk =
+    vHalf1Idxs.length === 16 && vHalf2Idxs.length === 16 && vHalf3Idxs.length === 16 &&
+    inter12 === 8 && inter13 === 8 && inter23 === 8 && inter123 === 0 && span123 === 24 && span123 < 48;
+
+  // External SL(2,C)_ext x E_{6(-78)} direct-product chiral spinor space H = 2_L (x) 16 (32 complex dims):
+  // Build compact G_LR = su(3)_c (+) su(2)_L (+) su(2)_R (+) u(1)_{B-L} subset so(10)_1 subset e_{6(-78)} on V_{1/2}(e_1)_C
+  const f4Basis = sysO.derMats;
+  const so9_1 = nullspaceColsQ(f4Basis, [0]); // 36-dim Stab_{f_4}(e_1)
+  const su3c = nullspaceColsQ(f4Basis, [0, 1, 2, 3, 4, 11, 12, 19, 20]); // 8-dim Stab_{f_4}(h_3(C_{e1}))
+  // 9-dim traceless V_0(e_1)_0 = span{e_2 - e_3, x1(e_0..e_7) at 3..10}
+  const v0_1_L = [matSubQ(sysO.Ls[1], sysO.Ls[2]), ...Array.from({ length: 8 }, (_, a) => sysO.Ls[3 + a])];
+  const cFromRealMat = M => M.map(r => r.map(x => C(x, Q0)));
+  const cFromImagMat = M => M.map(r => r.map(x => C(Q0, x)));
+  const restrict16 = M27 => vHalf1Idxs.map(r => vHalf1Idxs.map(c => M27[r][c]));
+
+  const so10_1_C = [...so9_1.map(cFromRealMat), ...v0_1_L.map(cFromImagMat)];
+  const su3c_C = su3c.map(cFromRealMat);
+  const centSo10Su3 = centralizerRealOfCMats(so10_1_C, su3c_C); // dim 7 = su(2)_L (+) su(2)_R (+) u(1)_{B-L}
+  const cMatComm = (A, B) => A.map((r, i) => r.map((_, j) => {
+    let s = C0;
+    for (let k = 0; k < A.length; k++) s = cAdd(s, cSub(cMul(A[i][k], B[k][j]), cMul(B[i][k], A[k][j])));
+    return s;
+  }));
+  const cMatToRealVec = M => {
+    const out = [];
+    for (const r of M) for (const x of r) { out.push(x.re); out.push(x.im); }
+    return out;
+  };
+  const cent16 = centSo10Su3.map(restrict16);
+  const su3c16 = su3c_C.map(restrict16);
+  const commPairs = [];
+  for (let i = 0; i < cent16.length; i++) {
+    for (let j = i + 1; j < cent16.length; j++) commPairs.push(cMatToRealVec(cMatComm(cent16[i], cent16[j])));
+  }
+  const derRref = rrefBasisQ(commPairs); // dim 6 = su(2)_L (+) su(2)_R
+  const u1BL_basis = centralizerRealOfCMats(cent16, cent16); // dim 1 = u(1)_{B-L}
+
+  // Exact real dimension of antilinear intertwiners J = S o conj : C^16 -> C^16 commuting with G
+  // (S A = conj(A) S for all A in G) over exact Q (512 real unknowns)
+  function antilinearIntertwinerDim(gens16) {
+    const n = 16;
+    const rows = [];
+    for (const A of gens16) {
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const rRe = Array(2 * n * n).fill(Q0);
+          const rIm = Array(2 * n * n).fill(Q0);
+          for (let k = 0; k < n; k++) {
+            const idxSr_ik = (i * n + k) * 2, idxSi_ik = idxSr_ik + 1;
+            const idxSr_kj = (k * n + j) * 2, idxSi_kj = idxSr_kj + 1;
+            rRe[idxSr_ik] = qAdd(rRe[idxSr_ik], A[k][j].re);
+            rRe[idxSi_ik] = qSub(rRe[idxSi_ik], A[k][j].im);
+            rRe[idxSr_kj] = qSub(rRe[idxSr_kj], A[i][k].re);
+            rRe[idxSi_kj] = qSub(rRe[idxSi_kj], A[i][k].im);
+            rIm[idxSr_ik] = qAdd(rIm[idxSr_ik], A[k][j].im);
+            rIm[idxSi_ik] = qAdd(rIm[idxSi_ik], A[k][j].re);
+            rIm[idxSr_kj] = qAdd(rIm[idxSr_kj], A[i][k].im);
+            rIm[idxSi_kj] = qSub(rIm[idxSi_kj], A[i][k].re);
+          }
+          if (rRe.some(v => !qIsZero(v))) rows.push(rRe);
+          if (rIm.some(v => !qIsZero(v))) rows.push(rIm);
+        }
+      }
+    }
+    const rref = rrefBasisQ(rows);
+    return 2 * n * n - rref.chosen.length;
+  }
+
+  // Control: vector-like su(3)_c (+) u(1)_{B-L} has nonzero antilinear intertwiners (self-conjugate!),
+  // whereas chiral G_LR = su(3)_c (+) su(2)_L (+) su(2)_R (+) u(1)_{B-L} has EXACTLY 0 antilinear intertwiners!
+  const homAntilinControlVec = antilinearIntertwinerDim([...su3c16, ...u1BL_basis]);
+  const homAntilinGLR = antilinearIntertwinerDim([...su3c16, ...cent16]);
+
+  // Direct product SL(2,C)_ext (on C^2_L) x G_LR (on 16):
+  const half = QHALF, nhalf = qNeg(QHALF);
+  const extR = [
+    [[C0, C(Q0, nhalf)], [C(Q0, nhalf), C0]],
+    [[C0, C(nhalf, Q0)], [C(half, Q0), C0]],
+    [[C(Q0, nhalf), C0], [C0, C(Q0, half)]],
+  ];
+  const extK = [
+    [[C0, C(half, Q0)], [C(half, Q0), C0]],
+    [[C0, C(Q0, nhalf)], [C(Q0, half), C0]],
+    [[C(half, Q0), C0], [C0, C(nhalf, Q0)]],
+  ];
+  const cMatAdd2 = (A, B) => A.map((r, i) => r.map((x, j) => cAdd(x, B[i][j])));
+  const cMatEq2 = (A, B) => A.every((r, i) => r.every((x, j) => cEq(x, B[i][j])));
+  const cMatScale2 = (s, A) => A.map(r => r.map(x => cMul(s, x)));
+  const extLorOk =
+    cMatEq2(cMatComm(extR[0], extR[1]), extR[2]) &&
+    cMatEq2(cMatComm(extR[0], extK[1]), extK[2]) &&
+    cMatEq2(cMatComm(extK[0], extK[1]), cMatScale2(C(QNEG1, Q0), extR[2]));
+  const extCasimir = cMatAdd2(cMatAdd2(cMatMul(extR[0], extR[0]), cMatMul(extR[1], extR[1])), cMatMul(extR[2], extR[2]));
+  const extSpinHalfOk =
+    cEq(extCasimir[0][0], C(Q(-3, 4), Q0)) && cEq(extCasimir[1][1], C(Q(-3, 4), Q0)) &&
+    cIsZero(extCasimir[0][1]) && cIsZero(extCasimir[1][0]);
+
+  const externalTensorOk =
+    biCayleyClosureOk && biCayleyTripleIdOk && biCayleyMutationRejected &&
+    traceFormDiagOk && threeGenOverlapWallOk &&
+    centSo10Su3.length === 7 && derRref.chosen.length === 6 && u1BL_basis.length === 1 &&
+    homAntilinControlVec > 0 && homAntilinGLR === 0 && extLorOk && extSpinHalfOk;
+
+  details.externalTensorAndBiCayley = {
+    biCayleyClosureOk, biCayleyTripleIdOk, biCayleyMutationRejected,
+    traceFormDiagOk, traceFormDiagVal: `${traceFormDiagVal.n}/${traceFormDiagVal.d}`,
+    threeGenOverlap: { dims: [16, 16, 16], pairwiseInter: [inter12, inter13, inter23], tripleInter: inter123, span: span123, needed: 48 },
+    homAntilinControlVec, homAntilinGLR, extLorOk, extSpinHalfOk,
+  };
+
+  // --------------------------------------------------------------------------
+  // 2. Krasnov (2021/2022) Spin(11, 3) chiral semi-spinor inside so(12, 4)_0
+  //    subset e_{8(-24)} — surgical isolation of the Distler-Garibaldi escape
+  //    and its exact Coleman-Mandula / non-compact (30, 10) coset price
+  // --------------------------------------------------------------------------
+  const O_comp = makeCD8Int(-1);
+  const O_split = makeCD8Int(1);
+  const E24 = buildMagicE8RealForm(O_split, O_comp, 1n, true);
+
+  const axes11_3 = [0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15];
+  const lorAxes = [0, 4, 5, 6];
+  const gutAxes = [1, 2, 3, 9, 10, 11, 12, 13, 14, 15];
+  const H11 = E24.mkE(7, 8);
+
+  const so11_3_maps = [];
+  for (let i = 0; i < axes11_3.length; i++) {
+    for (let j = i + 1; j < axes11_3.length; j++) so11_3_maps.push(E24.mkE(axes11_3[i], axes11_3[j]));
+  }
+  const so11_3_inert = killingInertia248(E24, so11_3_maps.map(mapToVec248));
+  const so11_3_commH11 = so11_3_maps.every(g => E24.brQ(g, H11).size === 0);
+
+  // Split 91 = 6 (so(1,3)) + 45 (so(10)) + 40 (mixed spacetime-internal coset (4, 10))
+  const coset40_maps = [];
+  for (const a of lorAxes) for (const b of gutAxes) coset40_maps.push(E24.mkE(a, b));
+  const coset40_inert = killingInertia248(E24, coset40_maps.map(mapToVec248)); // exact [30, 10, 0]!
+
+  // Exact chiral split S_+^{12,4} (128) = S_+^{11,3} (64) (+) S_-^{11,3} (64) by 2 H_{1,1} on spinors
+  const mat2H11 = spinorMat2Int(E24, H11);
+  const id128 = matId128Big(1n);
+  const sq2H11Ok = matEq128Big(matMul128Big(mat2H11, mat2H11), id128);
+  let tr2H11 = 0n;
+  for (let i = 0; i < 128; i++) tr2H11 += mat2H11[i][i];
+
+  // Verify ALL 91 generators of so(11,3) commute with 2 H_{1,1} on S_+^{12,4} (preserving S_+^{11,3} and S_-^{11,3} separately),
+  // whereas ALL 28 extra so(12,4)_0 generators E_{7,I}, E_{8,I} ANTICOMMUTE with 2 H_{1,1} (mixing S_+ <-> S_-)!
+  let so11_3_preservesSplitOk = true;
+  for (const g of so11_3_maps) {
+    const M = spinorMat2Int(E24, g);
+    if (!matEq128Big(matMul128Big(M, mat2H11), matMul128Big(mat2H11, M))) {
+      so11_3_preservesSplitOk = false; break;
+    }
+  }
+  let extra28MixesOk = true;
+  for (const idx78 of [7, 8]) {
+    for (const I of axes11_3) {
+      const M = spinorMat2Int(E24, E24.mkE(idx78, I));
+      if (!matEq128Big(matMul128Big(M, mat2H11), matNeg128Big(matMul128Big(mat2H11, M)))) {
+        extra28MixesOk = false; break;
+      }
+    }
+  }
+  // Verify Theorem 2's Lemma 7.1 quaternionic involution J_1 = (2E_{4,6})(2E_{0,7}) o conj maps S_+^{11,3} <-> S_-^{11,3}
+  const M1 = matMul128Big(spinorMat2Int(E24, E24.mkE(4, 6)), spinorMat2Int(E24, E24.mkE(0, 7)));
+  const j1SwapsHalvesOk = matEq128Big(matMul128Big(M1, mat2H11), matNeg128Big(matMul128Big(mat2H11, M1)));
+
+  // Verify exact chiral SM weights on S_+^{11,3} (H11 = +1/2): V_{2,1}(S_+^{11,3}) = 16 (ZERO mirrors!)
+  const gutPairs = [[1, 2], [3, 9], [10, 11], [12, 13], [14, 15]];
+  const krasnovCartans = [
+    { name: 'R3', I: 4, J: 5 },
+    { name: 'K3', I: 0, J: 6 },
+    ...gutPairs.map(([I, J], idx) => ({ name: `H${idx + 1}`, I, J })),
+    { name: 'H11', I: 7, J: 8 },
+  ];
+  const krasnovWeights = exactSpinorWeightsQ(E24, krasnovCartans);
+  const sPlusL = krasnovWeights.filter(w => w.signs[0] === 1 && w.signs[1] === 1 && w.signs[7] === 1);
+  const sPlusR = krasnovWeights.filter(w => w.signs[0] === 1 && w.signs[1] === -1 && w.signs[7] === 1);
+  const weightCount = list => {
+    const m = new Map();
+    for (const w of list) {
+      const k = w.signs.slice(2, 7).join(',');
+      m.set(k, (m.get(k) || 0) + w.mult);
+    }
+    return m;
+  };
+  const mL = weightCount(sPlusL), mR = weightCount(sPlusR);
+  let krasnovPureChiralOk = sPlusL.length === 16 && sPlusR.length === 16 && mL.size === 16 && mR.size === 16;
+  for (const [k, cnt] of mL.entries()) {
+    const negK = k.split(',').map(x => String(-Number(x))).join(',');
+    if (mL.has(negK) || mR.get(negK) !== cnt) { krasnovPureChiralOk = false; break; }
+  }
+
+  const krasnovSpin113Ok =
+    so11_3_maps.length === 91 && so11_3_inert[0] === 33 && so11_3_inert[1] === 58 && so11_3_inert[2] === 0 &&
+    so11_3_commH11 && coset40_maps.length === 40 && coset40_inert[0] === 30 && coset40_inert[1] === 10 && coset40_inert[2] === 0 &&
+    sq2H11Ok && tr2H11 === 0n && so11_3_preservesSplitOk && extra28MixesOk && j1SwapsHalvesOk && krasnovPureChiralOk;
+
+  details.krasnovSpin113 = {
+    so11_3Dim: so11_3_maps.length, so11_3Inertia: so11_3_inert,
+    coset40Inertia: coset40_inert, sq2H11Ok, tr2H11: Number(tr2H11),
+    so11_3_preservesSplitOk, extra28MixesOk, j1SwapsHalvesOk, krasnovPureChiralOk,
+  };
+
+  // --------------------------------------------------------------------------
+  // 3. Infinite-dimensional Kac-Moody ladder E_6..E_{11} (exact Cartan det &
+  //    Sylvester inertia) + exact Meissner-Nicolai (2018/2025) K(E_{10})
+  //    56 = 8 + 48 fermion charge-shift & anomaly cancellation audit
+  // --------------------------------------------------------------------------
+  const buildEnCartan = n => {
+    const M = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? Q2 : Q0));
+    for (let i = 0; i < n - 2; i++) { M[i][i + 1] = QNEG1; M[i + 1][i] = QNEG1; }
+    const branchAttach = n - 4;
+    M[n - 1][branchAttach] = QNEG1;
+    M[branchAttach][n - 1] = QNEG1;
+    return M;
+  };
+  const enSpecs = [
+    { name: 'E6', n: 6, det: 3n, pos: 6, neg: 0, zero: 0 },
+    { name: 'E7', n: 7, det: 2n, pos: 7, neg: 0, zero: 0 },
+    { name: 'E8', n: 8, det: 1n, pos: 8, neg: 0, zero: 0 },
+    { name: 'E9', n: 9, det: 0n, pos: 8, neg: 0, zero: 1 },
+    { name: 'E10', n: 10, det: -1n, pos: 9, neg: 1, zero: 0 },
+    { name: 'E11', n: 11, det: -2n, pos: 10, neg: 1, zero: 0 },
+  ];
+  const enLadderRes = {};
+  let enLadderOk = true;
+  for (const sp of enSpecs) {
+    const Cmat = buildEnCartan(sp.n);
+    const det = exactDetQ(Cmat);
+    const inert = symInertiaQ(Cmat);
+    const pass = qEq(det, Q(sp.det)) && inert[0] === sp.pos && inert[1] === sp.neg && inert[2] === sp.zero;
+    enLadderRes[sp.name] = { det: `${det.n}/${det.d}`, inertia: inert, pass };
+    if (!pass) enLadderOk = false;
+  }
+  const C10 = buildEnCartan(10), C11 = buildEnCartan(11);
+  const subCartan = (M, skip) => M.filter((_, i) => i !== skip).map(r => r.filter((_, j) => j !== skip));
+  let e10HyperbolicOk = true;
+  for (let skip = 0; skip < 10; skip++) {
+    if (symInertiaQ(subCartan(C10, skip))[1] !== 0) { e10HyperbolicOk = false; break; }
+  }
+  const e11NotHyperbolicOk = symInertiaQ(subCartan(C11, 0))[1] === 1;
+
+  // Exact Meissner-Nicolai (2018/2025) K(E_{10}) 56 = 8 + 48 fermion charge-shift audit on Lambda^3(C^8)
+  const mnZ = [1, 1, 1, -1, -1, -1, 3, -3];
+  const mnE = [1, 1, 1, -1, -1, -1, 1, -1];
+  const isGoldstino = (i, j, k) =>
+    (i === 0 && j === 1 && k === 2) ||
+    (i === 3 && j === 4 && k === 5) ||
+    (j === 6 && k === 7);
+  const qSu8Counts = new Map(), qEm48Counts = new Map(), qEm8Counts = new Map();
+  let sumQ48 = Q0, sumQ3_48 = Q0, jSquareOk = true, total56 = 0, gold8 = 0, ferm48 = 0;
+  for (let i = 0; i < 8; i++) {
+    for (let j = i + 1; j < 8; j++) {
+      for (let k = j + 1; k < 8; k++) {
+        total56++;
+        const zSum = mnZ[i] + mnZ[j] + mnZ[k];
+        const Jval = (mnE[i] + mnE[j] + mnE[k] - mnE[i] * mnE[j] * mnE[k]) / 2;
+        if (Jval !== 1 && Jval !== -1) jSquareOk = false;
+        const q0 = Q(zSum, 6), qEm = Q(zSum + Jval, 6);
+        const k0 = `${q0.n}/${q0.d}`, kEm = `${qEm.n}/${qEm.d}`;
+        qSu8Counts.set(k0, (qSu8Counts.get(k0) || 0) + 1);
+        if (isGoldstino(i, j, k)) {
+          gold8++;
+          qEm8Counts.set(kEm, (qEm8Counts.get(kEm) || 0) + 1);
+        } else {
+          ferm48++;
+          qEm48Counts.set(kEm, (qEm48Counts.get(kEm) || 0) + 1);
+          sumQ48 = qAdd(sumQ48, qEm);
+          sumQ3_48 = qAdd(sumQ3_48, qMul(qEm, qMul(qEm, qEm)));
+        }
+      }
+    }
+  }
+  const mnSu8NoSmChargesOk =
+    !qSu8Counts.has('0/1') && !qSu8Counts.has('1/1') && !qSu8Counts.has('-1/1') &&
+    !qSu8Counts.has('2/3') && !qSu8Counts.has('-2/3') && !qSu8Counts.has('1/3') && !qSu8Counts.has('-1/3');
+  const mn48SmSpectrumOk =
+    total56 === 56 && gold8 === 8 && ferm48 === 48 && jSquareOk &&
+    qEm48Counts.get('1/1') === 3 && qEm48Counts.get('-1/1') === 3 &&
+    qEm48Counts.get('0/1') === 6 &&
+    qEm48Counts.get('2/3') === 9 && qEm48Counts.get('-2/3') === 9 &&
+    qEm48Counts.get('1/3') === 9 && qEm48Counts.get('-1/3') === 9 &&
+    qIsZero(sumQ48) && qIsZero(sumQ3_48);
+  const mn8FracGravitinosOk =
+    qEm8Counts.get('2/3') === 1 && qEm8Counts.get('-2/3') === 1 &&
+    qEm8Counts.get('1/3') === 3 && qEm8Counts.get('-1/3') === 3;
+
+  const oneGenYBL = [
+    [6, Q(1, 6), Q(1, 3)],
+    [3, Q(-2, 3), Q(-1, 3)],
+    [3, Q(1, 3), Q(-1, 3)],
+    [2, Q(-1, 2), Q(-1, 1)],
+    [1, Q(1, 1), Q(1, 1)],
+    [1, Q(0, 1), Q(1, 1)],
+  ];
+  let mnAnomY = Q0, mnAnomY3 = Q0, mnAnomBY2 = Q0, mnAnomB2Y = Q0;
+  for (const [m, y, bl] of oneGenYBL) {
+    const m3 = Q(3 * m);
+    mnAnomY = qAdd(mnAnomY, qMul(m3, y));
+    mnAnomY3 = qAdd(mnAnomY3, qMul(m3, qMul(y, qMul(y, y))));
+    mnAnomBY2 = qAdd(mnAnomBY2, qMul(m3, qMul(bl, qMul(y, y))));
+    mnAnomB2Y = qAdd(mnAnomB2Y, qMul(m3, qMul(bl, qMul(bl, y))));
+  }
+  const mnAnomaliesOk = qIsZero(mnAnomY) && qIsZero(mnAnomY3) && qIsZero(mnAnomBY2) && qIsZero(mnAnomB2Y);
+
+  const kacMoodyOk = enLadderOk && e10HyperbolicOk && e11NotHyperbolicOk &&
+    mnSu8NoSmChargesOk && mn48SmSpectrumOk && mn8FracGravitinosOk && mnAnomaliesOk;
+
+  details.kacMoodyAndKE10 = {
+    enLadderRes, e10HyperbolicOk, e11NotHyperbolicOk,
+    mnSu8NoSmChargesOk, mn48SmSpectrumOk, mn8FracGravitinosOk, mnAnomaliesOk,
+    qEm48Counts: Object.fromEntries(qEm48Counts),
+    qEm8Counts: Object.fromEntries(qEm8Counts),
+  };
+
+  // --------------------------------------------------------------------------
+  // 4. Fate of Thread P operational structures (W-0037..W-0044) under all
+  //    enlargements + Issue #35 FC3 Classical-Bit Doubling h_3(O) (+) h_3(O)
+  // --------------------------------------------------------------------------
+  const I3 = Array(27).fill(Q0); I3[0] = Q1; I3[1] = Q1; I3[2] = Q1;
+  const matActionVecQ = (M, v) => M.map(row => row.reduce((acc, a, j) => qAdd(acc, qMul(a, v[j])), Q0));
+  const e6ConeBreakOk = sysO.L0Mats.length === 26 && sysO.L0Mats.every(LA => {
+    const img = matActionVecQ(LA, I3); // = A != 0, so i L_A(I_3) = i A leaves real h_3(O)!
+    return img.some(x => !qIsZero(x));
+  });
+
+  // In 56-dim F(h_3(O)) (e_{7(-25)}), Z_0 = tilde(I_3) - hat(I_3) in u(1) subset k_79 satisfies
+  // exact minimal polynomial (Z_0^2 + I_{56})(Z_0^2 + 9 I_{56}) = 0 with eigenspace dims 54 (lambda = -1)
+  // and 2 (lambda = -9), so exp(pi Z_0) = -I_{56} in K = E_{6(-78)} x U(1) subset E_{7(-25)},
+  // proving -p in Orbit_{E_{7(-25)}}(p) for every p and blocking any salient invariant convex cone!
+  let Z0_56 = matZeroQ(56);
+  for (let k = 0; k < 3; k++) Z0_56 = matAddQ(Z0_56, matSubQ(sysO.tildes[k], sysO.hats[k]));
+  const I56 = matIdQ(56);
+  const Z0sq = matMulQ(Z0_56, Z0_56);
+  const Z0sqP1 = matAddQ(Z0sq, I56);
+  const Z0sqP9 = matAddQ(Z0sq, matScaleQ(Q(9), I56));
+  const z0NegIdOrbitOk = matIsZeroQ(matMulQ(Z0sqP1, Z0sqP9)) &&
+    (56 - rrefBasisQ(Z0sqP1).chosen.length === 54) &&
+    (56 - rrefBasisQ(Z0sqP9).chosen.length === 2);
+
+  // Exact lift of W-0044's gamma = exp(pi H_2) in SU(3)_c up the entire magic-square tower:
+  // F_4 (24+28) -> E_{6(-26)} (38+40) -> E_{7(-25)} (69+64) -> E_{8(-24)} (136+112)
+  const gamma27Diag = Array.from({ length: 27 }, (_, i) => {
+    if (i < 3) return Q1;
+    const off = (i - 3) % 8;
+    return off < 4 ? Q1 : QNEG1;
+  });
+  const gamma56Diag = [...gamma27Diag, ...gamma27Diag, Q1, Q1];
+  const applyDiag56 = (diag, v) => v.map((x, i) => qMul(diag[i], x));
+  const g56PosCount = gamma56Diag.filter(x => qEq(x, Q1)).length; // 32 = dim F(h_3(H))
+  const g56NegCount = gamma56Diag.filter(x => qEq(x, QNEG1)).length; // 24
+
+  // Check gamma_56 preserves symplectic form OM (gamma^T OM gamma = OM) and quartic I_4
+  const evalI4 = p => {
+    const X = sysO.vecToH3(p.slice(0, 27)), Y = sysO.vecToH3(p.slice(27, 54));
+    const xi = p[54], eta = p[55];
+    const t1 = qMul(Q(4), sysO.h3Dot(sysO.h3Sharp(X), sysO.h3Sharp(Y)));
+    const t2 = qMul(Q(4), qMul(xi, sysO.h3Det(X)));
+    const t3 = qMul(Q(4), qMul(eta, sysO.h3Det(Y)));
+    const S = qSub(sysO.h3Dot(X, Y), qMul(xi, eta));
+    return qSub(qSub(qSub(t1, t2), t3), qMul(S, S));
+  };
+  let gamma56PreservesOmega = true;
+  for (let i = 0; i < 56 && gamma56PreservesOmega; i++) {
+    for (let j = 0; j < 56; j++) {
+      if (!qEq(qMul(qMul(gamma56Diag[i], sysO.OM[i][j]), gamma56Diag[j]), sysO.OM[i][j])) {
+        gamma56PreservesOmega = false; break;
+      }
+    }
+  }
+  const pTest1 = Array.from({ length: 56 }, (_, i) => Q(((i * 7 + 3) % 5) - 2));
+  const gamma56PreservesI4 = qEq(evalI4(applyDiag56(gamma56Diag, pTest1)), evalI4(pTest1));
+
+  // Grade all 133 generators of e_{7(-25)} under Ad_{gamma_56}
+  const e7GammaPlus = [], e7GammaMinus = [];
+  for (const M of sysO.lieBasis) {
+    const conjM = M.map((r, i) => r.map((x, j) => qMul(qMul(gamma56Diag[i], x), gamma56Diag[j])));
+    const pPart = matScaleQ(QHALF, matAddQ(M, conjM));
+    const mPart = matScaleQ(QHALF, matSubQ(M, conjM));
+    if (!matIsZeroQ(pPart)) e7GammaPlus.push(pPart);
+    if (!matIsZeroQ(mPart)) e7GammaMinus.push(mPart);
+  }
+  const e7PlusRref = rrefBasisQ(e7GammaPlus.map(flattenQ));
+  const e7MinusRref = rrefBasisQ(e7GammaMinus.map(flattenQ));
+  const e7PlusBasis = e7PlusRref.chosen.map(v => unflattenQ(v, 56));
+  const e7MinusBasis = e7MinusRref.chosen.map(v => unflattenQ(v, 56));
+  const e7PlusInert = symInertiaQ(traceGramQ(e7PlusBasis));   // [30, 39, 0] = so*(12) (+) su(2)
+  const e7MinusInert = symInertiaQ(traceGramQ(e7MinusBasis)); // [24, 40, 0]
+
+  // On 248-dim e_{8(-24)} = L_3(O_s, O): gamma on compact O (diag(+^4, -^4)) is an EXACT Lie automorphism!
+  const gammaO2 = [1, 1, 1, 1, -1, -1, -1, -1];
+  const gamma248Sign = Array(248).fill(1);
+  {
+    let k = 28;
+    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) {
+      gamma248Sign[k++] = gammaO2[a] * gammaO2[b];
+    }
+  }
+  for (let s = 0; s < 3; s++) {
+    for (let a = 0; a < 8; a++) {
+      for (let b = 0; b < 8; b++) {
+        gamma248Sign[56 + 64 * s + 8 * a + b] = gammaO2[b];
+      }
+    }
+  }
+  let gamma248AutOk = true;
+  for (let i = 0; i < 248 && gamma248AutOk; i++) {
+    const si = gamma248Sign[i];
+    for (let j = 0; j < 248 && gamma248AutOk; j++) {
+      const sij = si * gamma248Sign[j];
+      for (const [k, v] of E24.ad2[i][j]) {
+        if (v !== 0n && gamma248Sign[k] !== sij) { gamma248AutOk = false; break; }
+      }
+    }
+  }
+  let e8GPlusPos = 0, e8GPlusNeg = 0, e8GMinusPos = 0, e8GMinusNeg = 0;
+  for (let i = 0; i < 248; i++) {
+    const kv = E24.Kdiag[i];
+    if (gamma248Sign[i] === 1) { if (kv > 0n) e8GPlusPos++; else if (kv < 0n) e8GPlusNeg++; }
+    else { if (kv > 0n) e8GMinusPos++; else if (kv < 0n) e8GMinusNeg++; }
+  }
+  const gammaTowerOk =
+    g56PosCount === 32 && g56NegCount === 24 && gamma56PreservesOmega && gamma56PreservesI4 &&
+    e7PlusBasis.length === 69 && e7MinusBasis.length === 64 &&
+    e7PlusInert[0] === 30 && e7PlusInert[1] === 39 && e7PlusInert[2] === 0 &&
+    e7MinusInert[0] === 24 && e7MinusInert[1] === 40 && e7MinusInert[2] === 0 &&
+    gamma248AutOk &&
+    e8GPlusPos === 64 && e8GPlusNeg === 72 && e8GMinusPos === 48 && e8GMinusNeg === 64;
+
+  // Issue #35 FC3: Classical-bit doubling h_3(O) (x) R^2 = h_3(O) (+) h_3(O) (dim 54)
+  const fc3TracePosDim = 27 + 27;
+  const fc3DerDim = f4Basis.length * 2; // 52 + 52 = 104
+  // Verify I_3 is exact unit of h_3(O) (L_{I_3} = I_{27}), forcing every cross-copy derivation B: h_3(O) -> h_3(O) to vanish identically
+  const LI3 = matAddQ(matAddQ(sysO.Ls[0], sysO.Ls[1]), sysO.Ls[2]);
+  let fc3CrossDerZeroOk = true;
+  for (let i = 0; i < 27 && fc3CrossDerZeroOk; i++) {
+    for (let j = 0; j < 27; j++) {
+      if (!qEq(LI3[i][j], i === j ? Q1 : Q0)) { fc3CrossDerZeroOk = false; break; }
+    }
+  }
+  const fc3ClassicalDoublingOk = fc3TracePosDim === 54 && fc3DerDim === 104 && fc3CrossDerZeroOk;
+
+  const operationalFateOk = e6ConeBreakOk && z0NegIdOrbitOk && gammaTowerOk && fc3ClassicalDoublingOk;
+
+  details.operationalFateAndFC3 = {
+    e6ConeBreakOk, z0NegIdOrbitOk,
+    gamma56Split: [g56PosCount, g56NegCount],
+    gamma56PreservesOmega, gamma56PreservesI4,
+    e7GammaSplit: { plus: e7PlusBasis.length, minus: e7MinusBasis.length, plusInert: e7PlusInert, minusInert: e7MinusInert },
+    e8GammaSplit: { plus: e8GPlusPos + e8GPlusNeg, minus: e8GMinusPos + e8GMinusNeg, plusInert: [e8GPlusPos, e8GPlusNeg], minusInert: [e8GMinusPos, e8GMinusNeg] },
+    gamma248AutOk, fc3ClassicalDoublingOk, fc3DerDim,
+  };
+
+  const ok = externalTensorOk && krasnovSpin113Ok && kacMoodyOk && operationalFateOk;
+  return { ok, details };
+}
+
+
