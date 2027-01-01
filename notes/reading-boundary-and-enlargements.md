@@ -428,8 +428,46 @@ Theorem 3 completes the structural map of all routes above one real \(\mathfrak{
 
 ---
 
-## 5. Handoff to Theorem 4 (`W-0045` consolidation)
+## 5. Theorem 4 Plan (queued on this branch before merge)
 
-With Theorems 1–3 complete, machine-verified over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\), and independently verified by a two-leg blind red-leg audit (all findings resolved), the remaining deliverable on [Issue #35](https://github.com/dm0-tech/pistol/issues/35) is **Theorem 4**:
-1. Promote the consolidated Track 4B results into `wiki/entries/W-0045.md` and sync `OPEN-PROBLEMS.md` (`OP-24` / Reading 1–2 boundary resolution) and `wiki/INDEX.md`, ready to open and merge the Track 4B PR.
+With Theorems 1–3 complete, machine-verified over exact \(\mathbb{Q}\) and \(\mathbb{Q}[i]\), and audited by an independent two-leg blind red-leg review (`3db7177`, all 1 Critical, 5 Major, and 6 Minor findings resolved; `0` core mathematical failures), **Theorem 4** will consolidate Track 4B and promote `W-0045` on this PR ([Issue #35](https://github.com/dm0-tech/pistol/issues/35)):
+
+1. **Theorem 4 cross-track consolidation & universal-property table (`examples/src/reading-boundary-enlargements.mjs` & `examples/run.mjs` under `[W-0045]`):**
+   - Assemble an exact-rational consolidation check (`checkTrack4bConsolidation()`) unifying Theorems 1–3 with `W-0040`–`W-0044`:
+     - Cross-check the complete non-compact split-second-factor magic-square row \(M(\mathbb{O}, \mathbb{A}_s)\) (`F_4 -> E_{6(-26)} -> E_{7(-25)} -> E_{8(-24)}`) against all three standing false controls: **FC1** (split \(\mathfrak{e}_{7(7)}\) and \(\mathfrak{e}_{8(8)}\), compact \(\mathfrak{e}_{8(-248)}\)), **FC2** (reduced Freudenthal ladder \(\mathcal{F}(\mathfrak{h}_3(\mathbb{K}))\) for \(\mathbb{K} = \mathbb{R}, \mathbb{C}, \mathbb{H}, \mathbb{O}\)), and **FC3** (genuine `54`-dim classical-bit doubling \(\mathfrak{h}_3(\mathbb{O}) \oplus \mathfrak{h}_3(\mathbb{O})\)).
+     - Machine-verify the unified `W-0042` / `W-0043` / `W-0044` / `W-0045` invariance ledger for \(\gamma = \exp(\pi H_2) \in \mathrm{SU}(3)_c\) across all four rungs (`sp(3)+su(2)`, `su*(6)+su(2)`, `so*(12)+su(2)`, `e_{7(-5)}+su(2)`) alongside the exact cone-positivity cutoff (`h_3(O)^+` and `FC3` only).
+     - Lock the five-way Reading 1 / Reading 2 trade-off ledger (`h_3(O)`/`FC3` vs. external `SL(2,C)_ext x E_{6(-78)}` / bi-Cayley `W` vs. Krasnov `Spin(11,3)` vs. real `E_{8(-24)}` vs. infinite-dimensional `K(E_{10})`) into a single machine-checked summary invariant.
+2. **Red-leg review ledger (`reviews/reading-boundary-enlargements-red-leg.md`):**
+   - Record the completed two-leg authorship-blind audit of Theorems 1–3 (Leg A + Leg B findings, root causes, and exact `3db7177` repairs), followed by a targeted blind red-leg pass over the Theorem 4 consolidation and wiki artifacts.
+3. **Wiki promotion & cross-repository sync:**
+   - Author and promote `wiki/entries/w-0045-reading-boundary-and-enlargements.md` (`draft` \(\to\) `checked`).
+   - Update `OPEN-PROBLEMS.md` (syncing Track 4B verdicts into `OP-24`, `OP-12`, and `OP-17` and recording the open post-Track-4B decision boundary), `wiki/INDEX.md`, `wiki/log.md`, `wiki/transcripts/`, and `epics/epic-4-rosetta-table.md`.
+   - Re-run full CI (`node examples/run.mjs core && node examples/run.mjs exploratory && node wiki/lint.mjs && node wiki/lint-test.mjs`) before merge.
+
+---
+
+## References
+
+- J. C. Baez, E. Bokor, L. Boyle (2026), "Bi-Cayley Jordan triples and one generation of Standard Model fermions", [arXiv:2607.10833](https://arxiv.org/html/2607.10833v1).
+- L. Borsten, M. J. Duff, S. Ferrara, A. Marrani, W. Rubens (2011), "Small orbits", Phys. Rev. D 85, 086002, [arXiv:1108.0908](https://arxiv.org/pdf/1108.0908).
+- L. Boyle (2020 / 2026), "The Standard Model, the exceptional Jordan algebra, and triality", J. Math. Phys. 67, 071701, [arXiv:2006.16265](https://arxiv.org/html/2006.16265v2).
+- D. Chester, A. Marrani, M. Rios (2023), "Beyond the Standard Model with six-dimensional spacetime", Particles 6, 144–172, [arXiv:2002.02391](http://export.arxiv.org/pdf/2002.02391).
+- S. Coleman, J. Mandula (1967) / O. Pelc, L. P. Horwitz (1996), "Generalization of the Coleman–Mandula theorem to higher dimension", J. Math. Phys. 38, 139–172, [arXiv:hep-th/9605147](https://arxiv.org/pdf/hep-th/9605147).
+- J. Distler, S. Garibaldi (2010), "There is no 'Theory of Everything' inside \(E_8\)", Commun. Math. Phys. 298, 419–436, [arXiv:0905.2658](https://arxiv.org/html/0905.2658v2).
+- T. Dray, C. A. Manogue, R. A. Wilson (2013), "A symplectic representation of \(E_7\)", Comment. Math. Univ. Carolin. 55, 387–399, [arXiv:1311.0341](https://arxiv.org/pdf/1311.0341v1).
+- N. Furey, M. J. Hughes (2024 / 2025), "Three generations, two unbroken gauge symmetries, and one eight-dimensional algebra", [arXiv:2409.17948](https://arxiv.org/abs/2409.17948).
+- M. Günaydin (2024), "Exceptional symmetries, Jordan algebras, and supergravity", [arXiv:2411.04049](https://arxiv.org/pdf/2411.04049v1).
+- R. Haag, J. T. Łopuszański, M. Sohnius (1975), "All possible generators of supersymmetries of the S-matrix", Nucl. Phys. B 88, 257–274, [nLab summary](https://ncatlab.org/nlab/show/Haag%E2%80%93%C5%81opusza%C5%84ski%E2%80%93Sohnius+theorem).
+- A. Kleinschmidt, H. Nicolai (2015), "Standard model fermions and \(K(E_{10})\)", Phys. Lett. B 747, 251–254, [arXiv:1504.01586](https://arxiv.org/html/1504.01586).
+- K. Krasnov (2021), "\(\mathrm{SO}(9)\) characterization of the Standard Model gauge group", J. Math. Phys. 62, 021703, [arXiv:1912.11282](https://arxiv.org/html/1912.11282v2).
+- K. Krasnov (2021 / 2022), "\(\mathrm{Spin}(11, 3)\), particles and octonions", J. Math. Phys. 63, 031701, [arXiv:2104.01786](https://arxiv.org/html/2104.01786v1).
+- C. A. Manogue, T. Dray, R. A. Wilson (2022), "Octions: An \(E_8\) description of the Standard Model", J. Math. Phys. 63, 081703, [arXiv:2204.05310](https://arxiv.org/html/2204.05310v2).
+- A. Marrani, C.-X. Qiu, S.-Y. D. Shih, A. Tagliaferro, B. Zumino (2013), "Freudenthal gauge theory", JHEP 03 (2013) 132, [arXiv:1208.0013](https://arxiv.org/pdf/1208.0013).
+- A. Marrani (2015), "Freudenthal duality in gravity: from groups of type \(E_7\) to pre-homogeneous spaces", [arXiv:1509.01031](https://arxiv.org/pdf/1509.01031v1).
+- K. A. Meissner, H. Nicolai (2018), "Standard model fermions and infinite-dimensional R-symmetries", Phys. Rev. Lett. 121, 091601, [arXiv:1804.09606](https://arxiv.org/pdf/1804.09606).
+- K. A. Meissner, H. Nicolai (2025), "Standard model fermions and \(K(E_{10})\)", JHEP 08 (2025) 054, [arXiv:2503.13155](https://arxiv.org/html/2503.13155).
+- J. H. Schwarz (2026), "Exceptional structures and chiral fermions", [arXiv:2612.46696](https://arxiv.org/html/2612.46696v1).
+- R. A. Wilson, T. Dray, C. A. Manogue (2023), "An octonionic construction of \(E_8\) and the Lie algebra magic square", Innov. Incidence Geom. 20, 611–634, [arXiv:2204.04996](https://arxiv.org/abs/2204.04996).
+- R. A. Wilson (2024), "Subgroups of Clifford algebras and \(E_8\)", [arXiv:2407.18279](https://arxiv.org/html/2407.18279v3) / [arXiv:2404.18938](https://arxiv.org/pdf/2404.18938).
+- R. A. Wilson (2025), "Real forms of \(D_5 + D_3\) in \(\mathfrak{e}_{8(-24)}\)", [arXiv:2507.16517](https://arxiv.org/html/2507.16517v1).
 
