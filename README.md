@@ -140,6 +140,46 @@ are results. The frozen spec states only what has earned theorem status.
   exact Jordan–Lüders / Jordan–Petz Bayesian inversion across all four
   `𝔥₃(ℝ, ℂ, ℍ, 𝕆)` vs. the non-self-dual square gbit, and `OP-10` GKS
   audited against 4 false-control algebras.
+- [`notes/one-summit-cone-and-updating.md`](notes/one-summit-cone-and-updating.md) —
+  Thread P Track 1 (Dec 13, 2026; W-0040, `OP-11`/`OP-12`/`OP-23`): exact `ℚ`
+  unification of the symmetric possibility cone and Baez–Huerta future
+  lightcone `𝔥₂(𝕂)⁺ ↪ 𝔥₃(𝕂)⁺`, Jordan–Lüders filters as `SO₀`/`Spin₀` boosts,
+  Freudenthal `X^# = 0` as the `d = 3, 4, 6, 10` `3-ψ`'s rule, and exact
+  10-variable polynomial proof mapping Harvey–Lawson's associator directly
+  into Glennie `G₈`.
+- [`notes/mixed-state-branes-and-attractors.md`](notes/mixed-state-branes-and-attractors.md) —
+  Thread P Track 2 (Dec 13, 2026; W-0041, `OP-12`): `det(X) > 0` Sylvester
+  orbits (`F_{4(-52)}` vs. `F_{4(-20)}` vs. split `E_{6(6)}`), non-associative
+  Peirce–Schur complements, 5D `N = 2` magical black-hole attractor whitening,
+  all-orders `𝕂H²` non-BPS flat moduli, and the octonionic Peirce Second Law.
+- [`notes/cayley-dickson-reflection-and-real-forms.md`](notes/cayley-dickson-reflection-and-real-forms.md) —
+  Thread P Track 2B (Dec 13, 2026; W-0042, `OP-12`): exact rational
+  Cayley–Dickson `ℤ₂`-involution `γ` and Weyl–Berger reflection `𝒲` bridging
+  split `E_{6(6)}` and compact `E_{6(-26)}` across their identical `38`-dim
+  quaternionic spine `𝔰𝔲*(6) ⊕ 𝔰𝔲(2)`.
+- [`notes/triality-and-summit-triple.md`](notes/triality-and-summit-triple.md) —
+  Thread P Track 3 (Dec 23, 2026; W-0043, `OP-17`): exact `𝔱𝔯𝔦(𝕂)` ladder
+  `(0, 2, 9, 28)`, unique simple `D₄` triality, three `S₃`-conjugate
+  `Spin(9)_k` / `𝔰𝔬(9, 1)_k` lifts, inner `S₃ ⊂ Int(E₈)` in Barton–Sudbery
+  `𝔏₃(𝕆, 𝕆)`, and four false controls including the rootless Leech lattice
+  `Λ₂₄`.
+- [`notes/classical-interface-and-selection.md`](notes/classical-interface-and-selection.md) —
+  Thread P Track 4A (Dec 30, 2026; W-0044, `OP-21`/`OP-22`/`OP-24`):
+  sharpened BGW axiom audit, refutation of invariant averaging as a selection
+  substitute on `S⁶` and `𝕆P²`, exact `SU(3)_c` / SM Reading 1 & 2 boundary in
+  one real `𝔥₃(𝕆)`, and 9-stabilizer idempotent Jordan conditional expectations
+  `E_G` with generalized Hadamard monotonicity and Jordan–Petz sufficiency.
+- [`notes/glennie-luders-filter-decomposition.md`](notes/glennie-luders-filter-decomposition.md) —
+  sidebar note (Dec 30, 2026): 64-configuration single-qutrit spin-1
+  Lüders–Peirce decomposition of Glennie `G₈` and its `γ`-even associative
+  closure boundary (`W-0044` §5.6).
+- [`notes/reading-boundary-and-enlargements.md`](notes/reading-boundary-and-enlargements.md) —
+  Thread P Track 4B (Jan 1, 2027; W-0045, `OP-24`/`OP-12`/`OP-17`): exact
+  `ℚ`/`ℚ[i]` enlargement boundary across `𝔥₃(𝕆)_ℂ`, `56`-dim `ℱ(𝔥₃(𝕆))`
+  (`𝔢_{7(-25)}`), `248`-dim real `𝔢_{8(-24)}` (Distler–Garibaldi mirror wall),
+  external `SL(2, ℂ)_ext × E_{6(-78)}` / bi-Cayley `W`, Krasnov `Spin(11, 3)`,
+  `K(E₁₀)`, `FC3` doubling, the 4-rung Weyl–Berger tower `F₄..E₈`, and the
+  unified `dim V^{\mathfrak{k}}` salient-cone cutoff.
 - [`AGENTS.md`](AGENTS.md) — the schema layer: standing instructions that
   make any agent a disciplined maintainer of the layers below (read first,
   every session).
@@ -147,9 +187,10 @@ are results. The frozen spec states only what has earned theorem status.
   from the project's dialogues, each carrying provenance (sourced vs
   LLM/human conjecture, with transcript pointers), verification
   (llm-checked through formally-verified), and grade; with
-  [index](wiki/INDEX.md), [log](wiki/log.md), transcript registry, and a
-  deterministic lint (`node wiki/lint.mjs`). The spec never cites the
-  wiki.
+  [index](wiki/INDEX.md), [Rosetta tables](wiki/rosetta.md),
+  [prediction ledger](wiki/ledger.md), [log](wiki/log.md), transcript
+  registry, and a deterministic lint (`node wiki/lint.mjs`). The spec never
+  cites the wiki.
 - [`epics/`](epics/) — gate-A briefs and plans for the standing epics:
   the daily gated-epic loop ([Epic 1](epics/epic-1-daily-gated-epics.md)),
   the knowledge base ([Epic 2](epics/epic-2-knowledge-base.md)), the
