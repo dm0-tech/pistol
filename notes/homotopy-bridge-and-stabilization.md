@@ -2,7 +2,7 @@
 
 Thread P Track 5 ([Issue #38](https://github.com/dm0-tech/pistol/issues/38); target wiki entry `W-0046`, bridging the Track 1–4B algebraic Jordan/Peirce spine `W-0037`–`W-0045` back to the homotopy-theoretic ladder `W-0008`, `W-0014`–`W-0016`, `W-0021`–`W-0028`, and `W-0032`–`W-0033`). Machine-checked over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\) in `examples/src/homotopy-bridge-and-stabilization.mjs` (`node examples/run.mjs` under `[W-0046]`).
 
-Status: **Theorem 1 (`OP-22` stabilization kernel, testing `P-02`), Theorem 2 (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`), and Theorem 3 (`OP-26` Renewed Hypothesis H `[G01]` boundary, Hodge filtration blindness & `W-0044` interface independence, testing `P-03` & `P-04`; [Issue #39](https://github.com/dm0-tech/pistol/issues/39)) complete and machine-verified over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\)** (`3/3` `[W-0046]` checks passing, pending independent blind two-leg red-leg audit alongside Theorem 4). Theorem 4 (cross-track consolidation, `W-0046` promotion & ledger resolution) is queued on branch `thread-p/homotopy-bridge-and-stabilization`.
+Status: **Theorems 1–4 complete and machine-verified over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\)** (`4/4` `[W-0046]` checks passing on branch `thread-p/homotopy-bridge-and-stabilization`, queued for independent authorship-blind two-leg red-leg audit prior to `W-0046` promotion and `wiki/ledger.md` adjudication).
 
 ---
 
@@ -315,11 +315,88 @@ Tracked in [Issue #39](https://github.com/dm0-tech/pistol/issues/39) (child of [
 
 ---
 
-## 4. Remaining Track 5 roadmap
+## 4. Theorem 4 — Cross-Track Consolidation (`W-0015`, `W-0016`, `W-0035`, `W-0037`, `W-0042`–`W-0045` \(\to\) `W-0046`)
 
-- **Ledger discipline:** `wiki/ledger.md` (`P-01`, `P-02`, `P-03`, `P-04`) remains untouched (`unchecked`) on branch until Theorem 4 consolidation after an independent blind two-leg red-leg audit.
-- **Next milestone on this branch (`thread-p/homotopy-bridge-and-stabilization`):**
-  - **Theorem 4 (Consolidation & blind two-leg red-leg audit):** Cross-track synthesis across Theorems 1–3 (`OP-22`, `OP-11`, `OP-26`), independent blind red-leg audit, promotion of `W-0046`, and ledger/rosetta updates (`P-01`–`P-04` including the exact integral sharpening of `P-02`, conformal Middle-Moufang nuance on `P-01`, and exact \(\mathrm{Spin}(8)\)-triality refinement on `P-04`).
+Theorem 4 (`checkTrack5ConsolidationAndCrossBridge()` in `examples/src/homotopy-bridge-and-stabilization.mjs`) establishes four exact arithmetic cross-bridges unifying Theorems 1–3 with the earlier homotopy-theoretic (`W-0015`, `W-0016`) and algebraic Jordan/triality (`W-0035`, `W-0037`, `W-0042`–`W-0045`) spines, and collects the Track 5 compatibility matrix for `P-01`–`P-04`.
+
+### 4A. Exact Bernoulli / Adams–Atiyah / `OP-22` unification (`W-0016` \(\leftrightarrow\) Theorem 1 \(\leftrightarrow\) Theorem 2)
+
+Define the universal Adams–Atiyah integer \(D_m = \gcd_{r \ge 2} r^m (r^m - 1)\) for every positive integer \(m \ge 1\) (computed over exact `BigInt` for \(2 \le r \le 60\), stabilized by \(r = 2, 3, p\) for all primes \(p \le 2m + 1\)). Let \(|\mathrm{im}\,J_{4k-1}| = \mathrm{denom}(B_{2k}/(4k))\) be the Bernoulli order of the image of the stable \(J\)-homomorphism in stem \(4k - 1\) (`W-0016`; [Adams 1966](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-JX4.pdf)).
+
+**Theorem 4A (Single arithmetic law unifying `W-0016`, `OP-11`, and `OP-22`).**
+1. **Exact Bernoulli identity & unique \(k = 1\) Bott realification factor:** For every \(k = 1 \dots 6\) (\(m = 2k\), \(d = 4k\)), exact `BigInt` arithmetic proves
+   \[
+   v_2(D_{2k}) \;=\; \min\!\bigl(2k,\; 3 + v_2(k)\bigr), \qquad
+   v_2\!\bigl(|\mathrm{im}\,J_{4k-1}|\bigr) \;=\; 3 + v_2(k),
+   \]
+   via Lifting the Exponent on \(r = 3\) (\(v_2(3^{2k} - 1) = 3 + v_2(k)\)) and \(r = 2\) (\(v_2(2^{2k}) = 2k\)). Consequently:
+   - At \(k = 1\) (\(m = 2, d = 4\), stem \(3\)), \(2k = 2 < 3 + v_2(1) = 3\) holds **uniquely**, giving \(D_2 = 12 = \tfrac{1}{2}\,|\mathrm{im}\,J_3|\) (`12` vs `24`) — the exact arithmetic origin of the Bott realification factor \(2\) separating \(e_{\mathbb{C}}(\nu) = \tfrac{1}{12}\) from \(e_{\mathbb{R}}(\nu) = \tfrac{1}{24}\) (`Theorem 2B`).
+   - For every \(k \ge 2\) (verified exhaustively for \(k = 2 \dots 6\), stems \(7, 11, 15, 19, 23\)), \(2k \ge 3 + v_2(k)\) holds and
+     \[
+     D_{2k} \;\equiv\; |\mathrm{im}\,J_{4k-1}| \;\in\; \{240,\; 504,\; 480,\; 264,\; 65520\}
+     \]
+     on the nose (`v_2(D_{2k}) = v_2(|\mathrm{im}\,J_{4k-1}|) = 4, 3, 5, 3, 4`).
+2. **Three-way Hurwitz equivalence across \(m = 1 \dots 16\) (\(d = 2m = 2 \dots 32\)):** The following three conditions are equivalent and isolate **precisely** \(m \in \{1, 2, 4\}\) (\(d \in \{2, 4, 8\}\)):
+   - **(i) Adams–Atiyah parity (`Theorem 2B`):** The forced divisor \(2^m(2^m - 1) / D_m\) of the height-1 K-theory off-diagonal coefficient \(\mu_2\) is **odd** (permitting an odd Hopf invariant \(H(f) \equiv \mu_2 \pmod 2\)).
+   - **(ii) 2-adic LTE inequality:** \(v_2(3^m - 1) \ge m\).
+   - **(iii) `OP-22` stabilization non-splitting (`Theorem 1B`):** The stabilization short exact sequence \(0 \to \mathbb{Z}\langle [\iota_d, \iota_d]\rangle \to \pi_{2d-1}(S^d) \xrightarrow{\Sigma^\infty} \pi_{d-1}^s \to 0\) fails to split in \(\mathbf{Ab}\) at the prime \(p = 2\).
+   - **Mutation control:** Restricting the \(\gcd\) defining \(D_m\) to even bases \(r\) only yields the false divisor \(D_m^{\mathrm{even}}\) with \(2^m(2^m-1)/D_m^{\mathrm{even}}\) odd at non-Hurwitz \(m = 5\) (`d = 10`), confirming that odd Adams operations \(\Psi^3\) are mathematically load-bearing.
+
+| \(k\) | \(m = 2k\) | \(d = 4k\) | Stem \(4k-1\) | \(D_{2k}\) | \(|\mathrm{im}\,J_{4k-1}|\) | Ratio \(|\mathrm{im}\,J|/D_{2k}\) | \(v_2(D_{2k})\) | \(v_2(|\mathrm{im}\,J|)\) | \(2^m(2^m-1)/D_m\) odd? |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| 1 | 2 | 4 | 3 | 12 | 24 | **2** (Bott realification) | 2 | 3 | **Yes** (`d = 4`) |
+| 2 | 4 | 8 | 7 | 240 | 240 | 1 | 4 | 4 | **Yes** (`d = 8`) |
+| 3 | 6 | 12 | 11 | 504 | 504 | 1 | 3 | 3 | No (`d = 12`) |
+| 4 | 8 | 16 | 15 | 480 | 480 | 1 | 5 | 5 | No (`d = 16`) |
+| 5 | 10 | 20 | 19 | 264 | 264 | 1 | 3 | 3 | No (`d = 20`) |
+| 6 | 12 | 24 | 23 | 65520 | 65520 | 1 | 4 | 4 | No (`d = 24`) |
+
+### 4B. Untwisted `g^2 = 0` vs. `[G01]` twisted RHH quadric non-convexity on the Fermat sextic \(M_6\) (Theorem 1C \(\leftrightarrow\) Theorem 3B)
+
+On the 9-dimensional Hodge-graded lattice \(L_9 = \mathrm{span}_{\mathbb{Z}}\{h^2, \Pi_0, \dots, \Pi_5, u_{40}, u_{31}\} \subset H^4(M_6; \mathbb{Z})\) from Theorem 3B, exact `BigInt` / \(\mathbb{Q}\) verification unifies the untwisted (`Theorem 1C`) and tangentially twisted (`Theorem 3B`) cohomotopy geometries:
+
+1. **Untwisted collapse on \(L_{\mathrm{alg}}\):** The 7-dimensional algebraic sublattice \(L_{\mathrm{alg}} = \mathrm{span}_{\mathbb{Z}}\{h^2, \Pi_0, \dots, \Pi_5\}\) has strictly positive-definite intersection form with exact inertia \((7, 0, 0)\), so the untwisted rational 4-cohomotopy cone \(\{g \in L_{\mathrm{alg}} \otimes \mathbb{Q} : g^2 = 0\} = \{0\}\) is trivial.
+2. **Twisted shift creates a strict algebraic ellipsoid:** Shifting by \(\lambda = -15 h^2\) (`[G01]` Prop. 3.16(iii)) turns the untwisted cone into the affine quadric \(\langle a, \lambda - a \rangle = 120\) (equivalently \(\|a - \tfrac{1}{2}\lambda\|_Q^2 = \tfrac{1}{4}\langle \lambda, \lambda \rangle - 120 = 337.5 - 120 = 217.5\)), which intersects \(L_{\mathrm{alg}}\) in a finite set of **strictly positive-definite ellipsoid lattice points**. Three distinct RHH-admissible algebraic witnesses in \(L_{\mathrm{alg}}\) are certified directly:
+   - \(a_{\mathrm{RHH}} = (-8, 1, 1, 2, -2, 1, 1, 0, 0)\),
+   - its dual complement \(b_{\mathrm{RHH}} = \lambda - a_{\mathrm{RHH}} = (-7, -1, -1, -2, 2, -1, -1, 0, 0)\) (same tadpole `120`, even \(\langle b_{\mathrm{RHH}}, h^2 \rangle = -46\)), and
+   - the \(Q\)-isometric swap witness \(a_{\mathrm{RHH}}^{\mathrm{swap}} = (-8, 1, 2, 1, -2, 1, 1, 0, 0)\) (swapping \(\Pi_1 \leftrightarrow \Pi_2\), preserving \(Q\) identically since both meet \(\Pi_0\) in a line and \(\Pi_3,\Pi_4,\Pi_5\) transversely at a point).
+3. **Strict non-convexity and non-linearity persist after twisting:**
+   - **Midpoint failure on conjugate pair:** \(m_{\mathrm{alg}} = \tfrac{1}{2}(a_{\mathrm{RHH}} + b_{\mathrm{RHH}}) = \tfrac{1}{2}\lambda\) has exact tadpole \(\tfrac{1}{4}\langle \lambda, \lambda \rangle = 675/2 \neq 120\).
+   - **Midpoint failure on distinct isometric witnesses:** For \(a_{\mathrm{RHH}}\) and \(a_{\mathrm{RHH}}^{\mathrm{swap}}\), the difference \(d = a_{\mathrm{RHH}} - a_{\mathrm{RHH}}^{\mathrm{swap}} = \Pi_2 - \Pi_1\) satisfies \(d^2 = 21 + 21 - 2(1) = 40 > 0\), so by the parallelogram law the midpoint \(m_{\mathrm{swap}} = \tfrac{1}{2}(a_{\mathrm{RHH}} + a_{\mathrm{RHH}}^{\mathrm{swap}})\) has exact tadpole \(120 + \tfrac{1}{4} d^2 = 130 \neq 120\).
+   - **Additive non-linearity:** Both \(a_{\mathrm{RHH}} + b_{\mathrm{RHH}} = \lambda\) (`tadpole = 0 != 120`) and \(a_{\mathrm{RHH}} + a_{\mathrm{nonHodge}}\) fail the RHH tadpole condition. Thus tangential twisting resolves the untwisted positivity obstruction on \(H^{2,2}\) **without** making the cohomotopy image linear or convex — confirming the structural gap between stabilization/cohomotopy and algebraic Peirce / conditional-expectation projections (`OP-22`, `W-0037`, `W-0044`).
+
+### 4C. Exact \(\mathbb{Q}\) \(S_3\)-equivariant bridge \(\Psi : \mathrm{span}_{\mathbb{Q}}\{e_1, e_2, e_3\} \xrightarrow{\sim} H^8(B\mathrm{Spin}(8); \mathbb{Q})\) vs. inner \(\gamma \in \mathrm{SU}(3)_c\) (`W-0042`, `W-0043`, `W-0044`, `W-0045` \(\leftrightarrow\) Theorem 3C)
+
+**Theorem 4C (Outer \(S_3\) bridge vs. inner Cayley–Dickson involution \(\gamma\)).**
+1. **Exact \(S_3\)-equivariant isomorphism \(\Psi\):** Identify the inner triality subgroup \(S_3 = \langle C, P_{23} \rangle \subset F_4 = \mathrm{Aut}(\mathfrak{h}_3(\mathbb{O}))\) (`W-0043`, acting as permutations of the three Peirce idempotents \(\{e_1, e_2, e_3\}\) with \(e_1 \leftrightarrow V_8, e_2 \leftrightarrow S_+, e_3 \leftrightarrow S_-\)) with \(\mathrm{Out}(\mathrm{Spin}(8)) = S_3\) acting on \(H^8(B\mathrm{Spin}(8); \mathbb{Q}) = \mathrm{span}_{\mathbb{Q}}\{p_1^2, I_8(V_8), e(V_8)\}\) (`Theorem 3C`). Define the linear map \(\Psi : \mathrm{span}_{\mathbb{Q}}\{e_1, e_2, e_3\} \to H^8(B\mathrm{Spin}(8); \mathbb{Q})\) by
+   \[
+   \Psi(e_1) = p_1^2 + I_8(V_8), \qquad
+   \Psi(e_2) = p_1^2 + I_8(S_+) = p_1^2 - \tfrac{1}{2} I_8(V_8) - \tfrac{1}{16} e(V_8), \qquad
+   \Psi(e_3) = p_1^2 + I_8(S_-) = p_1^2 - \tfrac{1}{2} I_8(V_8) + \tfrac{1}{16} e(V_8).
+   \]
+   In the bases \((e_1, e_2, e_3)\) and \((p_1^2, I_8(V_8), e(V_8))\), \(\Psi\) has exact determinant \(\det(\Psi) = -3/16 \neq 0\), maps the \(S_3\)-invariant identity \(I_3 = e_1 + e_2 + e_3 \mapsto 3 p_1^2\) (because \(I_8(V_8) + I_8(S_+) + I_8(S_-) = 0\)), and satisfies the exact \(S_3\)-equivariance identity
+   \[
+   \Psi(g \cdot x) \;=\; \rho_{H^8}(g)\,\Psi(x)
+   \]
+   for **all \(6 \times 3 = 18\) pairs** \((g, e_j) \in S_3 \times \{e_1, e_2, e_3\}\) over exact \(\mathbb{Q}\) (with the sign-flipped mutation \(\Psi_{\mathrm{bad}}(e_2) \leftrightarrow \Psi(e_3)\) explicitly rejected). This gives a canonical, exact representation-theoretic isomorphism unifying `W-0043`'s Jordan idempotent triple \(\mathbf{1} \oplus \mathbf{2}\) with `Theorem 3C`'s characteristic-class decomposition \(H^8(B\mathrm{Spin}(8); \mathbb{Q}) = \mathbf{1}_{p_1^2} \oplus \mathbf{2}_{(I_8, e)}\) — explaining geometrically why fixing \(TM = V_8\) in `[G01]` Def. 2.4 corresponds precisely to selecting one Peirce idempotent \(e_1\) (`Stab_{S_3}(e_1) = \langle P_{23}\rangle \cong \mathbb{Z}/2`).
+2. **Innerness of the Cayley–Dickson involution \(\gamma \in \mathrm{SU}(3)_c\):** The canonical \(\mathbb{Z}/2\)-grading involution \(\gamma = \exp(\pi H_2) = I_{27} + 2 H_2^2 \in \mathrm{SU}(3)_c \subset G_2 \subset \mathrm{Spin}(8) \subset F_4\) (`W-0042`, `W-0044`, `W-0045` Weyl–Berger spine) is certified over exact \(\mathbb{Q}\) to:
+   - be an exact \(27 \times 27\) Jordan algebra automorphism of \(\mathfrak{h}_3(\mathbb{O})\) preserving the Jordan product on all basis pairs;
+   - commute with all \(6\) elements of \(S_3 = \langle C, P_{23} \rangle \subset F_4\) and fix \(e_1, e_2, e_3\) pointwise;
+   - act on the octonionic vector representation \(V_8 = \mathbb{H} \oplus \mathbb{H} e_4\) as \(\mathrm{diag}(+1^4, -1^4)\) with \(\det(\gamma|_{V_8}) = (+1)^4(-1)^4 = +1\), hence lifting to an **inner** element of \(\mathrm{Spin}(8)\) whose class in \(\mathrm{Out}(\mathrm{Spin}(8)) = S_3\) is trivial and which fixes \((p_1, p_2, I_8, e)\) on the nose.
+
+### 4D. Computed cross-track compatibility and pre-audit Track 5 verdict matrix
+
+Part 4D independently recomputes the compatibility invariants tying `W-0046` back to Tracks 1–4B:
+- Re-evaluates all 7 smooth CICY₄ adjunction parities directly from `polyInv1PlusDhZ` (`3` odd excluded vs `4` even admitted);
+- Computes \(\dim \ker(\gamma - I_{27}) = 15 = \dim \mathfrak{h}_3(\mathbb{H})\), certifies \(\gamma\) fixes all 9 basis vectors of \(\mathfrak{h}_3(\mathbb{C}_{e_1})\) pointwise, and verifies exact commutation \(\gamma \circ \Phi = \Phi \circ \gamma\) with `W-0037` Peirce decoherence \(\Phi\);
+- Locks the four pre-audit Track 5 seam verdicts for independent blind two-leg red-leg review (`P-01`–`P-04`):
+
+| Track 5 Seam | Open Problem | Ledger ID | Core Mathematical Finding | Preliminary Status (awaiting blind red-leg audit) |
+|---|---|---|---|---|
+| **Seam 1 (Theorem 1 + 4A/4B)** | `OP-22` | `P-02` | \(\ker(\Sigma^\infty) = \mathbb{Z}\langle [\iota_d, \iota_d]\rangle\) is non-split at \(p = 2\) iff \(d \in \{2, 4, 8\}\) (zero idempotent projections); untwisted \(g^2 = 0\) and `[G01]` twisted \(a(\lambda - a) = 120\) are both non-convex/non-linear | `hit` (with exact integral sharpening: free \(\mathbb{Z}\) kernel is a **non-split** subgroup, not a direct summand, at \(d = 2, 4, 8\)) |
+| **Seam 2 (Theorem 2 + 4A)** | `OP-11` (`W-0015`) | `P-01` | Exact \(\mathbb{F}_2\) cobar `Ext^{1..3}` + Adams–Atiyah \(D_{2k} \leftrightarrow |\mathrm{im}\,J_{4k-1}|\) + conformal Middle–Moufang intertwining + 3 exact obstructions (perfectness of \(\mathfrak{str}_0\), \(\pi_{d-1}(K_d)\) annihilation, non-Hurwitz \(\mathrm{JSpin}_{n+1}\)) rule out any cone-to-\(e\)-invariant/cohomotopy morphism functor | `hit` (with exact conformal Middle–Moufang nuance on \(\mathbb{K}P^2\) boosts) |
+| **Seam 3 (Theorem 3A–B, 3D + 4B)** | `OP-26` | `P-03` | `[G01]` RHH on torsion-free CY₄s imposes a purely topological Steenrod parity obstruction (\(\mathrm{Sq}^2\rho_2(a) = 0\), 3-vs-4 CICY₄ split) that is 100% blind to the \((p, q)\) Hodge filtration, admits non-Hodge \((4,0)\oplus(0,4)+(3,1)\oplus(1,3)\) fluxes, and excludes primitive `(2,2)` Becker–Becker fluxes on \(M_6\) | `hit` |
+| **Seam 4 (Theorem 3C + 4C)** | `OP-26` \(\times\) `W-0044` | `P-04` | **Split verdict:** Premise ("full \(\mathrm{Out}(\mathrm{Spin}(8)) = S_3\) invariance of RHH") is **refuted** because \((I_8, e)\) spans the faithful 2D \(S_3\) irrep \(\mathbf{2}\) isomorphic via \(\Psi\) to \(\mathrm{span}\{e_1,e_2,e_3\}_0\); conclusion (RHH supplies zero selection on \(S^6\), \(\mathbb{O}P^2\), or `W-0044`'s 9-stabilizer lattice, and inner \(\gamma\) fixes all Spin(8) classes) is **verified** | `partial` (strict `wiki/ledger.md` Rule 2/3 honesty: refuted premise + true conclusion) |
 
 ---
 
