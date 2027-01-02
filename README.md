@@ -180,6 +180,17 @@ are results. The frozen spec states only what has earned theorem status.
   external `SL(2, ℂ)_ext × E_{6(-78)}` / bi-Cayley `W`, Krasnov `Spin(11, 3)`,
   `K(E₁₀)`, `FC3` doubling, the 4-rung Weyl–Berger tower `F₄..E₈`, and the
   unified `dim V^{\mathfrak{k}}` salient-cone cutoff.
+- [`notes/homotopy-bridge-and-stabilization.md`](notes/homotopy-bridge-and-stabilization.md) —
+  Thread P Track 5 (Jan 1, 2027; W-0046, `OP-22`/`OP-11`/`OP-26`, `P-01`–`P-04`):
+  exact `𝔽₂`/`ℤ`/`ℚ` homotopy bridge covering the `OP-22` Exact Splitting
+  Dichotomy (`Σ^∞` splits iff `d ∉ {2, 4, 8}`), the `OP-11` / `W-0015` Milnor
+  cobar & Adams–Atiyah height-1 `K`-theory audit (shared object-level Hurwitz
+  root, zero cone-to-cohomotopy morphism functor), the `OP-26` `[G01]` Renewed
+  Hypothesis H 7-CICY₄ 3-vs-4 slab parity split, unconditional Meyer-theorem
+  Hodge-filtration blindness on `T(M₆)`, `H⁸(BSpin(8); ℚ) = 𝟏 ⊕ 𝟐` triality
+  refinement & `W-0044` interface independence, and cross-track consolidation
+  (`D_{2k} ≡ |im J_{4k−1}|`, `Ψ : span{e₁, e₂, e₃} ≃ H⁸(BSpin(8); ℚ)` vs.
+  inner `γ = exp(π H₂)`).
 - [`AGENTS.md`](AGENTS.md) — the schema layer: standing instructions that
   make any agent a disciplined maintainer of the layers below (read first,
   every session).

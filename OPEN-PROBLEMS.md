@@ -129,9 +129,8 @@ until the destination-phase spec treats them.*
   𝔥₂(𝕂)⁺` positive definite, `det A = 1`) lift simultaneously to `SO₀(n+1, 1)`
   on `V₁` and half-rapidity `Spin₀(n+1, 1)` on `V_{1/2}` via left
   alternativity and Middle Moufang, with finite compositions generating
-  `Spin₀(n+1, 1)` (`examples/run.mjs` [W-0040]). Remaining open: linking
-  `𝔥₃(𝕆)⁺` to Adams's Hopf-invariant-one classes (`W-0015`) and
-  Sati–Schreiber's Hypothesis H.
+  `Spin₀(n+1, 1)` (`examples/run.mjs` [W-0040]).
+  **Thread P Track 5 resolution of the homotopy half (January 1, 2027; `notes/homotopy-bridge-and-stabilization.md`, `W-0046` [checked], Issue #38, `P-01 = hit`):** Audited `W-0015` via exact `𝔽₂` Milnor cobar `Ext^{1..3}` through `t = 17` (`h₀ h₃² ≠ 0` over `266`-row rank-`252` `C²_{17}`, killing `h₄`) and Adams–Atiyah height-1 `K`-theory (`v₂(3^m − 1) ≥ m ⇔ m ∈ {1, 2, 4}`; `D₂ = 12 = ½|im J₃|` & `D_{2k} ≡ |im J_{4k−1}|` for `k = 2..6`). On `𝕂P² = S^d ∪_{h_𝕂} D^{2d}`, non-compact `Spin₀(d+1, 1)` Jordan–Lüders boosts strictly break the metric Hopf sphere while preserving conformal Middle–Moufang intertwining `(M z)(M z)† = P(M)(z z†)` on `ℝ, ℂ, ℍ, 𝕆` (broken in `𝕊₁₆`), and three exact obstructions block any cone-to-`e`-invariant/cohomotopy morphism functor: `str₀` perfectness `dim [𝔤, 𝔤] = {8, 16, 35, 78}`, `π_{d−1}(K_d)` annihilation (`π₇(F₄) = 0` per Mimura 1967 Table p. 131 + `𝕆P²` CW exact sequence), and non-Hurwitz `JSpin_{n+1}` boosts (`n = 3, 5, 6, 7, 16`). Thus `OP-11` resolves cleanly: **one common object-level Hurwitz root, zero morphism-level functor** (`examples/run.mjs` [W-0046]).
 - **OP-12. The exceptional Jordan algebra's other face.** What, if anything,
   does its possibility-calculus correspond to on the geometric side of the
   summit? *Grade: resolved at algebraic & 5D `N = 2` magical-supergravity
@@ -615,6 +614,7 @@ sphere).*
   classical records require symmetry-broken conditional expectations `E_G`
   rather than full `F₄`-invariant averaging, while the dynamical mechanism
   selecting `G` remains open.
+  **Thread P Track 5 resolution of the stabilization-kernel comparison (January 1, 2027; `notes/homotopy-bridge-and-stabilization.md`, `W-0046` [checked], Issue #38, `P-02 = partial`):** Exact `ℤ` Pontryagin coproduct `a₁² = 2 a₂` in `H_*(Ω S^{d+1}; ℤ)` rules out space-level retractions `Ω S^{d+1} → S^d` for every even `d ≥ 2`. On homotopy groups, the **Exact Splitting Dichotomy** proves `0 → ℤ⟨[ι_d, ι_d]⟩ → π_{2d−1}(S^d) → π_{d−1}^s → 0` splits in `Ab` **if and only if `d ∉ {2, 4, 8}`**: at `d = 2, 4, 8`, `[ι_d, ι_d] = 2 h_d − τ_d` makes `ker(Σ^∞)` non-split at `p = 2` with **zero** idempotent projections (`2/288/28,800` exhaustive scans; refuting `P-02`'s literal "direct summand" clause while confirming non-idempotence). Over `ℚ`, Sullivan minimal cdgas erase `π_{4k−1}(S^{2k}) ⊗ ℚ → 0` and both untwisted `g² = 0` and twisted RHH `a(λ − a) = 120` 4-cohomotopy quadrics are non-linear and non-convex — establishing a sharp 2×2 separation from `W-0037`/`W-0044`'s linear, idempotent, Jordan–Petz-sufficient Peirce/conditional-expectation channels. What remains open for `OP-22` is the internal dynamical selection of `u ∈ S⁶`, `e₁ ∈ 𝕆P²`, or `G ⊂ F₄`.
 - **OP-23. Is the exceptional composition obstruction a shadow of the
   octonion associator?** Octonionic single-system possibility exists as
   the exceptional Jordan algebra 𝔥₃(𝕆). Barnum–Graydon–Wilce show that,
@@ -850,9 +850,10 @@ sphere).*
   verification of `[G01]` and its Lean archive remains external); as noted
   in `W-0044` §5.6, this smooth-spin quantization supplies no internal
   algebraic selection mechanism on \(S^6\), \(\mathbb{O}\mathrm{P}^2\), or
-  Track 4A's stabilizer ladder. *Grade:
-  claimed (`[G01]` RHH sextic parity exclusion) / open (twisted MU
-  compatibility on torsion varieties; non-slab CY₄ image) / conjectural
+  Track 4A's stabilizer ladder.
+  **Thread P Track 5 resolution of the `[G01]` RHH slab boundary (January 1, 2027; `notes/homotopy-bridge-and-stabilization.md`, `W-0046` [checked], Issues #38 & #39, `P-03 = hit`, `P-04 = partial`):** Exact `ℚ`/`ℤ`/`𝔽₂` verification certifies `[G01]` Rem. 2.1 vs. Def. 2.4 / Prop. 2.5 / Prop. 3.16(iii) / Ex. 3.35, establishes an exact **3-vs-4 parity split** across all 7 smooth CICY₄s in `ℂP^N` (`½⟨c₂ h², [M]⟩ ∈ {45, 55, 63}` odd excluded vs. `{54, 64, 72, 80}` even admitted on slabs), constructs dual source-free (`a b = 120`) algebraic Fermat sextic witnesses (`a_BB` excluded vs. `a_RHH` admitted), and proves **unconditionally** via Meyer's theorem on `T(M₆) = (H^{2,2})⊥ ∩ H⁴(M₆; ℤ)` (`rank 854`, signature `(2, 852)`) that every smooth sextic `M₆` admits non-Hodge RHH-admissible fluxes `a_RHH + w` (`P-03 = hit`; `B(ℤ/2)³` Milnor `Q₁` supplies the torsion `MU` control). Meanwhile `H⁸(BSpin(8); ℚ) = 𝟏_{p₁²} ⊕ 𝟐_{(I₈, e)} ≃_Ψ span{e₁, e₂, e₃}` refutes `P-04`'s full `Out(Spin(8)) = S₃` invariance premise (`Â₂(S_+)[M₆] = 103/8 ≠ 2`, fixing `TM = V₈` breaks `S₃ → ℤ/2`) while confirming zero selection on `S⁶`, `𝕆P²`, or `W-0044`'s 9-stabilizer lattice (`P-04 = partial`). *Grade:
+  established (`[G01]` RHH slab parity split, unconditional Meyer-theorem Hodge-filtration blindness on `M₆`, `H⁸(BSpin(8); ℚ) = 𝟏 ⊕ 𝟐` triality, and `W-0044` interface independence; `W-0046`) / open (twisted `MU`
+  compatibility on torsion varieties; non-slab CY₄ image; external verification of `[G01]`/`[L08]` Lean archives) / conjectural
   (cohesive-motivic bridge). Cross-refs OP-21, OP-22, OP-24, W-0008, W-0021,
-  W-0024, W-0028, W-0031, W-0032, W-0033, W-0044.*
+  W-0024, W-0028, W-0031, W-0032, W-0033, W-0044, W-0046.*
 
