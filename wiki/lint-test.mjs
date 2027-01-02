@@ -47,6 +47,30 @@ try {
     /ERROR INDEX\.md: labels for W-0001 do not exactly match entry headers/,
   );
   console.log('PASS  stale INDEX labels are rejected');
+
+  // Restore clean INDEX.md and test rosetta.md citation + T-cell backing rules.
+  writeFileSync(indexPath, index);
+  const rosettaPath = join(temp, 'wiki/rosetta.md');
+  const rosetta = readFileSync(rosettaPath, 'utf8');
+  const badRosetta = rosetta.replace(
+    'Multiplicative quadratic norm (`ℝ`, Hurwitz) & trace `1`. T: [W-0040](entries/w-0040-one-summit-cone-luders-fierz-and-glennie.md)',
+    'Multiplicative quadratic norm (`ℝ`, Hurwitz) & trace `1`. T: W-9999',
+  ).replace(
+    'Product rule (`C_min = C_max`, zero entanglement); universal affine `copy` forces finite simplices. T: [W-0037](entries/w-0037-thread-p-markov-luders-petz-and-gks.md), [W-0044](entries/w-0044-classical-interface-and-selection.md)',
+    'Product rule. T: [W-0015](entries/w-0015-codomain-ladder-in-the-stems.md)',
+  );
+  assert.notEqual(badRosetta, rosetta, 'rosetta.md control cells were not found');
+  writeFileSync(rosettaPath, badRosetta);
+
+  const rResult = spawnSync(
+    process.execPath,
+    [join(temp, 'wiki/lint.mjs')],
+    { encoding: 'utf8' },
+  );
+  assert.notEqual(rResult.status, 0, rResult.stdout + rResult.stderr);
+  assert.match(rResult.stdout, /ERROR rosetta\.md: cited entry W-9999 does not exist/);
+  assert.match(rResult.stdout, /ERROR rosetta\.md: .*T: cell cites only non-audited or disposed entries \(W-0015\)/);
+  console.log('PASS  rosetta.md unknown W-IDs and non-audited T: cells are rejected');
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

@@ -199,6 +199,106 @@ for (const t of new Set(registry.match(TRANSCRIPT_ID) || [])) {
   }
 }
 
+// ---- rosetta.md & ledger.md (Epic 4) ---------------------------------------
+
+const idToFields = new Map();
+for (const fields of entryRecords.values()) {
+  if (fields.ID) idToFields.set(fields.ID, fields);
+}
+
+const isTheoremBacked = (fields) =>
+  fields &&
+  hasToken(fields.Verification || '', [
+    'source-audited', 'machine-computed', 'spec-proved',
+  ]) &&
+  !hasToken(fields.Status || '', ['disposed']);
+
+const splitTableCells = (line) => line.split(/(?<!\\)\|/).slice(1, -1);
+
+const rosettaPath = join(WIKI, 'rosetta.md');
+if (existsSync(rosettaPath)) {
+  const rosetta = readFileSync(rosettaPath, 'utf8');
+  for (const m of rosetta.matchAll(/\bW-\d{4}\b/g)) {
+    if (!idToFields.has(m[0])) {
+      err('rosetta.md', `cited entry ${m[0]} does not exist in wiki/entries/`);
+    }
+  }
+  const rLines = rosetta.split('\n');
+  let expectedCols = null;
+  let inTable = false;
+  for (let i = 0; i < rLines.length; i++) {
+    const line = rLines[i];
+    if (!line.startsWith('|')) {
+      inTable = false;
+      expectedCols = null;
+      continue;
+    }
+    const cells = splitTableCells(line);
+    if (expectedCols === null) {
+      expectedCols = cells.length;
+      continue;
+    }
+    if (/^\|[\s-:|]+\|$/.test(line.trim())) {
+      inTable = true;
+      continue;
+    }
+    if (!inTable) continue;
+    if (cells.length !== expectedCols) {
+      err('rosetta.md', `line ${i + 1}: expected ${expectedCols} table columns, found ${cells.length}`);
+    }
+    for (let c = 1; c < cells.length; c++) {
+      const cell = cells[c];
+      if (!/(?:^|[;(\s])T:\s*/.test(cell)) continue;
+      const cited = [...new Set(cell.match(/\bW-\d{4}\b/g) || [])];
+      if (cited.length === 0) {
+        err('rosetta.md', `line ${i + 1} col ${c + 1}: T: cell cites no W-NNNN entry`);
+        continue;
+      }
+      const backed = cited.some((id) => isTheoremBacked(idToFields.get(id)));
+      if (!backed) {
+        err(
+          'rosetta.md',
+          `line ${i + 1} col ${c + 1}: T: cell cites only non-audited or disposed entries (${cited.join(', ')})`,
+        );
+      }
+    }
+  }
+}
+
+const ledgerPath = join(WIKI, 'ledger.md');
+if (existsSync(ledgerPath)) {
+  const ledger = readFileSync(ledgerPath, 'utf8');
+  for (const m of ledger.matchAll(/\bW-\d{4}\b/g)) {
+    if (!idToFields.has(m[0])) {
+      err('ledger.md', `cited entry ${m[0]} does not exist in wiki/entries/`);
+    }
+  }
+  const lLines = ledger.split('\n');
+  let inTable = false;
+  const OUTCOMES = new Set(['hit', 'miss', 'partial', 'unchecked']);
+  for (let i = 0; i < lLines.length; i++) {
+    const line = lLines[i];
+    if (!line.startsWith('|')) {
+      inTable = false;
+      continue;
+    }
+    if (/^\|[\s-:|]+\|$/.test(line.trim())) {
+      inTable = true;
+      continue;
+    }
+    if (!inTable) continue;
+    const cells = splitTableCells(line).map((s) => s.trim());
+    if (cells.length !== 6) {
+      err('ledger.md', `line ${i + 1}: expected 6 ledger columns, found ${cells.length}`);
+      continue;
+    }
+    const outcome = cells[5].replace(/^`|`$/g, '').trim();
+    if (!OUTCOMES.has(outcome)) {
+      err('ledger.md', `line ${i + 1}: invalid outcome "${cells[5]}"`);
+    }
+  }
+}
+
 // ---- report ----------------------------------------------------------------
 
 for (const w of warnings) console.log(w);

@@ -83,6 +83,12 @@ destination's own standard, not that the entry is trusted.
 - [`INDEX.md`](INDEX.md) — the register: every entry with its three labels
   and status, plus the standing upgrade and attack queues. Read first when
   querying; regenerated whenever entries change.
+- [`rosetta.md`](rosetta.md) — the two separated Rosetta tables (Epic 4 D1):
+  algebraic/operational division-algebra EJAs (Table 1) and
+  homotopical/chromatic/physics settings (Table 2), with lint-enforced `T:`
+  backing and promoted blank cells.
+- [`ledger.md`](ledger.md) — the append-only prediction ledger (Epic 4 D2):
+  falsifiable predictions committed prior to checking, with outcome tracking.
 - [`log.md`](log.md) — append-only chronological record of ingests,
   audits, surveys, and reprocessing. Entries start
   `## [YYYY-MM-DD] <op> | <subject>`, so
