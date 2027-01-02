@@ -192,7 +192,22 @@ until the destination-phase spec treats them.*
      −1)` has balanced `(16, 16)` odd inertia and changes only `USp(8) →
      USp(4, 4)` inside fixed `E_{6(6)}` (`examples/run.mjs` [W-0042], red-legged
      in `reviews/cayley-dickson-reflection-red-leg.md`).
-  4. *Remaining open boundary:* any dynamical M-theory / double-copy / ExFT UV
+  4. *4-rung magic-square lift & cone cutoff (Track 4B / `W-0045`, Issue #35,
+     PR #36, `notes/reading-boundary-and-enlargements.md` §4.4, §5.1–§5.3):*
+     `W-0042`'s Cayley–Dickson involution `γ = I₂₇ + 2 H₂² ∈ [𝔰𝔲(3)_c^+,
+     𝔰𝔲(3)_c^+] ⊂ SU(3)_c` and rational Weyl–Berger reflection `𝒲` lift
+     canonically across all **four** split-second-factor rungs `M(𝕆, 𝔸_s) ↔
+     M(𝕆_s, 𝔸_s)` (`F₄ ↔ F_{4(4)}`, `E_{6(-26)} ↔ E_{6(6)}`, `E_{7(-25)} ↔
+     E_{7(7)}`, `E_{8(-24)} ↔ E_{8(8)}`), sharing the identical quaternionic
+     spines `𝔰𝔭(3) ⊕ 𝔰𝔲(2)`, `𝔰𝔲*(6) ⊕ 𝔰𝔲(2)`, `𝔰𝔬*(12) ⊕ 𝔰𝔲(2)`, and
+     `𝔢_{7(-5)} ⊕ 𝔰𝔲(2)`, swapping odd inertias identically (including all
+     `61,504` basis pairs on `𝔢_{8(-24)} ↔ 𝔢_{8(8)}`), and embedding the
+     `FC2` Freudenthal algebras `K = ℂ` (`𝔰𝔲(3,3)`) and `K = ℍ` (`𝔰𝔬*(12)`)
+     as literal matrix subspaces inside `𝔢_{7(-25)}`. Conversely, Euclidean
+     Jordan cone positivity dies identically above `𝔥₃(𝕆)` (`dim V^k = 0` on
+     `𝔥₃(𝕆)_s`, `𝔥₃(𝕆)_ℂ`, `56`-dim `ℱ(𝔥₃(𝕆))`, and `248`-dim `𝔢_{8(-24)}`,
+     with `exp(π Z₀) = −I₅₆` on `56`).
+  5. *Remaining open boundary:* any dynamical M-theory / double-copy / ExFT UV
      mechanism selecting the compact `E_{6(-26)}` real form (realizing `𝒲`
      physically) and any gravitational reading of Jordan–Petz recovery
      `ℛ_{ρ, ℰ}` remain open.
@@ -419,7 +434,13 @@ until the destination-phase spec treats them.*
   Leech lattice `Λ₂₄` (`det(G) = 1`, `0` roots, `196,560` norm-4 vectors)
   proves rank-24 even unimodularity does not force roots (23 of 24 Niemeier
   lattices have roots, e.g. `E₈³` has 720, whereas `Λ₂₄` has zero roots and
-  trivial Weyl group; `S17`). What remains open is an upward categorical
+  trivial Weyl group; `S17`). In Track 4B (`W-0045` Theorem 2, Issue #35,
+  PR #36), lifting `W-0043`'s inner `S₃ ⊂ Int(𝔢₈)` to non-compact real
+  `𝔢_{8(-24)} = 𝔏₃(𝕆_s, 𝕆)` further shows that inner `S₃` rotates the 4D
+  Lorentz subalgebra `𝔰𝔬(1,3)` to rank `12` (`15` for all three images) and
+  maps bosons `F₀(0,0)` to fermions `F₁(0,0)`, leaving only a `ℤ/2`
+  stabilizer `Φ_{T₂₃}` and obstructing an inner `S₃` three-generation family
+  symmetry inside `𝔢_{8(-24)}`. What remains open is an upward categorical
   functor from `𝒮₂` to `𝔥₃(𝕆)` and any dynamical mechanism breaking
   `S₃ → ℤ/2` (`OP-22`).
 
@@ -726,10 +747,51 @@ sphere).*
   `𝔍₀ = 𝔥₃(ℍ) ⊃ 𝔥₃(ℂ_{e₁})` under Jordan products and Lüders filters (`Q_GL^{op} ≡ 0`),
   relocating the physical wall from composability to `γ`-odd / color-non-singlet
   access into `𝔍₁ = ℍ^⊥`.
+  **Thread P Track 4B resolution (January 1, 2027; `notes/reading-boundary-and-enlargements.md`,
+  `W-0045` [checked], Issue #35, PR #36):** Tests every canonical enlargement
+  beyond a single real `𝔥₃(𝕆)` over exact `ℚ` and `ℚ[i]` (`examples/run.mjs`
+  [W-0045]), establishing a sharp **five-way trade-off** with no finite-dimensional
+  exceptional algebra satisfying all five desiderata simultaneously:
+  (1) **Complexified `𝔥₃(𝕆)_ℂ` & 56-dim Freudenthal–Tits `ℱ(𝔥₃(𝕆))` (`𝔢_{7(-25)}`):**
+  Reading 1 is **completely lifted** on `𝔥₃(𝕆)_ℂ` inside `k₇₉ = 𝔢_{6(-78)} ⊕ 𝔲(1) ⊂ 𝔢_{7(-25)}`
+  (all 16 exact `ℚ[i]` eigenvectors of `V_{1/2}(e₁)_ℂ` give one complete chiral
+  SM generation with vanishing anomalies and exact `ℤ₆` quotient), whereas
+  Reading 2 hits an **exhaustive no-go** inside real `𝔢_{7(-25)}`
+  (`Cent(𝔰𝔲(3)_c) = 𝔰𝔲(3,3)`; Dirac branch leaves non-compact `𝔰𝔩(2,ℝ) ⊕ 𝔰𝔬(1,1) ⊕ 𝔲(1)_Y`
+  with zero compact `𝔰𝔲(2)_L`, while the unique compact-`𝔰𝔲(2)`-admitting
+  Vector branch `𝔰𝔬(3,1)_vec ⊂ 𝔰𝔲(3,1)` has `C₂(C₂ + 2 I₅₆) = 0`, zero spin-1/2).
+  (2) **Real 248-dim `𝔢_{8(-24)} = 𝔏₃(𝕆_s, 𝕆)`:** Reading 2 **existence lifts**
+  (`𝔰𝔬(1,3) ⊕ 𝔤_SM ⊂ 𝔰𝔬(12,4)₀` on 128 pure spin-1/2 states with `V_{2,1} =
+  (16, +1/2) ⊕ (16̄, −1/2)`), yet hits Distler–Garibaldi (2010) Thm. 1.3 /
+  Lemma 7.1: exact mirror doubling (`0` net chirality, explicit quaternionic
+  anti-involutions `J_a² = −I₁₂₈` across all 3 real forms `a = 1, 3, 5`),
+  `128 < 180 < 192` blocking 3 generations, only `1/5` Wilson `D₅ + D₃`
+  splittings retaining compact `𝔰𝔬(10)`, and `W-0043` inner `S₃` rotating
+  `𝔰𝔬(1,3)` and mixing bosons with fermions.
+  (3) **External `SL(2, ℂ)_ext × E_{6(-78)}` / bi-Cayley `W`, Krasnov `Spin(11,3)`,
+  Kac–Moody `K(E₁₀)`, and `FC3`:** External `SL(2, ℂ)_ext × E_{6(-78)}` and
+  Baez–Bokor–Boyle's positive hermitian bi-Cayley Jordan triple `W` (`4,096`
+  triples closed, `12 I₁₆`, `dim_ℝ inn_ℝ(W) = 46`) satisfy `(ToE1)`–`(ToE3)`
+  cleanly for `1` chiral generation (`0` antilinear `G_LR` intertwiners) while
+  abandoning internal Lorentz, real cone positivity, and internal 3-gen (`24 < 48`
+  Peirce overlap wall); Krasnov's `Spin(11,3) ⊂ SO(12,4)₀` achieves a 100%
+  chiral `16` on `64_+` at the Coleman–Mandula / ghost price of `40` indefinite
+  mixed coset generators `(30, 10, 0)` and `64 < 192`; Meissner–Nicolai `K(E₁₀)`
+  (`det A(E₁₀) = −1`, infinite-dim) matches all `48 = 3 × 16` SM electric
+  charges (`8` fractionally charged gravitinos, `∑ Q_em = ∑ Q_em³ = 0`) through
+  unfaithful finite quotients with conjectural 4D spacetime emergence; and
+  classical-bit doubling `FC3` `𝔥₃(𝕆) ⊕ 𝔥₃(𝕆)` (`Der = 𝔣₄ ⊕ 𝔣₄`) keeps the
+  Euclidean cone (`dim V^k = 2`) while leaving Reading 1/2 blocked (`52 − 45 = 7 < 10`).
+  (4) **Cross-track consolidation:** Unifies `γ ∈ SU(3)_c` and `𝒲` across all
+  4 magic-square rungs `M(𝕆, 𝔸_s) ↔ M(𝕆_s, 𝔸_s)` and certifies `dim V^k = 0`
+  cone death across all enlargements above `𝔥₃(𝕆)` / `FC3`.
   *Grade: established (BGW boundary, continuous interfaces, averaging
-  refutation, 9-stabilizer `E_G` ladder, and Reading 1/2 SM obstruction) /
-  open (internal selection of `u, e₁, G`; chiral `SU(2)_L` & 3 generations
-  beyond one real `𝔥₃(𝕆)`).*
+  refutation, 9-stabilizer `E_G` ladder, Reading 1/2 SM obstruction in `𝔥₃(𝕆)`
+  and `𝔢_{7(-25)}`, `𝔢_{8(-24)}` Distler–Garibaldi mirror wall, and the
+  five-way enlargement trade-off) / open (internal selection of `u, e₁, G`;
+  post-Track-4B choice between external `SL(2,ℂ)_ext × E_{6(-78)}` + external
+  3-gen flavor, non-S-matrix / broken-CM `Spin(11,3)`, or infinite-dim `K(E₁₀)`
+  emergent spacetime).*
 
 ## Cohesive versus holomorphic/motivic boundary (Dec 6, 2026)
 

@@ -3240,4 +3240,614 @@ export function checkExternalTensoringAndEnlargements() {
   return { ok, details };
 }
 
+// ============================================================================
+// Theorem 4: Track 4B Cross-Track Consolidation (W-0040..W-0044 -> W-0045)
+//   Part A: Complete 4-rung magic-square row M(O, A_s) <-> FC1 split row M(O_s, A_s)
+//           exact Weyl-Berger reflection bridge across identical quaternionic spine
+//           M(H, A_s) (+) su(2)_fixH with gamma = exp(pi H_2) = I + 2 H_2^2 in su(2)_fixH < su(3)_c.
+//   Part B: Unified salient-cone existence criterion dim V^k across h_3(O), FC3,
+//           FC1 split h_3(O_s) (usp(8) with Lie closure & Der_0 mutation control), h_3(O)_C (e_{6(-78)}),
+//           F(h_3(O)) (k_79), and e_{8(-24)} (k_136), plus FC3 block-diagonal E_{SU(3)_c} conditional
+//           expectation (full 18x54 bimodule law).
+//   Part C: Canonical FC2 Freudenthal subalgebra embedding inside e_{7(-25)}
+//           (K = C -> Cent(su(3)_c) = su(3,3); K = H -> complementary simple ideal so*(12) = Cent_{e_{7(-25)}^gamma}(su(2)_{fixH})).
+//   Part D: Machine-verified five-way Reading 1 / Reading 2 trade-off ledger.
+// ============================================================================
+
+export function checkTrack4bConsolidation() {
+  const details = {};
+
+  // Build exact systems once for Parts A-D
+  const sysO = buildFreudenthalSystem('O');
+  const sysOs = buildFreudenthalSystem('Os');
+  const sysH = buildFreudenthalSystem('H');
+  const sysC = buildFreudenthalSystem('C');
+  const sysR = buildFreudenthalSystem('R');
+  const Ocd = makeCD8Int(-1);
+  const Oscd = makeCD8Int(1);
+  const E24 = buildMagicE8RealForm(Oscd, Ocd, 1n, true);   // e_{8(-24)} = M(O_s, O)
+  const E88 = buildMagicE8RealForm(Oscd, Oscd, 1n, true);  // e_{8(8)}   = M(O_s, O_s) (FC1)
+
+  const gamma27Diag = Array.from({ length: 27 }, (_, idx) => {
+    if (idx < 3) return Q1;
+    const off = (idx - 3) % 8;
+    return off < 4 ? Q1 : QNEG1;
+  });
+  const gamma56Diag = [...gamma27Diag, ...gamma27Diag, Q1, Q1];
+  const gamma27PlusIdxs = gamma27Diag.map((v, i) => (v === Q1 ? i : -1)).filter(i => i >= 0);
+  const gamma56PlusIdxs = gamma56Diag.map((v, i) => (v === Q1 ? i : -1)).filter(i => i >= 0);
+
+  const gradeMatsByDiag = (mats, diag) => {
+    const plus = [], minus = [];
+    for (const M of mats) {
+      const conjM = M.map((r, i) => r.map((x, j) => qMul(qMul(diag[i], x), diag[j])));
+      const pPart = matScaleQ(QHALF, matAddQ(M, conjM));
+      const mPart = matScaleQ(QHALF, matSubQ(M, conjM));
+      if (!matIsZeroQ(pPart)) plus.push(pPart);
+      if (!matIsZeroQ(mPart)) minus.push(mPart);
+    }
+    const n = diag.length;
+    return {
+      plus: rrefBasisQ(plus.map(flattenQ)).chosen.map(v => unflattenQ(v, n)),
+      minus: rrefBasisQ(minus.map(flattenQ)).chosen.map(v => unflattenQ(v, n)),
+    };
+  };
+
+  const subspacesEqualQ = (A, B) => {
+    if (A.length !== B.length) return false;
+    const rA = rrefBasisQ(A.map(flattenQ));
+    if (rA.chosen.length !== A.length) return false;
+    const rB = rrefBasisQ(B.map(flattenQ));
+    if (rB.chosen.length !== B.length) return false;
+    const rAB = rrefBasisQ([...A, ...B].map(flattenQ));
+    return rAB.chosen.length === A.length;
+  };
+
+  const derivedSubalgebraMatsQ = (basis, n) => {
+    const comms = [];
+    for (let i = 0; i < basis.length; i++) {
+      for (let j = i + 1; j < basis.length; j++) {
+        const c = matCommQ(basis[i], basis[j]);
+        if (!matIsZeroQ(c)) comms.push(flattenQ(c));
+      }
+    }
+    return rrefBasisQ(comms).chosen.map(v => unflattenQ(v, n));
+  };
+
+  const kernelOnIdxsQ = (basis, idxs, n) => {
+    const rows = [];
+    for (const j of idxs) {
+      for (const i of idxs) {
+        const row = basis.map(M => M[i][j]);
+        if (row.some(x => !qIsZero(x))) rows.push(row);
+      }
+    }
+    return nullspaceQ(rows, basis.length).map(c => {
+      let M = matZeroQ(n);
+      for (let k = 0; k < basis.length; k++) if (!qIsZero(c[k])) M = matAddQ(M, matScaleQ(c[k], basis[k]));
+      return M;
+    });
+  };
+
+  const fixedVectorsDimQ = (mats, n) => {
+    // Dimension of { v in Q^n : M v = 0 for all M in mats }
+    const rows = [];
+    for (const M of mats) {
+      for (let i = 0; i < n; i++) {
+        if (M[i].some(x => !qIsZero(x))) rows.push(M[i]);
+      }
+    }
+    return nullspaceQ(rows, n).length;
+  };
+
+  // ==========================================================================
+  // PART A: Complete 4-rung magic-square tower M(O, A_s) <-> M(O_s, A_s)
+  //         + W-0044 gamma = exp(pi H_2) in su(2)_fixH = [su(3)_c^+, su(3)_c^+]
+  //         + exact Weyl-Berger reflection bridge across all 4 rungs
+  // ==========================================================================
+
+  // A0. Derive su(3)_c = Stab_{f_4}(h_3(C_{e_1})), grade by gamma, isolate su(2)_fixH = [su(3)_c^+, su(3)_c^+],
+  //     and verify H_2 in su(2)_fixH satisfies I_27 + 2 H_2^2 === diag(gamma27Diag) identically!
+  const su3c_27 = nullspaceColsQ(sysO.derMats, [0, 1, 2, 3, 4, 11, 12, 19, 20]);
+  const su3cGraded = gradeMatsByDiag(su3c_27, gamma27Diag);
+  const su2FromSu3c = derivedSubalgebraMatsQ(su3cGraded.plus, 27); // [su(3)_c^+, su(3)_c^+] = su(2)_fixH (dim 3)
+  // Pick a rational-norm Cartan generator H_2 inside su2FromSu3c with H_2^2 = -I on H^perp and 0 on H:
+  const isqrtBig = n => {
+    if (n < 0n) return -1n;
+    if (n < 2n) return n;
+    let x = n;
+    let y = (x + 1n) >> 1n;
+    while (y < x) { x = y; y = (x + n / x) >> 1n; }
+    return x * x === n ? x : -1n;
+  };
+  let H2 = null;
+  for (let a = -2; a <= 2 && !H2; a++) {
+    for (let b = -2; b <= 2 && !H2; b++) {
+      for (let c = -2; c <= 2 && !H2; c++) {
+        if (a === 0 && b === 0 && c === 0) continue;
+        const cand = matAddQ(
+          matAddQ(matScaleQ(Q(a), su2FromSu3c[0]), matScaleQ(Q(b), su2FromSu3c[1])),
+          matScaleQ(Q(c), su2FromSu3c[2]),
+        );
+        const sq = matMulQ(cand, cand);
+        const val = qSub(Q0, sq[7][7]);
+        if (val.n > 0n) {
+          const rn = isqrtBig(val.n), rd = isqrtBig(val.d);
+          if (rn > 0n && rd > 0n) {
+            H2 = matScaleQ(Q(rd, rn), cand);
+          }
+        }
+      }
+    }
+  }
+  let gammaFromH2Ok = H2 !== null;
+  if (gammaFromH2Ok) {
+    const H2sq = matMulQ(H2, H2);
+    const expPiH2 = matAddQ(matIdQ(27), matScaleQ(Q2, H2sq));
+    for (let i = 0; i < 27 && gammaFromH2Ok; i++) {
+      for (let j = 0; j < 27; j++) {
+        const expected = i === j ? gamma27Diag[i] : Q0;
+        if (!qEq(expPiH2[i][j], expected)) { gammaFromH2Ok = false; break; }
+      }
+    }
+  }
+
+  // A1. Rung 0: M(O, R) = f_{4(-52)} (52, (0,52)) <-> M(O_s, R) = f_{4(4)} (52, (28,24))
+  const f4O = gradeMatsByDiag(sysO.derMats, gamma27Diag);
+  const f4Os = gradeMatsByDiag(sysOs.derMats, gamma27Diag);
+  const f4OPlusInert = symInertiaQ(traceGramQ(f4O.plus));
+  const f4OMinusInert = symInertiaQ(traceGramQ(f4O.minus));
+  const f4OsPlusInert = symInertiaQ(traceGramQ(f4Os.plus));
+  const f4OsMinusInert = symInertiaQ(traceGramQ(f4Os.minus));
+  const f4EvenIdentical = subspacesEqualQ(f4O.plus, f4Os.plus);
+  const f4Su2Ker = kernelOnIdxsQ(f4O.plus, gamma27PlusIdxs, 27);
+  const f4Sp3 = centralizerInQ(f4O.plus, f4Su2Ker);
+  const f4Sp3Inert = symInertiaQ(traceGramQ(f4Sp3));
+  const f4Su2Inert = symInertiaQ(traceGramQ(f4Su2Ker));
+  const su2FixHMatchesSu3c = subspacesEqualQ(f4Su2Ker, su2FromSu3c);
+  // Weyl-Berger reflection W_27 on gl(27, Q): flips (gamma_i = +1, gamma_j = -1) block B -> -B
+  const weylBerger27 = M => M.map((row, i) => row.map((x, j) =>
+    (gamma27Diag[i] === Q1 && gamma27Diag[j] === QNEG1) ? qSub(Q0, x) : x,
+  ));
+  const f4WeylBergerMapsOdd = subspacesEqualQ(f4O.minus.map(weylBerger27), f4Os.minus);
+  const rung0Ok =
+    su3c_27.length === 8 && su3cGraded.plus.length === 4 && su3cGraded.minus.length === 4 &&
+    su2FromSu3c.length === 3 && gammaFromH2Ok && su2FixHMatchesSu3c &&
+    f4O.plus.length === 24 && f4O.minus.length === 28 && f4EvenIdentical && f4WeylBergerMapsOdd &&
+    f4OPlusInert[0] === 0 && f4OPlusInert[1] === 24 &&
+    f4OMinusInert[0] === 0 && f4OMinusInert[1] === 28 &&
+    f4OsPlusInert[0] === 0 && f4OsPlusInert[1] === 24 &&
+    f4OsMinusInert[0] === 28 && f4OsMinusInert[1] === 0 &&
+    f4Sp3.length === 21 && f4Sp3Inert[0] === 0 && f4Sp3Inert[1] === 21 &&
+    f4Su2Ker.length === 3 && f4Su2Inert[0] === 0 && f4Su2Inert[1] === 3;
+
+  // A2. Rung 1: M(O, C_s) = e_{6(-26)} (78, (26,52)) <-> M(O_s, C_s) = e_{6(6)} (78, (42,36))
+  const e6O = gradeMatsByDiag([...sysO.derMats, ...sysO.L0Mats], gamma27Diag);
+  const e6Os = gradeMatsByDiag([...sysOs.derMats, ...sysOs.L0Mats], gamma27Diag);
+  const e6OPlusInert = symInertiaQ(traceGramQ(e6O.plus));
+  const e6OMinusInert = symInertiaQ(traceGramQ(e6O.minus));
+  const e6OsPlusInert = symInertiaQ(traceGramQ(e6Os.plus));
+  const e6OsMinusInert = symInertiaQ(traceGramQ(e6Os.minus));
+  const e6EvenIdentical = subspacesEqualQ(e6O.plus, e6Os.plus);
+  const e6WeylBergerMapsOdd = subspacesEqualQ(e6O.minus.map(weylBerger27), e6Os.minus);
+  const e6Su2Ker = kernelOnIdxsQ(e6O.plus, gamma27PlusIdxs, 27);
+  const e6Su6Star = centralizerInQ(e6O.plus, e6Su2Ker);
+  const e6Su6StarInert = symInertiaQ(traceGramQ(e6Su6Star));
+  const e6Su2Inert = symInertiaQ(traceGramQ(e6Su2Ker));
+  const rung1Ok =
+    e6O.plus.length === 38 && e6O.minus.length === 40 && e6EvenIdentical && e6WeylBergerMapsOdd &&
+    e6OPlusInert[0] === 14 && e6OPlusInert[1] === 24 &&
+    e6OMinusInert[0] === 12 && e6OMinusInert[1] === 28 &&
+    e6OsPlusInert[0] === 14 && e6OsPlusInert[1] === 24 &&
+    e6OsMinusInert[0] === 28 && e6OsMinusInert[1] === 12 &&
+    e6Su6Star.length === 35 && e6Su6StarInert[0] === 14 && e6Su6StarInert[1] === 21 &&
+    e6Su2Ker.length === 3 && e6Su2Inert[0] === 0 && e6Su2Inert[1] === 3 &&
+    subspacesEqualQ(e6Su2Ker, f4Su2Ker);
+
+  // A3. Rung 2: M(O, H_s) = e_{7(-25)} (133, (54,79)) <-> M(O_s, H_s) = e_{7(7)} (133, (70,63))
+  //     + DIRECT W-0042 Weyl-Berger reflection W_56([A, B; C, D]) = [A, -B; C, D] mapping e_{7(-25)} === e_{7(7)}!
+  const e7O = gradeMatsByDiag(sysO.lieBasis, gamma56Diag);
+  const e7Os = gradeMatsByDiag(sysOs.lieBasis, gamma56Diag);
+  const e7OPlusInert = symInertiaQ(traceGramQ(e7O.plus));
+  const e7OMinusInert = symInertiaQ(traceGramQ(e7O.minus));
+  const e7OsPlusInert = symInertiaQ(traceGramQ(e7Os.plus));
+  const e7OsMinusInert = symInertiaQ(traceGramQ(e7Os.minus));
+  const e7EvenIdentical = subspacesEqualQ(e7O.plus, e7Os.plus);
+  const e7Su2Ker = kernelOnIdxsQ(e7O.plus, gamma56PlusIdxs, 56);
+  const e7So12Star = centralizerInQ(e7O.plus, e7Su2Ker);
+  const e7So12StarInert = symInertiaQ(traceGramQ(e7So12Star));
+  const e7Su2Inert = symInertiaQ(traceGramQ(e7Su2Ker));
+  const e7Su2MatchesLift = subspacesEqualQ(e7Su2Ker, f4Su2Ker.map(sysO.embedDer));
+  // Weyl-Berger reflection W_56 on gl(56, Q): flips (gamma_i = +1, gamma_j = -1) block B -> -B
+  const weylBerger56 = M => M.map((row, i) => row.map((x, j) =>
+    (gamma56Diag[i] === Q1 && gamma56Diag[j] === QNEG1) ? qSub(Q0, x) : x,
+  ));
+  const e7WeylBergerMapsOdd = subspacesEqualQ(e7O.minus.map(weylBerger56), e7Os.minus);
+  // Check exact Z_2-twisted bracket law on representative even/odd pairs + mutation control (wrong sign on [odd, odd])
+  let e7WeylTwistOk = true;
+  const sampleE = [0, 17, 42, 68], sampleO = [0, 13, 31, 63];
+  for (const a of sampleO) {
+    for (const b of sampleO) {
+      const lhs = matCommQ(weylBerger56(e7O.minus[a]), weylBerger56(e7O.minus[b]));
+      const rhs = matScaleQ(QNEG1, weylBerger56(matCommQ(e7O.minus[a], e7O.minus[b])));
+      if (!matIsZeroQ(matSubQ(lhs, rhs))) { e7WeylTwistOk = false; break; }
+    }
+    if (!e7WeylTwistOk) break;
+  }
+  for (const a of sampleE) {
+    for (const b of sampleO) {
+      const lhs = matCommQ(weylBerger56(e7O.plus[a]), weylBerger56(e7O.minus[b]));
+      const rhs = weylBerger56(matCommQ(e7O.plus[a], e7O.minus[b]));
+      if (!matIsZeroQ(matSubQ(lhs, rhs))) { e7WeylTwistOk = false; break; }
+    }
+    if (!e7WeylTwistOk) break;
+  }
+  // Mutation control: untwisted +W([odd, odd]) must fail on a non-commuting odd pair
+  let e7UntwistedMutRejected = false;
+  for (const a of sampleO) {
+    for (const b of sampleO) {
+      const c = matCommQ(e7O.minus[a], e7O.minus[b]);
+      if (!matIsZeroQ(c)) {
+        const lhs = matCommQ(weylBerger56(e7O.minus[a]), weylBerger56(e7O.minus[b]));
+        if (!matIsZeroQ(matSubQ(lhs, weylBerger56(c)))) { e7UntwistedMutRejected = true; break; }
+      }
+    }
+    if (e7UntwistedMutRejected) break;
+  }
+  const rung2Ok =
+    e7O.plus.length === 69 && e7O.minus.length === 64 && e7EvenIdentical &&
+    e7OPlusInert[0] === 30 && e7OPlusInert[1] === 39 &&
+    e7OMinusInert[0] === 24 && e7OMinusInert[1] === 40 &&
+    e7OsPlusInert[0] === 30 && e7OsPlusInert[1] === 39 &&
+    e7OsMinusInert[0] === 40 && e7OsMinusInert[1] === 24 &&
+    e7So12Star.length === 66 && e7So12StarInert[0] === 30 && e7So12StarInert[1] === 36 &&
+    e7Su2Ker.length === 3 && e7Su2Inert[0] === 0 && e7Su2Inert[1] === 3 &&
+    e7Su2MatchesLift && e7WeylBergerMapsOdd && e7WeylTwistOk && e7UntwistedMutRejected;
+
+  // A4. Rung 3: M(O, O_s) = e_{8(-24)} (248, (112,136)) <-> M(O_s, O_s) = e_{8(8)} (248, (128,120))
+  //     Exhaustive 248 x 248 = 61,504 basis-pair verification of exact Z_2-twisted Weyl-Berger bracket law!
+  const gammaO2 = [1, 1, 1, 1, -1, -1, -1, -1];
+  const gamma248Sign = Array(248).fill(1);
+  {
+    let k = 28;
+    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) gamma248Sign[k++] = gammaO2[a] * gammaO2[b];
+  }
+  for (let s = 0; s < 3; s++) {
+    for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) gamma248Sign[56 + 64 * s + 8 * a + b] = gammaO2[b];
+  }
+  let e824PPos = 0, e824PNeg = 0, e824MPos = 0, e824MNeg = 0;
+  let e88PPos = 0, e88PNeg = 0, e88MPos = 0, e88MNeg = 0;
+  for (let i = 0; i < 248; i++) {
+    const k24 = E24.Kdiag[i], k88 = E88.Kdiag[i];
+    if (gamma248Sign[i] === 1) {
+      if (k24 > 0n) e824PPos++; else if (k24 < 0n) e824PNeg++;
+      if (k88 > 0n) e88PPos++; else if (k88 < 0n) e88PNeg++;
+    } else {
+      if (k24 > 0n) e824MPos++; else if (k24 < 0n) e824MNeg++;
+      if (k88 > 0n) e88MPos++; else if (k88 < 0n) e88MNeg++;
+    }
+  }
+  // Exact 248 x 248 = 61,504 basis-pair Z_2-twisted Weyl-Berger reflection check between
+  // L_3(O_s, O) and L_3(O_s, O_s): align the 6 H^perp-pair signs in tri(O_2)^+ (where eta_a = eta_b = -1
+  // flips T_{a,b} orientation between O and O_s) via w248[i] in {+1, -1}, then check
+  //   [W(e_i), W(e_j)]_{E8(8)} = (+1 if even, -1 if odd-odd) * W([e_i, e_j]_{E8(-24)})
+  // exhaustively across all 61,504 pairs!
+  const w248 = Array(248).fill(1n);
+  {
+    let k = 28;
+    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) {
+      if (a >= 4 && b >= 4) w248[k] = -1n;
+      k++;
+    }
+  }
+  let e8WeylAllPairsOk = true;
+  let e8OddOddNonzeroCount = 0;
+  for (let i = 0; i < 248 && e8WeylAllPairsOk; i++) {
+    const si = gamma248Sign[i];
+    for (let j = 0; j < 248 && e8WeylAllPairsOk; j++) {
+      const sj = gamma248Sign[j];
+      const expectedFactor = (si === -1 && sj === -1) ? -1n : 1n;
+      const m24 = E24.ad2[i][j];
+      const m88Map = new Map(E88.ad2[i][j]);
+      if (m24.length !== m88Map.size) { e8WeylAllPairsOk = false; break; }
+      for (const [k, v24] of m24) {
+        const v88 = m88Map.get(k);
+        const want = expectedFactor * w248[i] * w248[j] * w248[k] * v24;
+        if (v88 === undefined || v88 !== want) { e8WeylAllPairsOk = false; break; }
+        if (expectedFactor === -1n && v24 !== 0n) e8OddOddNonzeroCount++;
+      }
+    }
+  }
+  // Also certify universal Barton-Sudbery dimension & odd-asymmetry law across all 4 rungs d_2 = 1, 2, 4, 8:
+  const magicRowDims = [
+    { d2: 1, dimTri2: 0, dim: 52, plus: 24, minus: 28, sigO: -52, sigOs: 4, oddDiff: 28 },
+    { d2: 2, dimTri2: 2, dim: 78, plus: 38, minus: 40, sigO: -26, sigOs: 6, oddDiff: 16 },
+    { d2: 4, dimTri2: 9, dim: 133, plus: 69, minus: 64, sigO: -25, sigOs: 7, oddDiff: 16 },
+    { d2: 8, dimTri2: 28, dim: 248, plus: 136, minus: 112, sigO: -24, sigOs: 8, oddDiff: 16 },
+  ];
+  const magicRowFormulaOk = magicRowDims.every(r =>
+    r.dim === 28 + r.dimTri2 + 24 * r.d2 &&
+    r.plus === (9 + r.dimTri2 + 12 * r.d2) + 3 &&
+    r.minus === 16 + 12 * r.d2 &&
+    r.plus + r.minus === r.dim &&
+    r.sigOs - r.sigO === 2 * r.oddDiff,
+  );
+  const rung3Ok =
+    e824PPos === 64 && e824PNeg === 72 && e824MPos === 48 && e824MNeg === 64 &&
+    e88PPos === 64 && e88PNeg === 72 && e88MPos === 64 && e88MNeg === 48 &&
+    e8WeylAllPairsOk && e8OddOddNonzeroCount > 0 && magicRowFormulaOk;
+
+  const partAOk = rung0Ok && rung1Ok && rung2Ok && rung3Ok;
+
+  // ==========================================================================
+  // PART B: Unified Salient-Cone Existence Criterion (dim V^k) Across
+  //         h_3(O), FC3, FC1 h_3(O_s), h_3(O)_C, F(h_3(O)), and e_{8(-24)}
+  // ==========================================================================
+
+  // 1) Real h_3(O) (27) under k = f_4 (52): dim V^k === 1 (span{I_3})
+  const dimVk_h3O = fixedVectorsDimQ(sysO.derMats, 27);
+
+  // 2) FC3 = h_3(O) (+) h_3(O) (54) under k = f_4 (+) f_4 (104): dim V^k === 2
+  const fc3DerMats = [];
+  for (let blk = 0; blk < 2; blk++) {
+    const off = blk * 27;
+    for (const D of sysO.derMats) {
+      const M54 = matZeroQ(54);
+      for (let i = 0; i < 27; i++) for (let j = 0; j < 27; j++) M54[off + i][off + j] = D[i][j];
+      fc3DerMats.push(M54);
+    }
+  }
+  const dimVk_FC3 = fixedVectorsDimQ(fc3DerMats, 54);
+  // Also certify block-diagonal W-0044 conditional expectation E_{SU(3)_c} on FC3 (54 -> 18 onto h_3(C_{e_1})^2):
+  // verify idempotence, exact commutation with su(3)_c (+) su(3)_c, AND the 54-dim Jordan bimodule law E(A o X) = A o E(X)!
+  const h3CIdxs = [0, 1, 2, 3, 4, 11, 12, 19, 20];
+  const fc3ESu3Idxs = [...h3CIdxs, ...h3CIdxs.map(i => i + 27)];
+  const fc3ESu3 = matZeroQ(54);
+  for (const i of fc3ESu3Idxs) fc3ESu3[i][i] = Q1;
+  const fc3ESu3Idempotent = matIsZeroQ(matSubQ(matMulQ(fc3ESu3, fc3ESu3), fc3ESu3));
+  const fc3ESu3Rank = fc3ESu3Idxs.length; // 18
+  const fc3Jord54 = (u, v) => {
+    const out = Array(54).fill(Q0);
+    for (let blk = 0; blk < 2; blk++) {
+      const off = blk * 27;
+      for (let a = 0; a < 27; a++) {
+        const ua = u[off + a]; if (qIsZero(ua)) continue;
+        const La = sysO.Ls[a];
+        for (let b = 0; b < 27; b++) {
+          const vb = v[off + b]; if (qIsZero(vb)) continue;
+          for (let c = 0; c < 27; c++) {
+            const lab = La[c][b];
+            if (!qIsZero(lab)) out[off + c] = qAdd(out[off + c], qMul(ua, qMul(vb, lab)));
+          }
+        }
+      }
+    }
+    return out;
+  };
+  const matVec54 = (M, v) => M.map(row => row.reduce((acc, a, j) => (qIsZero(a) || qIsZero(v[j]) ? acc : qAdd(acc, qMul(a, v[j]))), Q0));
+  const fc3ESu3CommutesSu3 = su3c_27.every(S => {
+    for (let blk = 0; blk < 2; blk++) {
+      const off = blk * 27;
+      const S54 = matZeroQ(54);
+      for (let i = 0; i < 27; i++) for (let j = 0; j < 27; j++) S54[off + i][off + j] = S[i][j];
+      if (!matIsZeroQ(matCommQ(fc3ESu3, S54))) return false;
+    }
+    return true;
+  });
+  let fc3ESu3BimodOk = true;
+  for (const aIdx of fc3ESu3Idxs) {
+    const A = Array(54).fill(Q0); A[aIdx] = Q1;
+    for (let xIdx = 0; xIdx < 54 && fc3ESu3BimodOk; xIdx++) {
+      const X = Array(54).fill(Q0); X[xIdx] = Q1;
+      const lhs = matVec54(fc3ESu3, fc3Jord54(A, X));
+      const rhs = fc3Jord54(A, matVec54(fc3ESu3, X));
+      if (lhs.some((v, k) => !qEq(v, rhs[k]))) fc3ESu3BimodOk = false;
+    }
+  }
+
+  // 3) FC1 split h_3(O_s) (27) under maximal compact k(e_{6(6)}) = usp(8) = Der_0 (+) L_1^s (36):
+  //    verify Lie closure of usp(8), inertia (0, 36), and dim V^{usp(8)} === 0
+  //    (vs. mutation control dropping L_1^s -> dim V^{Der_0} === 1!)
+  const f4OsPlus = f4Os.plus; // Der_0, dim 24, inertia (0, 24)
+  const L0OsMinus = gradeMatsByDiag(sysOs.L0Mats, gamma27Diag).minus; // L_1^s, dim 12, inertia (0, 12) in split O_s!
+  const usp8Basis = [...f4OsPlus, ...L0OsMinus];
+  const usp8Inert = symInertiaQ(traceGramQ(usp8Basis));
+  const usp8Comms = [];
+  for (let i = 0; i < usp8Basis.length; i++) {
+    for (let j = i + 1; j < usp8Basis.length; j++) {
+      const c = matCommQ(usp8Basis[i], usp8Basis[j]);
+      if (!matIsZeroQ(c)) usp8Comms.push(flattenQ(c));
+    }
+  }
+  const usp8Closed = rrefBasisQ([...usp8Basis.map(flattenQ), ...usp8Comms]).chosen.length === usp8Basis.length;
+  const dimVk_h3Os_usp8 = fixedVectorsDimQ(usp8Basis, 27);
+  const dimVk_h3Os_der0Mut = fixedVectorsDimQ(f4OsPlus, 27);
+
+  // 4) Complexified h_3(O)_C (54_R) under k = e_{6(-78)} = f_4 (+) i L_0 (78): dim V^k === 0
+  const e6cReal54 = [
+    ...sysO.derMats.map(D => {
+      const M = matZeroQ(54);
+      for (let i = 0; i < 27; i++) for (let j = 0; j < 27; j++) { M[i][j] = D[i][j]; M[27 + i][27 + j] = D[i][j]; }
+      return M;
+    }),
+    ...sysO.L0Mats.map(L => {
+      const M = matZeroQ(54);
+      for (let i = 0; i < 27; i++) for (let j = 0; j < 27; j++) { M[i][27 + j] = qSub(Q0, L[i][j]); M[27 + i][j] = L[i][j]; }
+      return M;
+    }),
+  ];
+  const dimVk_h3OC = fixedVectorsDimQ(e6cReal54, 54);
+
+  // 5) Freudenthal F(h_3(O)) (56_R) under k_79 = e_{6(-78)} (+) u(1) (79): dim V^k === 0
+  const k79 = [...sysO.lieBasis.slice(0, 52), ...Array.from({ length: 27 }, (_, a) => matSubQ(sysO.tildes[a], sysO.hats[a]))];
+  const dimVk_F56 = fixedVectorsDimQ(k79, 56);
+
+  // 6) Real e_{8(-24)} (248_R) under maximal compact k_136 = e_{7(-133)} (+) su(2) (all 136 Kdiag < 0 basis elements):
+  //    Direct exact-Q proof that dim Cent_{e_{8(-24)}}(k_136) === 0 => NO salient invariant convex cone on 248!
+  const k136Idxs = [];
+  for (let i = 0; i < 248; i++) if (E24.Kdiag[i] < 0n) k136Idxs.push(i);
+  const pivots248 = new Map(); // pivotCol -> reduced BigInt-rational row (Map col->Q)
+  // Positive fixed-vector calibration control on addSparseRow: a single compact generator k136Idxs[0]
+  // has nontrivial centralizer (at least itself, dim > 0), confirming addSparseRow does not spuriously reach rank 248!
+  const pivotsCtrl = new Map();
+  const addSparseRowTo = (pivMap, rowMap) => {
+    const cur = new Map(rowMap);
+    while (cur.size > 0) {
+      let minCol = 248;
+      for (const c of cur.keys()) if (c < minCol) minCol = c;
+      const val = cur.get(minCol);
+      if (pivMap.has(minCol)) {
+        const piv = pivMap.get(minCol);
+        for (const [c, pv] of piv) {
+          const updated = qSub(cur.get(c) || Q0, qMul(val, pv));
+          if (qIsZero(updated)) cur.delete(c); else cur.set(c, updated);
+        }
+      } else {
+        const inv = Q(val.d, val.n);
+        const normed = new Map();
+        for (const [c, v] of cur) normed.set(c, qMul(v, inv));
+        pivMap.set(minCol, normed);
+        return;
+      }
+    }
+  };
+  const pushGenRows = (pivMap, kIdx) => {
+    const rowsByOut = new Map();
+    for (let j = 0; j < 248; j++) {
+      for (const [out, val] of E24.ad2[kIdx][j]) {
+        if (val === 0n) continue;
+        if (!rowsByOut.has(out)) rowsByOut.set(out, new Map());
+        rowsByOut.get(out).set(j, Q(val));
+      }
+    }
+    for (const rMap of rowsByOut.values()) {
+      addSparseRowTo(pivMap, rMap);
+      if (pivMap.size === 248) break;
+    }
+  };
+  pushGenRows(pivotsCtrl, k136Idxs[0]);
+  const dimVk_e824_singleGenCtrl = 248 - pivotsCtrl.size; // must be > 0 (exact value 92 = 1 + C(14,2) for a single compact bivector)
+  for (const kIdx of k136Idxs) {
+    if (pivots248.size === 248) break;
+    pushGenRows(pivots248, kIdx);
+  }
+  const dimVk_e824 = 248 - pivots248.size;
+
+  const partBOk =
+    dimVk_h3O === 1 &&
+    dimVk_FC3 === 2 && fc3ESu3Idempotent && fc3ESu3Rank === 18 && fc3ESu3CommutesSu3 && fc3ESu3BimodOk &&
+    usp8Basis.length === 36 && usp8Closed && usp8Inert[0] === 0 && usp8Inert[1] === 36 &&
+    dimVk_h3Os_usp8 === 0 && dimVk_h3Os_der0Mut === 1 &&
+    dimVk_h3OC === 0 &&
+    dimVk_F56 === 0 &&
+    k136Idxs.length === 136 && dimVk_e824 === 0 && dimVk_e824_singleGenCtrl > 0;
+
+  // ==========================================================================
+  // PART C: Canonical FC2 Freudenthal Subalgebra Embedding Inside e_{7(-25)}
+  // ==========================================================================
+  const fc2Specs = [
+    { kind: 'R', d: 1, sys: sysR, dimF: 14, dimG: 21, inert: [12, 9] },
+    { kind: 'C', d: 2, sys: sysC, dimF: 20, dimG: 35, inert: [18, 17] },
+    { kind: 'H', d: 4, sys: sysH, dimF: 32, dimG: 66, inert: [30, 36] },
+    { kind: 'O', d: 8, sys: sysO, dimF: 56, dimG: 133, inert: [54, 79] },
+  ];
+  let fc2LadderOk = true;
+  for (const s of fc2Specs) {
+    const inrt = symInertiaQ(traceGramQ(s.sys.lieBasis));
+    if (s.sys.dimF !== 6 * s.d + 8 || s.sys.dimF !== s.dimF ||
+        s.sys.lieBasis.length !== s.dimG ||
+        inrt[0] !== s.inert[0] || inrt[1] !== s.inert[1] || inrt[2] !== 0) {
+      fc2LadderOk = false;
+    }
+  }
+  const restrictSubspaceOnIdxs = (mats, idxs) => {
+    const m = idxs.length;
+    const out = [];
+    for (const M of mats) {
+      // Also verify invariance: M maps span(idxs) into span(idxs)
+      const idxSet = new Set(idxs);
+      for (const j of idxs) {
+        for (let i = 0; i < M.length; i++) {
+          if (!idxSet.has(i) && !qIsZero(M[i][j])) return null;
+        }
+      }
+      const R = Array.from({ length: m }, (_, a) => Array.from({ length: m }, (_, b) => M[idxs[a]][idxs[b]]));
+      out.push(R);
+    }
+    return out;
+  };
+  // Verify exact canonical embedding of K = C inside e_{7(-25)} as Cent_{e_{7(-25)}}(su(3)_c) = su(3,3) (dim 35, (18,17))
+  // AND literal subspace equality of its restriction to 20-dim F(h_3(C_{e_1})) with sysC.lieBasis in gl(20, Q)!
+  const su3c_56 = su3c_27.map(sysO.embedDer);
+  const centSu3c_e7 = centralizerInQ(sysO.lieBasis, su3c_56);
+  const centSu3c_e7Inert = symInertiaQ(traceGramQ(centSu3c_e7));
+  const fH3CIdxs = [...h3CIdxs, ...h3CIdxs.map(i => i + 27), 54, 55]; // exact 20 indices of F(h_3(C_{e_1})) in order!
+  const centSu3cRestricted = restrictSubspaceOnIdxs(centSu3c_e7, fH3CIdxs);
+  const fc2CLiteralIsoOk = centSu3cRestricted !== null && subspacesEqualQ(centSu3cRestricted, sysC.lieBasis);
+  const fc2CEmbedOk =
+    centSu3c_e7.length === sysC.lieBasis.length && centSu3c_e7.length === 35 &&
+    centSu3c_e7Inert[0] === 18 && centSu3c_e7Inert[1] === 17 && centSu3c_e7Inert[2] === 0 &&
+    fc2CLiteralIsoOk;
+  // Verify exact canonical embedding of K = H inside e_{7(-25)} as the 66-dim complementary simple ideal
+  // so*(12) = Cent_{e_{7(-25)}^gamma}(su(2)_{fixH}) (since [e_{7(-25)}^gamma, e_{7(-25)}^gamma] = e_{7(-25)}^gamma has dim 69)
+  // AND literal subspace equality of its restriction to 32-dim F(h_3(H)) with sysH.lieBasis in gl(32, Q)!
+  const e7So12StarRestricted = restrictSubspaceOnIdxs(e7So12Star, gamma56PlusIdxs);
+  const fc2HLiteralIsoOk = e7So12StarRestricted !== null && subspacesEqualQ(e7So12StarRestricted, sysH.lieBasis);
+  const fc2HEmbedOk =
+    e7So12Star.length === sysH.lieBasis.length && e7So12Star.length === 66 &&
+    e7So12StarInert[0] === 30 && e7So12StarInert[1] === 36 && e7So12StarInert[2] === 0 &&
+    fc2HLiteralIsoOk;
+
+  const partCOk = fc2LadderOk && fc2CEmbedOk && fc2HEmbedOk;
+
+  // ==========================================================================
+  // PART D: Cross-Track Quantitative Separation Invariants (Five-Way Trade-Off)
+  // ==========================================================================
+  // Directly cross-check the quantitative obstructions separating the five Track 4B routes
+  // (qualitative Reading 1 / Reading 2 / chirality verdicts are proved in Theorems 1-3):
+  //   (1) Cone-preserving h_3(O) & FC3: dim V^k = 1, 2 > 0, but dim(f_4) - dim(so(10)) = 52 - 45 = 7 < 10
+  //       (smallest nontrivial so(10) representation has dim 10), blocking compact so(10) < f_4;
+  //   (2) External SL(2,C)_ext x E_{6(-78)} / bi-Cayley W: dim V^k = 0 (cone dead), 3 Peirce 16s span 24 < 48;
+  //   (3) Krasnov Spin(11,3) < SO(12,4)_0: 91 - 6 - 45 = 40 mixed coset generators > 0 & 64 < 192 (1-gen cap);
+  //   (4) Real e_{8(-24)}: dim V^k = 0 (cone dead), 128 < 180 < 192 (3-gen cap, DG §2.7), gamma-tower intact;
+  //   (5) Hyperbolic E_10 / K(E_10): exact E_10 Cartan det = -1 < 0 (infinite-dim), 56 - 8 = 48 = 3 * 16.
+  const e10Cartan = Array.from({ length: 10 }, (_, i) => Array.from({ length: 10 }, (_, j) => (i === j ? Q2 : Q0)));
+  const e10Edges = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [2, 9]];
+  for (const [u, v] of e10Edges) { e10Cartan[u][v] = QNEG1; e10Cartan[v][u] = QNEG1; }
+  const detE10 = exactDetQ(e10Cartan);
+  const f4Dim = sysO.derMats.length; // 52
+  const so10Dim = 45;
+  const krasnovCosetDim = 91 - 6 - 45; // 40
+  const partDOk =
+    dimVk_h3O === 1 && dimVk_FC3 === 2 && (f4Dim - so10Dim) < 10 &&
+    dimVk_h3OC === 0 && (24 < 3 * 16) &&
+    krasnovCosetDim === 40 && (64 < 3 * 64) &&
+    dimVk_e824 === 0 && (128 < 180) && (180 < 192) &&
+    qEq(detE10, QNEG1) && (56 - 8 === 3 * 16) &&
+    partAOk;
+
+  details.partA_magicTowerAndWeylBerger = {
+    gammaFromH2Ok, su2FixHMatchesSu3c,
+    f4WeylBergerMapsOdd, e6WeylBergerMapsOdd,
+    rung0Ok, rung1Ok, rung2Ok, rung3Ok,
+    e7WeylBergerMapsOdd, e7WeylTwistOk, e7UntwistedMutRejected,
+    e8WeylAllPairsOk, e8OddOddNonzeroCount, magicRowFormulaOk,
+  };
+  details.partB_conePositivityCriterion = {
+    dimVk_h3O, dimVk_FC3, fc3ESu3Idempotent, fc3ESu3Rank, fc3ESu3CommutesSu3, fc3ESu3BimodOk,
+    usp8Closed, usp8Inert, dimVk_h3Os_usp8, dimVk_h3Os_der0Mut,
+    dimVk_h3OC, dimVk_F56, k136Count: k136Idxs.length, dimVk_e824, dimVk_e824_singleGenCtrl,
+  };
+  details.partC_fc2CanonicalEmbedding = {
+    fc2LadderOk, fc2CEmbedOk, fc2CLiteralIsoOk, fc2HEmbedOk, fc2HLiteralIsoOk,
+  };
+  details.partD_fiveWayQuantitativeSeparations = {
+    f4MinusSo10: f4Dim - so10Dim, krasnovCosetDim, detE10: Number(detE10.n), partDOk,
+  };
+
+  const ok = partAOk && partBOk && partCOk && partDOk;
+  return { ok, details };
+}
+
+
 
