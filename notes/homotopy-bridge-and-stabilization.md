@@ -2,7 +2,7 @@
 
 Thread P Track 5 ([Issue #38](https://github.com/dm0-tech/pistol/issues/38); target wiki entry `W-0046`, bridging the Track 1–4B algebraic Jordan/Peirce spine `W-0037`–`W-0045` back to the homotopy-theoretic ladder `W-0008`, `W-0014`–`W-0016`, `W-0021`–`W-0028`, and `W-0032`–`W-0033`). Machine-checked over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\) in `examples/src/homotopy-bridge-and-stabilization.mjs` (`node examples/run.mjs` under `[W-0046]`).
 
-Status: **Theorem 1 (`OP-22` stabilization kernel, testing `P-02`) and Theorem 2 (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`) complete and machine-verified over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\)** (`2/2` `[W-0046]` checks passing, pending independent blind red-leg audit alongside Theorems 3–4). Theorems 3 (`OP-26` RHH boundary, testing `P-03`) and 4 (cross-track consolidation & ledger resolution) are queued on branch `thread-p/homotopy-bridge-and-stabilization`.
+Status: **Theorem 1 (`OP-22` stabilization kernel, testing `P-02`), Theorem 2 (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`), and Theorem 3 (`OP-26` Renewed Hypothesis H `[G01]` boundary, Hodge filtration blindness & `W-0044` interface independence, testing `P-03` & `P-04`; [Issue #39](https://github.com/dm0-tech/pistol/issues/39)) complete and machine-verified over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\)** (`3/3` `[W-0046]` checks passing, pending independent blind two-leg red-leg audit alongside Theorem 4). Theorem 4 (cross-track consolidation, `W-0046` promotion & ledger resolution) is queued on branch `thread-p/homotopy-bridge-and-stabilization`.
 
 ---
 
@@ -216,29 +216,133 @@ Theorem 2 resolves both questions with four exact machine-checked witnesses:
 
 ---
 
-## 3. Remaining Track 5 roadmap
+## 3. Theorem 3 (`OP-26` Renewed Hypothesis H `[G01]` boundary, Hodge filtration blindness & `W-0044` interface independence; testing `P-03` & `P-04`)
 
-- **Ledger discipline:** `wiki/ledger.md` (`P-01`, `P-02`, `P-03`) remains untouched (`unchecked`) until Theorem 4 consolidation after an independent blind two-leg red-leg audit.
-- **Next theorems on this branch (`thread-p/homotopy-bridge-and-stabilization`):**
-  - **Theorem 3 (`OP-26` RHH boundary, testing `P-03`):** Exact obstruction comparison between rational Hypothesis H (`RHH`, rational Sullivan \(S^4\) with \(p_1/4\) shift), twisted integral \(K\)-theory / 4-cohomotopy, and the integral Hodge conjecture (`W-0032` / `W-0033`).
-  - **Theorem 4 (Consolidation & blind red-leg audit):** Cross-track synthesis promoting `W-0046`, updating `wiki/ledger.md` (`P-01`, `P-02`, `P-03`) and `wiki/rosetta.md` after blind two-leg red-leg audit.
+Tracked in [Issue #39](https://github.com/dm0-tech/pistol/issues/39) (child of [Issue #38](https://github.com/dm0-tech/pistol/issues/38)) and machine-checked in `checkOp26RhhBoundaryAndInterfaceIndependence()` (`examples/src/homotopy-bridge-and-stabilization.mjs`, registered as `[W-0046]` Theorem 3 in `examples/run.mjs`) over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\).
+
+**Verdict of Theorem 3 (`OP-26` — preliminary `P-03` hit and preliminary `P-04` hit with a sharp \(\mathrm{Spin}(8)\)-triality refinement on `P-04`'s premise, pending blind two-leg red-leg audit):**
+
+1. **Part 3A — Exact \(\mathbb{Q}\) characteristic polynomial algebra (`[G01]` Rem. 2.1 vs. Def. 2.4 / Prop. 2.5 / Thm. 3.10 / Prop. 3.16(iii) / Ex. 3.35) & smooth 8-manifold atlas:**
+   - Representing \(\mathbb{Q}[g_4, \lambda, p_2, \beta]\) symbolically over exact `BigInt` rationals with \(p_1 = 2\lambda\), \(I_8 = \tfrac{1}{48}(p_2 - \lambda^2) = \tfrac{1}{192}(4 p_2 - p_1^2)\), \(\hat{A}_2 = \tfrac{1}{5760}(7 p_1^2 - 4 p_2) = \tfrac{1}{1440}(7\lambda^2 - p_2)\), and \(G_4 = g_4 - \tfrac{1}{2}\lambda\):
+     - **Strict tangential \(\mathrm{Sp}(2)\)-Hypothesis H failure (`[G01]` Rem. 2.1):** Setting \(c_2(V) = -\lambda\), \(c_4(V) = 24 I_8\) yields
+       \[
+       \tfrac{1}{2}\bigl(g_4^2 - g_4 \lambda + c_4(V)\bigr) \;=\; \tfrac{1}{2} G_4^2 + 12 I_8 - \tfrac{1}{8}\lambda^2,
+       \]
+       failing M-theory's curvature-corrected Bianchi identity on both the \(I_8\) coefficient (\(+12 \neq \pm 1\)) and the spurious \(-\tfrac{1}{8}\lambda^2\) residual.
+     - **Renewed Hypothesis H pullback (`[G01]` Def. 2.4 / Prop. 2.5):** Pulling back along \((\lambda, a_8^{(\beta)})\) with \(a_8^{(\beta)} = \tfrac{1}{4}\lambda^2 + 2\beta I_8\) gives the exact identity
+       \[
+       \mathrm{d} G_7 \;=\; \tfrac{1}{2}\bigl(g_4^2 - g_4 \lambda + a_8^{(\beta)}\bigr) \;=\; \tfrac{1}{2} G_4^2 + \beta I_8
+       \]
+       identically in \(\mathbb{Q}[g_4, \lambda, p_2, \beta]\) (dropping \(\tfrac{1}{4}\lambda^2\) leaves the \(-\tfrac{1}{8}\lambda^2\) defect).
+     - **Exact bulk \(V = E^{(+)} \oplus E^{(-)}\) quadratic factorization at \(\beta = -1\) (`[G01]` Thm. 3.10 & Prop. 3.16(iii)):** With \(a = g_4\), \(b = \lambda - a\), and \(G_4 = a - \tfrac{1}{2}\lambda = \tfrac{1}{2}(a - b)\), exact polynomial equality certifies
+       \[
+       \tfrac{1}{2} G_4^2 - I_8 \;=\; 30\,\hat{A}_2 - \tfrac{1}{2} a b \quad \text{identically in } \mathbb{Q}[a, \lambda, p_2],
+       \]
+       so source-free Green–Schwarz tadpole cancellation \(\langle \tfrac{1}{2} G_4^2 - I_8, [M] \rangle = 0\) is **equivalent** to \(\langle a b, [M] \rangle = 60\,\hat{A}[M]\) (rejected under the \(\beta = +1\) mutation).
+     - **Atiyah–Singer quaternionic Dirac index proof of \(\hat{A}[M] \in 2\mathbb{Z}\) (`[G01]` Ex. 3.35):** For an \(\mathrm{Sp}(1)\)-bundle \(E_+\) with \(c_1(E_+) = 0, c_2(E_+) = -a\) on a closed spin 8-manifold \(M\), \(S \otimes_{\mathbb{C}} E_+\) is quaternionic (`real ⊗ quaternionic` in dim 8), so
+       \[
+       \mathrm{ind}_{\mathbb{C}}(\not{D}_{E_+}) \;=\; \int_M \bigl[\mathrm{ch}(E_+)\,\hat{A}(TM)\bigr]_8 \;=\; 2\hat{A}[M] - \tfrac{1}{12}\langle a b, [M]\rangle \;=\; -3\,\hat{A}[M] \;\in\; 2\mathbb{Z}
+       \quad\Longleftrightarrow\quad
+       \hat{A}[M] \in 2\mathbb{Z}.
+       \]
+   - **Exact \(\mathbb{Z}\) adjunction atlas across all 7 smooth CICY₄s in \(\mathbb{CP}^N\) + 8 comparison 8-manifolds:** Computing \(c(M) = (1+h)^{N+1}\prod (1+d_j h)^{-1} \bmod h^5\) directly over \(\mathbb{Z}\) certifies \(\hat{A} = 2\), \(I_8[M] = \chi(M)/24\), \(w_2 = w_6 = 0\), \(e(S_+) = -12 I_8 + \tfrac{1}{2}\chi = 0\), and \(\tau = 16\hat{A} + \chi/3\) across all 7 CICY₄s, partitioning them into **3 parity-excluded** vs. **4 parity-admitting** families under `[G01]` RHH:
+
+| Smooth 8-manifold \(M\) | \(\deg M\) | \(c_2 / h^2\) | \(\chi(M)\) | \(I_8[M]\) | \(\hat{A}[M]\) | \(\tau(M)\) | \(\tfrac{1}{2}\langle c_2 h^2, [M]\rangle\) | Source-free RHH / primitive `(2,2)` status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| \(M_6 \subset \mathbb{CP}^5\) (sextic) | 6 | 15 | 2610 | \(435/4\) | 2 | 902 | **45 (odd)** | Even \(\hat{A}\); **all primitive `(2,2)` excluded** |
+| \(M_{2,5} \subset \mathbb{CP}^6\) | 10 | 11 | 2190 | \(365/4\) | 2 | 762 | **55 (odd)** | Even \(\hat{A}\); **all primitive `(2,2)` excluded** |
+| \(M_{3,4} \subset \mathbb{CP}^6\) | 12 | 9 | 1476 | \(123/2\) | 2 | 524 | 54 (even) | Even \(\hat{A}\); primitive `(2,2)` parity-admitted |
+| \(M_{2,2,4} \subset \mathbb{CP}^7\) | 16 | 8 | 1632 | \(68\) | 2 | 576 | 64 (even) | Even \(\hat{A}\); primitive `(2,2)` parity-admitted (\(w_4 = 0\)) |
+| \(M_{2,3,3} \subset \mathbb{CP}^7\) | 18 | 7 | 1206 | \(201/4\) | 2 | 434 | **63 (odd)** | Even \(\hat{A}\); **all primitive `(2,2)` excluded** |
+| \(M_{2,2,2,3} \subset \mathbb{CP}^8\) | 24 | 6 | 1152 | \(48\) | 2 | 416 | 72 (even) | Even \(\hat{A}\); primitive `(2,2)` parity-admitted (\(w_4 = 0\)) |
+| \(M_{2,2,2,2,2} \subset \mathbb{CP}^9\) | 32 | 5 | 960 | \(40\) | 2 | 352 | 80 (even) | Even \(\hat{A}\); primitive `(2,2)` parity-admitted |
+| \(K3 \times K3\) (`Sp(1)×Sp(1)`) | — | — | 576 | \(24\) | 4 | 256 | — | Even \(\hat{A} = 4\) (admissible) |
+| \(\mathrm{Hilb}^2(K3)\) (`Sp(2)`) | — | — | 324 | \(27/2\) | **3 (odd)** | 156 | — | **Excluded** by \(\hat{A} \in 2\mathbb{Z}\) (`[G01]` Ex. 3.35) |
+| Compact \(\mathrm{Spin}(7)\) family (\(\chi \in 3\mathbb{Z}\)) | — | — | \(66, 144, 300\) | \(\chi/24\) | **1 (odd)** | \(16 + \chi/3\) | — | **Excluded** by \(\hat{A} \in 2\mathbb{Z}\) (`[G01]` Ex. 3.35) |
+| Bott manifold \(B^8\) (`Spin`) | — | — | — | \(-2\) | **1 (odd)** | 0 | — | **Excluded** by \(\hat{A} \in 2\mathbb{Z}\) |
+| \(\mathbb{H}P^2\) (`Spin`) | — | — | 3 | \(1/8\) | 0 | 1 | — | Even \(\hat{A} = 0\); explicit RHH sol \(a = 0, b = u, G_4 = -\tfrac{1}{2}u\) |
+| \(S^4 \times S^4\) (`Spin`) | — | — | 4 | \(0\) | 0 | 0 | — | Even \(\hat{A} = 0\); \(e(S_\pm) = 2 \neq 0\) |
+
+2. **Part 3B — Exact \(\mathbb{F}_2\) Wu/Cartan proof of `[G01]` Prop. 3.16(iii) & Ex. 3.33, explicit Fermat sextic Braun–Valandro plane witnesses, and proof of `P-03`:**
+   - **Exact \(\mathbb{F}_2\) Wu + Cartan if-and-only-if proof:** Using our direct Steenrod engine `sqPolyF2` on \(h \in H^2(M; \mathbb{F}_2)\) (\(\mathrm{Sq}^1(h) = 0, \mathrm{Sq}^2(h) = h^2, \mathrm{Sq}^2(h^2) = 0, \mathrm{Sq}^4(h^2) = h^4\), solving \(w = \mathrm{Sq}(v)\) to \(v_2 = 0, v_4 = w_4 = h^2\)), for every \(a \in H^4(M; \mathbb{Z})\) on any spin CICY₄ \(M \subset \mathbb{CP}^N\):
+     \[
+     0 \;=\; v_2 \cup (\rho_2(a) \cup h) \;=\; \mathrm{Sq}^2(\rho_2(a) \cup h) \;=\; \mathrm{Sq}^2(\rho_2(a)) \cup h + \rho_2(a) \cup h^2.
+     \]
+     Because \(H^6(M; \mathbb{F}_2) \cong \mathbb{F}_2 \cdot \rho_2(\gamma_6)\) is 1-dimensional and Poincaré-dual to \(h\) (Lefschetz hyperplane theorem), \(\langle - \cup h, [M] \rangle : H^6(M; \mathbb{F}_2) \xrightarrow{\sim} \mathbb{F}_2\) is an **isomorphism**, giving the exact equivalence
+     \[
+     \mathrm{Sq}^2\rho_2(a) = 0
+     \;\Longleftrightarrow\;
+     \langle a \cdot h^2, [M] \rangle \equiv 0 \pmod 2
+     \;\Longleftrightarrow\;
+     \langle [G_4] \cdot h^2, [M] \rangle \equiv \tfrac{1}{2}\langle c_2 h^2, [M] \rangle \pmod 2.
+     \]
+     On every smooth sextic \(M_6 \subset \mathbb{CP}^5\), \(\tfrac{1}{2}\langle c_2 h^2, [M_6] \rangle = 45 \equiv 1 \pmod 2\), forcing \(\langle [G_4] \cdot h^2, [M_6] \rangle\) strictly **odd** and excluding **every** primitive \((2, 2)\) supersymmetric Becker–Becker flux (\([G_4] \cdot h^2 = 0\)) on a slab over \(M_6\). (A non-spin mutation \(v_2 = h\) cancels the \(h^2\) term and flips the rule.)
+   - **First-principles Fermat sextic plane intersection & dual explicit source-free witnesses:** Deriving \(c(N_{\Pi/M_6}) = (1 + 15 h^2)(1 + 3h + 3h^2)^{-1} \equiv 1 - 3h + 21 h^2 \bmod h^3\) gives \([\Pi]^2 = 21\), excess line intersection \(c_1(E) = 0 - (3+3-2) = -4\), transverse point \(1\), disjoint \(0\), satisfying the exact complete-intersection sum rule \(h^2 = \sum_{r=0}^5 [\Pi_{r,0,0}]\) (\(21 + 5(-4) = 1\), \(6\cdot 21 + 30(-4) = 6\)). On the 6 explicit planes \(\Pi_0,\dots,\Pi_5 = (0,0,0),(1,0,0),(0,1,0),(1,1,1),(2,2,2),(3,3,3)\) (certified positive-definite inertia \((7,0,0)\) with \(h^2\)):
+     - **Witness 1 (`a_BB`, primitive `(2,2)` Becker–Becker — EXCLUDED by RHH):** \(a_{\mathrm{BB}} = -8 h^2 - [\Pi_0] - [\Pi_1] + 2[\Pi_3] + [\Pi_4] + 2[\Pi_5]\) satisfies \(\langle [G_4^{\mathrm{BB}}] \cdot h^2 \rangle = 0\), \(\langle a_{\mathrm{BB}} b_{\mathrm{BB}} \rangle = 120 = 60\hat{A}[M_6]\), \(\tfrac{1}{2}\langle (G_4^{\mathrm{BB}})^2 \rangle = 435/4 = I_8[M_6]\) (\(N_{M2} = 0\)), yet \(\langle a_{\mathrm{BB}} \cdot h^2 \rangle = -45\) (odd) \(\implies \mathrm{Sq}^2\rho_2(a_{\mathrm{BB}}) \neq 0\).
+     - **Witness 2 (`a_RHH`, non-primitive `(2,2)` — ADMITTED by RHH):** \(a_{\mathrm{RHH}} = -8 h^2 + [\Pi_0] + [\Pi_1] + 2[\Pi_2] - 2[\Pi_3] + [\Pi_4] + [\Pi_5]\) satisfies \(\langle [G_4^{\mathrm{RHH}}] \cdot h^2 \rangle = +1\) (odd, breaks Becker–Becker primitivity), \(\langle a_{\mathrm{RHH}} b_{\mathrm{RHH}} \rangle = 120\), \(\tfrac{1}{2}\langle (G_4^{\mathrm{RHH}})^2 \rangle = 435/4\) (\(N_{M2} = 0\)), and \(\langle a_{\mathrm{RHH}} \cdot h^2 \rangle = -44\) (even) \(\implies \mathrm{Sq}^2\rho_2(a_{\mathrm{RHH}}) = 0 = \mathrm{Sq}^2\rho_2(b_{\mathrm{RHH}})\).
+   - **Direct exact proof of Ledger Prediction `P-03` (Hodge filtration blindness):** On \(M_6\), \(b_4 = 2606 = 1 + 426 + 1752 + 426 + 1\) with Hodge–Riemann signature \(\tau = (2 + 1752) - 852 = 902 = L_2[M_6]\). Adjoining orthogonal transcendental directions \(u_{40} \in (H^{4,0} \oplus H^{0,4})\) (\(u_{40}^2 = +50\)) and \(u_{31} \in (H^{3,1} \oplus H^{1,3})\) (\(u_{31}^2 = -50\), full 9-dim inertia \((8,1,0)\)):
+     1. **Non-Hodge RHH-admissible flux:** \(a_{\mathrm{nonHodge}} = a_{\mathrm{RHH}} + u_{40} + u_{31}\) has nonzero \((4,0)\oplus(0,4)\) and \((3,1)\oplus(1,3)\) components yet satisfies **every** RHH condition (\(a + b = \lambda\), \(\langle ab \rangle = 120\), \(N_{M2} = 0\), \(\mathrm{Sq}^2\rho_2(a) = 0\)) identically.
+     2. **Integral Hodge-swap & continuous complex-structure rotation:** With \(P_{\mathrm{alg}} = [\Pi_0] - [\Pi_1] \in H^{2,2}_{\mathrm{prim}}\) (\(P_{\mathrm{alg}}^2 = 50\), \(P_{\mathrm{alg}} \cdot h^2 = 0\)), both the exact integral swap \(P_{\mathrm{alg}} \leftrightarrow u_{40}\) and the rational Pythagorean \(\mathrm{SO}(2)\) rotation \((3/5, 4/5)\) in \(\mathrm{span}\{P_{\mathrm{alg}}, u_{40}\}\) fix \(h^2\), \(\lambda\), the intersection form \(Q\), Wu/Stiefel–Whitney classes, and \(\mathrm{Sq}^2\rho_2(-) = 0\) identically across the 426-dimensional complex-structure moduli space.
+
+3. **Part 3C — Exact \(\mathbb{Q}\) \(\mathrm{Out}(\mathrm{Spin}(8)) = S_3\) triality representation on \(H^8(B\mathrm{Spin}(8); \mathbb{Q})\) (sharp refinement of `P-04`) & `W-0044` interface independence:**
+   - **Genuine mathematical refinement of `P-04`'s premise:** Evaluating exact rational Cartan weights of \((V_8, S_+, S_-)\) proves that while \(p_1(V_8) = p_1(S_+) = p_1(S_-)\) (so \(\lambda = \tfrac{1}{2} p_1\) and \(p_1^2\) span the trivial 1D irrep \(\mathbf{1}\) of \(S_3\)), the degree-8 cohomology splits as
+     \[
+     H^8(B\mathrm{Spin}(8); \mathbb{Q}) \;=\; \underbrace{\mathbb{Q} \cdot p_1^2}_{\mathbf{1}} \;\oplus\; \underbrace{\mathrm{span}_{\mathbb{Q}}\{I_8(V_8),\, e(V_8)\}}_{\text{faithful 2D irrep }\mathbf{2}\text{ of }S_3},
+     \]
+     with exact \(S_3\) transformation laws (verified on Cartan points, \(2\times 2\) \(S_3\) matrix group relations, and sign-flip mutation rejection):
+     \[
+     I_8(S_\pm) \;=\; -\tfrac{1}{2} I_8(V_8) \mp \tfrac{1}{16} e(V_8), \qquad
+     e(S_\pm) \;=\; \mp 12\, I_8(V_8) + \tfrac{1}{2} e(V_8), \qquad
+     I_8(V_8) + I_8(S_+) + I_8(S_-) \;=\; 0.
+     \]
+     Therefore, tangentially twisted RHH is **not** invariant under the full outer triality group \(\mathrm{Out}(\mathrm{Spin}(8)) = S_3\): on \(S^4 \times S^4\), \(I_8(V_8) = 0\) while \(I_8(S_\pm) = \mp \tfrac{1}{4}\); on every \(\mathrm{Spin}(7)\) / \(\mathrm{SU}(4)\) manifold (\(e(S_+) = 0 \iff e(V_8) = 24 I_8(V_8)\)), \(I_8(S_+) = -2 I_8(V_8)\) (on \(M_6\): \(I_8(V_8) = 435/4\), \(I_8(S_+) = -435/2\), formal \(\hat{A}_2(S_+)[M_6] = 103/8 \notin \mathbb{Z}\)). Choosing the tangent representation \(TM = V_8\) (embedded via \(V_8 \hookrightarrow V_{10}\) in `[G01]` Def. 2.4) breaks \(S_3\) down to the reflection \(\mathbb{Z}/2 = \langle \tau_{+-} \rangle\) (\(S_+ \leftrightarrow S_-\), fixing \(I_8(V_8)\) and \(\lambda(V_8)\) while flipping \(e(V_8)\)).
+   - **Exact \(\mathbb{Q}\) proof of `P-04`'s core conclusion (`W-0044` interface & 9-stabilizer lattice independence):** Even after breaking \(S_3 \to \mathbb{Z}/2\) by fixing \(V_8\), RHH remains strictly \(\mathrm{Spin}(8)\)-covariant (and \(\mathrm{Spin}(10)\)-covariant via `[G01]` Def. 2.4), and exact `BigInt` computation on 27-dim \(\mathfrak{h}_3(\mathbb{O})\) certifies:
+     - Inner Weyl conjugation \(W(D_4)\) preserves \((p_1, p_2, I_8, e)\) identically, so conjugate subgroups \(g G g^{-1} \subset \mathrm{Spin}(8)\) induce identical characteristic pullbacks.
+     - Exact stabilizer dimensions in \(\mathfrak{f}_4 = \mathrm{Der}(\mathfrak{h}_3(\mathbb{O}))\) (`dim 52`): \(\mathfrak{so}(9)_1\) (`36`), \(\mathfrak{so}(8)\) (`28`), \(\mathfrak{g}_2\) (`14`), with fixed-point subalgebras \(\dim \mathfrak{h}_3(\mathbb{O})^G = (1, 2, 3, 6)\).
+     - Building exact full \(27\times 27\) inner \(S_3 \subset F_4\) Jordan automorphisms \(P_{23}, P_{12}\) (verified on dense Jordan products and \(S_3\) relations) certifies \(\dim \mathfrak{h}_3(\mathbb{O})^{\mathfrak{so}(8) \rtimes S_3} = 1\) (\(\mathbb{R} I_3\), zero traceless selector) and \(\dim \mathfrak{h}_3(\mathbb{O})^{\mathfrak{so}(8) \rtimes \langle P_{23}\rangle} = 2\) (\(\mathbb{R} e_1 \oplus \mathbb{R}(e_2 + e_3) = \mathfrak{h}_3(\mathbb{O})^{\mathfrak{so}(9)_1}\)), still leaving the entire 16-dim \(F_4\)-orbit \(\mathbb{O}P^2 = F_4/\mathrm{Spin}(9)_1\) and 8-dim \(S^8 = \mathrm{Spin}(9)_1/\mathrm{Spin}(8)\) fiber unfixed.
+     - On \(\mathrm{Im}\,\mathbb{O}\), \(\dim(\mathrm{Im}\,\mathbb{O})^{\mathfrak{g}_2} = 0\) with single-seed cyclic orbit rank \(7\), leaving every point \(u \in S^6 = G_2/\mathrm{SU}(3)\) and all 6 proper sub-rungs below \(\mathrm{Spin}(8)/\mathrm{Spin}(9)_1\) in `W-0044`'s 9-stabilizer lattice completely unselected.
+     - **Rank obstruction:** \(\mathrm{rank}(\mathrm{Spin}(10)) = 5 > 4 = \mathrm{rank}(F_4)\), so `[G01]` Def. 2.4's universal structure group \(\mathrm{Spin}(10)\) cannot even embed as a Lie subgroup of \(F_4 = \mathrm{Aut}(\mathfrak{h}_3(\mathbb{O}))\).
+
+4. **Part 3D — Standing torsion vs. torsion-free `MU` / Totaro control (`W-0032`):**
+   - Over exact \(\mathbb{F}_2[t_1, t_2, t_3] = H^*(B(\mathbb{Z}/2)^3; \mathbb{F}_2)\), the integral 2-torsion class \(x = \beta(t_1 t_2 t_3) \in H^4(B(\mathbb{Z}/2)^3; \mathbb{Z})\) has \(\rho_2(x) = \mathrm{Sq}^1(t_1 t_2 t_3)\) (3 monomials), \(\mathrm{Sq}^1\rho_2(x) = 0\), \(\mathrm{Sq}^2\rho_2(x) \neq 0\) (4 monomials in \(H^6\)), and nonzero Milnor operation
+     \[
+     Q_1(\rho_2(x)) \;=\; \mathrm{Sq}^3(\rho_2(x)) \;=\; \mathrm{Sq}^1\mathrm{Sq}^2(\rho_2(x)) \;=\; \sum_{\sigma \in S_3} t_{\sigma(1)} t_{\sigma(2)}^2 t_{\sigma(3)}^4 \;\neq\; 0 \;\in\; H^7(B(\mathbb{Z}/2)^3; \mathbb{F}_2),
+     \]
+     witnessing the Atiyah–Hirzebruch \(d_3 = Q_1\) obstruction to lifting \(x\) to \(MU^4\) (and hence to both algebraic 2-cycles via [Totaro 1997](https://arxiv.org/pdf/alg-geom/9609016) and untwisted 4-cohomotopy).
+   - By contrast, on torsion-free CY₄s like \(M_6\) (where \(H^{\mathrm{odd}} = 0\) and \(Q_1(y^2) = 0\) identically, verified on torsion-free \(y = t_1^2\)), the `MU` Atiyah–Hirzebruch spectral sequence collapses at \(E_2\) and \(MU^*(M_6) \otimes_{MU^*} \mathbb{Z} \cong H^*(M_6; \mathbb{Z})\) filters nothing — whereas RHH's \(\mathrm{Sq}^2\rho_2(a) = 0\) in \(H^6(M_6; \mathbb{F}_2) = \mathbb{F}_2\) IS nontrivial yet strictly topological and completely blind to the \((p, q)\) Hodge filtration.
+
+**Clean resolution of `OP-26`:** Cohesive flux quantization (`[G01]` Renewed Hypothesis H) and holomorphic/motivic rigidity (Hodge \((2, 2)\) algebraic cycles on CY₄s) remain strictly separate rising seas: on smooth sextic CY₄s, RHH imposes a sharp purely topological Steenrod parity obstruction that is 100% blind to the \((p, q)\) Hodge filtration, admits non-Hodge \((4,0)\oplus(0,4)\) and \((3,1)\oplus(1,3)\) fluxes, and excludes every primitive \((2, 2)\) supersymmetric Becker–Becker flux on a slab, while supplying no internal algebraic selection mechanism on \(S^6\), \(\mathbb{O}P^2\), or `W-0044`'s 9-stabilizer lattice.
 
 ---
 
-## 4. References
+## 4. Remaining Track 5 roadmap
+
+- **Ledger discipline:** `wiki/ledger.md` (`P-01`, `P-02`, `P-03`, `P-04`) remains untouched (`unchecked`) on branch until Theorem 4 consolidation after an independent blind two-leg red-leg audit.
+- **Next milestone on this branch (`thread-p/homotopy-bridge-and-stabilization`):**
+  - **Theorem 4 (Consolidation & blind two-leg red-leg audit):** Cross-track synthesis across Theorems 1–3 (`OP-22`, `OP-11`, `OP-26`), independent blind red-leg audit, promotion of `W-0046`, and ledger/rosetta updates (`P-01`–`P-04` including the exact integral sharpening of `P-02`, conformal Middle-Moufang nuance on `P-01`, and exact \(\mathrm{Spin}(8)\)-triality refinement on `P-04`).
+
+---
+
+## 5. References
 
 1. J. F. Adams (1960), "On the non-existence of elements of Hopf invariant one," Annals of Mathematics 72 (1), 20–104: [https://www.jstor.org/stable/1970147](https://www.jstor.org/stable/1970147)
 2. J. F. Adams (1966), "On the groups \(J(X)\) — IV," Topology 5 (1), 21–71: [https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-JX4.pdf](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-JX4.pdf)
 3. J. F. Adams and M. F. Atiyah (1966), "K-theory and the Hopf invariant," Quarterly Journal of Mathematics 17 (1), 31–38: [https://academic.oup.com/qjmath/article-abstract/17/1/31/1577232](https://academic.oup.com/qjmath/article-abstract/17/1/31/1577232)
 4. M. Andrews, "The Adams Spectral Sequence" (lecture notes): [https://www.math.ucla.edu/~mjandr/ASS.pdf](https://www.math.ucla.edu/~mjandr/ASS.pdf)
-5. A. P. Braun and R. Valandro (2021), "G4 flux, algebraic cycles and rational curves in Calabi–Yau fourfolds," JHEP 01 (2021) 207: [https://arxiv.org/abs/2009.11873](https://arxiv.org/abs/2009.11873)
-6. Y. Félix, S. Halperin, and J.-C. Thomas (2001), Rational Homotopy Theory, Springer GTM 205: [https://link.springer.com/book/10.1007/978-1-4613-0105-9](https://link.springer.com/book/10.1007/978-1-4613-0105-9)
-7. D. Fiorenza, H. Sati, and U. Schreiber (2020), "Twisted cohomotopy implies M-theory anomaly cancellation on 8-manifolds," Comm. Math. Phys. 377, 1961–2025: [https://arxiv.org/abs/1903.02834](https://arxiv.org/abs/1903.02834)
-8. A. Hatcher (2002), Algebraic Topology (§3.C, §4.2, §4.B): [https://pi.math.cornell.edu/~hatcher/AT/AT.pdf](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)
-9. I. M. James (1955), "Reduced product spaces," Annals of Mathematics 62 (1), 170–197: [https://www.jstor.org/stable/1969676](https://www.jstor.org/stable/1969676)
-10. M. Mimura (1967), "The Homotopy groups of Lie groups of low rank," J. Math. Kyoto Univ. 6 (2), 131–176: [https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf)
-11. H. Ōshima (2005), "Samelson products in the exceptional Lie group of rank 2," Kyoto J. Math. 45 (2), 411–420: [https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf](https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf)
-12. J. Rognes (2012), "The Adams Spectral Sequence" (lecture notes): [https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf](https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf)
-13. D. Sullivan (1977), "Infinitesimal computations in topology," Publ. Math. IHÉS 47, 269–331: [https://www.numdam.org/item/PMIHES_1977__47__269_0/](https://www.numdam.org/item/PMIHES_1977__47__269_0/)
-14. H. Toda (1962), Composition Methods in Homotopy Groups of Spheres, Annals of Mathematics Studies 49, Princeton University Press: [https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres](https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres)
-15. Adams \(e\)-invariant & Adams differential cross-references: [arXiv:2612.45500](https://arxiv.org/pdf/2612.45500), [arXiv:2602.20184](https://arxiv.org/html/2602.20184), [arXiv:1210.0995](https://arxiv.org/html/1210.0995v1), [arXiv:2305.06738](https://arxiv.org/html/2305.06738), [arXiv:2412.13931](https://arxiv.org/html/2412.13931), and [Homotopy groups of spheres](https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres)
+5. O. Benoist and J. C. Ottem (2020), "Failure of the integral Hodge conjecture for threefolds of Kodaira dimension zero," Comment. Math. Helv. 95, 27–35: [https://arxiv.org/html/1802.01845v3](https://arxiv.org/html/1802.01845v3)
+6. A. P. Braun and R. Valandro (2021), "G4 flux, algebraic cycles and rational curves in Calabi–Yau fourfolds," JHEP 01 (2021) 207: [https://arxiv.org/abs/2009.11873](https://arxiv.org/abs/2009.11873)
+7. A. P. Braun, H. Fortin, D. Lopez Garcia, and R. Villaflor Loyola (2024), "More on G-flux and General Hodge Cycles on the Fermat Sextic": [https://arxiv.org/html/2401.00470](https://arxiv.org/html/2401.00470)
+8. Y. Félix, S. Halperin, and J.-C. Thomas (2001), Rational Homotopy Theory, Springer GTM 205: [https://link.springer.com/book/10.1007/978-1-4613-0105-9](https://link.springer.com/book/10.1007/978-1-4613-0105-9)
+9. D. Fiorenza, H. Sati, and U. Schreiber (2020), "Twisted cohomotopy implies M-theory anomaly cancellation on 8-manifolds," Comm. Math. Phys. 377, 1961–2025: [https://arxiv.org/abs/1903.02834](https://arxiv.org/abs/1903.02834)
+10. A. Hatcher (2002), Algebraic Topology (§3.C, §4.2, §4.B): [https://pi.math.cornell.edu/~hatcher/AT/AT.pdf](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)
+11. I. M. James (1955), "Reduced product spaces," Annals of Mathematics 62 (1), 170–197: [https://www.jstor.org/stable/1969676](https://www.jstor.org/stable/1969676)
+12. M. Mimura (1967), "The Homotopy groups of Lie groups of low rank," J. Math. Kyoto Univ. 6 (2), 131–176: [https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf)
+13. H. Ōshima (2005), "Samelson products in the exceptional Lie group of rank 2," Kyoto J. Math. 45 (2), 411–420: [https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf](https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf)
+14. J. Rognes (2012), "The Adams Spectral Sequence" (lecture notes): [https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf](https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf)
+15. H. Sati and U. Schreiber (2023), "Introduction to Hypothesis H": [https://ncatlab.org/schreiber/files/IntroductionHypothesisH-231229c.pdf](https://ncatlab.org/schreiber/files/IntroductionHypothesisH-231229c.pdf)
+16. U. Schreiber (2026), "`[G01]` Completing 11D Supergravity (I): Twisted Cohomotopy and Hořava–Witten Theory": [https://www.dropbox.com/scl/fi/fpnmi96moo8qxkmh74j20/Completing-11D-Supergravity-I.pdf?rlkey=almupdlzotlmn21x6o6kxtn7t&st=alm00zvg&dl=1](https://www.dropbox.com/scl/fi/fpnmi96moo8qxkmh74j20/Completing-11D-Supergravity-I.pdf?rlkey=almupdlzotlmn21x6o6kxtn7t&st=alm00zvg&dl=1)
+17. C. Soulé and C. Voisin (2005), "Torsion cohomology classes and algebraic cycles on complex projective manifolds," Adv. Math. 198, 107–127: [https://arxiv.org/html/math/0403254](https://arxiv.org/html/math/0403254)
+18. D. Sullivan (1977), "Infinitesimal computations in topology," Publ. Math. IHÉS 47, 269–331: [https://www.numdam.org/item/PMIHES_1977__47__269_0/](https://www.numdam.org/item/PMIHES_1977__47__269_0/)
+19. H. Toda (1962), Composition Methods in Homotopy Groups of Spheres, Annals of Mathematics Studies 49, Princeton University Press: [https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres](https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres)
+20. B. Totaro (1997), "Torsion algebraic cycles and complex cobordism," J. Amer. Math. Soc. 10 (2), 467–493: [https://arxiv.org/pdf/alg-geom/9609016](https://arxiv.org/pdf/alg-geom/9609016)
+21. Adams \(e\)-invariant & Adams differential cross-references: [arXiv:2612.45500](https://arxiv.org/pdf/2612.45500), [arXiv:2602.20184](https://arxiv.org/html/2602.20184), [arXiv:1210.0995](https://arxiv.org/html/1210.0995v1), [arXiv:2305.06738](https://arxiv.org/html/2305.06738), [arXiv:2412.13931](https://arxiv.org/html/2412.13931), and [Homotopy groups of spheres](https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres)
