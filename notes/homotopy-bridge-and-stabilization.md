@@ -1,8 +1,8 @@
 # Homotopy Bridge, Stabilization Kernel, Adams Audit, and the RHH Boundary
 
-Thread P Track 5 ([Issue #38](https://github.com/dm0-tech/pistol/issues/38); target wiki entry `W-0046`, bridging the Track 1–4B algebraic Jordan/Peirce spine `W-0037`–`W-0045` back to the homotopy-theoretic ladder `W-0008`, `W-0014`–`W-0016`, `W-0021`–`W-0028`, and `W-0032`–`W-0033`). Machine-checked over exact \(\mathbb{Z}\) and \(\mathbb{Q}\) in `examples/src/homotopy-bridge-and-stabilization.mjs` (`node examples/run.mjs` under `[W-0046]`).
+Thread P Track 5 ([Issue #38](https://github.com/dm0-tech/pistol/issues/38); target wiki entry `W-0046`, bridging the Track 1–4B algebraic Jordan/Peirce spine `W-0037`–`W-0045` back to the homotopy-theoretic ladder `W-0008`, `W-0014`–`W-0016`, `W-0021`–`W-0028`, and `W-0032`–`W-0033`). Machine-checked over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\) in `examples/src/homotopy-bridge-and-stabilization.mjs` (`node examples/run.mjs` under `[W-0046]`).
 
-Status: **Theorem 1 (`OP-22` stabilization kernel, testing ledger prediction `P-02`) complete and machine-verified over exact \(\mathbb{Z}\) and \(\mathbb{Q}\)** (`1/1` `[W-0046]` check passing in ~24 ms, pending independent blind red-leg audit alongside Theorems 2–4). Theorems 2 (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`), 3 (`OP-26` RHH boundary, testing `P-03`), and 4 (cross-track consolidation & ledger resolution) are queued on branch `thread-p/homotopy-bridge-and-stabilization`.
+Status: **Theorem 1 (`OP-22` stabilization kernel, testing `P-02`) and Theorem 2 (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`) complete and machine-verified over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\)** (`2/2` `[W-0046]` checks passing, pending independent blind red-leg audit alongside Theorems 3–4). Theorems 3 (`OP-26` RHH boundary, testing `P-03`) and 4 (cross-track consolidation & ledger resolution) are queued on branch `thread-p/homotopy-bridge-and-stabilization`.
 
 ---
 
@@ -143,26 +143,102 @@ Over exact \(\mathbb{Q}\), the algebraic side of the Rosetta Table exhibits thre
 
 ---
 
-## 2. Ledger discipline and upcoming Track 5 theorems
+## 2. Theorem 2 — Full statements and proofs (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`)
 
-- **Ledger status (`wiki/ledger.md`):** Prediction `P-02` stays marked `open` on branch until Theorem 4 consolidation and independent blind red-leg audit of Theorems 1–4, at which point `P-02` is positioned to resolve as **hit (with exact integral sharpening: non-split free \(\mathbb{Z}\) Hopf-invariant kernel at \(d = 2, 4, 8\), splitting iff \(d \notin \{2, 4, 8\}\))**.
-- **Next queued theorems on `thread-p/homotopy-bridge-and-stabilization`:**
-  - **Theorem 2 (`OP-11` homotopy half & `W-0015` Adams audit, testing `P-01`):** Direct `E_2 = Ext_A(F_2, F_2)` computation of the Adams spectral sequence (`s + t <= 16`) checking whether \(h_0, h_1, h_2, h_3\) (Hopf-invariant-one) and Adams differentials \(d_2(h_4) = h_0 h_3^2\) separate the four division-algebra dimensions from higher stems, and separating `OP-11`'s homotopy half from its algebraic Hurwitz/Bott/Jordan half.
+Implemented in `checkOp11HomotopyAndAdamsAudit()` in `examples/src/homotopy-bridge-and-stabilization.mjs` (passing in ~190 ms over exact \(\mathbb{F}_2\), \(\mathbb{Z}\), and \(\mathbb{Q}\)).
+
+### Verdict of Theorem 2 (`OP-11` & `W-0015` — preliminary `P-01` hit with exact conformal Middle-Moufang nuance, pending blind red-leg audit)
+
+Prediction `P-01` (`wiki/ledger.md`) asks whether the non-compact Jordan–Lüders cone automorphisms \(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K}))\) (`W-0037`, `W-0040`) interact functorially with the Hopf-invariant-one classes and Adams's \(e\)-invariant (`W-0008`, `W-0015`, `W-0016`), and predicts that boosts break the metric Hopf sphere \(S^{2d-1}\) while blocking any functor from cone automorphisms to Adams's \(e\)-invariant or cohomotopy. Open problem `OP-11` asks whether the four division-algebra dimensions \(d \in \{1, 2, 4, 8\}\) are governed by one shared homotopy-algebraic root or by separate mechanisms.
+
+Theorem 2 resolves both questions with four exact machine-checked witnesses:
+
+1. **Part 2A — Exact \(\mathbb{F}_2\) Milnor dual Steenrod algebra \(\mathcal{A}_*\) cobar complex through \(t = 17\) (`W-0015` audit):**
+   Building \(\mathcal{A}_* = \mathbb{F}_2[\xi_1, \xi_2, \xi_3, \xi_4]\) with the exact Milnor coproduct \(\Delta(\xi_n) = \sum_{i=0}^n \xi_{n-i}^{2^i} \otimes \xi_i\) ([Adams 1960](https://www.jstor.org/stable/1970147); [Andrews, ASS notes](https://www.math.ucla.edu/~mjandr/ASS.pdf); [Rognes, ASS notes](https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf)):
+   - **Coassociativity & mutation control:** \(d^2 \circ d^1 = 0\) holds identically on every monomial of internal degree \(t \le 17\). Swapping \(\xi_1^2 \otimes \xi_1 \mapsto \xi_1 \otimes \xi_1^2\) in \(\Delta(\xi_2)\) immediately breaks \(d^2 \circ d^1(\xi_3) = 0\).
+   - **Exact 1-line \(\mathrm{Ext}_{\mathcal{A}_*}^{1, t}(\mathbb{F}_2, \mathbb{F}_2)\) (`t <= 17`):** Strictly 1-dimensional at \(t = 1, 2, 4, 8, 16\) (stems \(0, 1, 3, 7, 15\)), spanned by the primitives \(h_j = [\xi_1^{2^j}]\) (\(j = 0, 1, 2, 3, 4\)), and \(0\) everywhere else.
+   - **Exact 2-line \(\mathrm{Ext}_{\mathcal{A}_*}^{2, t}(\mathbb{F}_2, \mathbb{F}_2)\) (`t <= 17`):** Strictly 8 nonzero 1-dimensional classes (\(h_0^2, h_1^2, h_0 h_2, h_2^2, h_0 h_3, h_1 h_3, h_3^2, h_0 h_4\)). The three adjacent Hopf products vanish identically as exact coboundaries: \(h_0 h_1 = 0\) (\(t = 3\), detecting \(2\eta = 0\)), \(h_1 h_2 = 0\) (\(t = 6\), detecting \(\eta \nu = 0\)), and \(h_2 h_3 = 0\) (\(t = 12\), detecting \(\nu \sigma = 0\)).
+   - **Exact \(h_0\)-tower heights:** In stem \(1\), \(h_0 h_1 = 0\) (height \(1\), \(2^1 = 2 = |\pi_1^s|_{(2)}\)). In stem \(3\), \(h_1^3 = h_0^2 h_2 \neq 0\) (\(t = 6\)) and \(h_0^3 h_2 = 0\) (\(t = 7\)) (height \(3\), \(2^3 = 8 = |\pi_3^s|_{(2)}\), matching \(\eta^3 = 4\nu\)). In stem \(7\), \(h_0^3 h_3 \neq 0\) (\(t = 11\)) and \(h_0^4 h_3 = 0\) (\(t = 12\)) (height \(4\), \(2^4 = 16 = |\pi_7^s|_{(2)}\)).
+   - **Exact Adams \(d_2\)-differential target killing \(d = 16\):** By Adams's theorem ([Adams 1960](https://www.jstor.org/stable/1970147); [arXiv:2602.20184](https://arxiv.org/html/2602.20184)), \(d_2(h_j) = h_0 h_{j-1}^2\) for all \(j \ge 4\). Direct \(\mathbb{F}_2\) cobar elimination proves \(h_0 h_1^2 = 0\) in \(\mathrm{Ext}^{3,5}\) and \(h_0 h_2^2 = 0\) in \(\mathrm{Ext}^{3,9}\) (leaving \(h_2, h_3\) unobstructed at \(d_2\)), whereas at \((s, t) = (3, 17)\) the coboundary image \(\mathrm{im}(d^2 : C^2_{17} \to C^3_{17})\) has exact dimension \(252\) over \(266\) basis rows (`1,769` columns) and **strictly excludes the cocycle \([\xi_1 | \xi_1^8 | \xi_1^8] = h_0 h_3^2\)** (`d^3 = 0`), certifying \(h_0 h_3^2 \neq 0 \in \mathrm{Ext}^{3, 17}\) and thus killing the \(d = 16\) sedenion Hopf candidate \(h_4\).
+   - **`W-0015` clause audit:** Confirms `W-0015`'s three caveats: (i) the algebraic squaring map \(\mathrm{Sq}^0(h_j) = h_{j+1}\) on \(\mathrm{Ext}^1_{\mathcal{A}_*}\) has no realizing spectrum map once \(d_2(h_4) = h_0 h_3^2 \neq 0\); (ii) \(h_0 = [\xi_1]\) in stem \(0\) detects multiplication by \(2\) on \(\pi_0^s = \mathbb{Z}\) (degree-2 real Hopf reflection), whereas complex \(K\)-theory detects only the even Hurwitz dimensions \(d = 2, 4, 8\); (iii) \(\mathrm{Ext}^1\) alone sees an infinite family \(\{h_j\}_{j \ge 0}\) — the cut at \(d \le 8\) is invisible at the \(E_2\)-page 1-line and appears only via the \(d_2\) differential (height-0 Steenrod operations) or height-1 \(K\)-theory Adams operations.
+
+2. **Part 2B — Exact Adams–Atiyah height-1 \(K\)-theory proof (`m = 1..32`, `d = 2..64`) and \(e_{\mathbb{C}} / e_{\mathbb{R}}\) cross-check:**
+   On the two-cell mapping cone \(C_f = S^{2m} \cup_f e^{4m}\) with \(\widetilde{K}(C_f) = \mathbb{Z}\langle u, v \rangle\), the Adams operations act as \(2 \times 2\) lower-triangular matrices \(\Psi^k = \begin{pmatrix} k^m & 0 \\ \mu_k & k^{2m} \end{pmatrix}\) ([Adams 1966, J(X)-IV](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-JX4.pdf); [arXiv:2612.45500](https://arxiv.org/pdf/2612.45500)).
+   - Exact \(2 \times 2\) matrix commutation \(\Psi^2 \Psi^3 = \Psi^3 \Psi^2\) forces
+     \[
+     2^m (2^m - 1)\,\mu_3 = 3^m (3^m - 1)\,\mu_2.
+     \]
+   - Since \(\mu_2 \equiv H(f) \pmod{2}\) and \(3^m\) is odd, an odd Hopf invariant requires \(v_2(3^m - 1) \ge m\). Checking every \(m \in \{1, \dots, 32\}\) over exact `BigInt` yields \(v_2(3^m - 1) \ge m \iff m \in \{1, 2, 4\}\) (\(d = 2m \in \{2, 4, 8\}\)).
+   - **Universal denominator & Adams \(e\)-invariants:** Defining \(D_m = \gcd_{2 \le k \le 30} k^m (k^m - 1)\), exact arithmetic gives:
+     - \(m = 1\) (\(d = 2\)): \(D_1 = 2\), \(2^1(2^1 - 1)/D_1 = 1\), matching \(\mathrm{ch}(L - 1) = x + \tfrac{1}{2} x^2\) and \(e_{\mathbb{C}}(\eta) = \tfrac{1}{2}\);
+     - \(m = 2\) (\(d = 4\)): \(D_2 = 12\), \(2^2(2^2 - 1)/D_2 = 1\), matching \(\mathrm{ch}(E - 2) = x_4 + \tfrac{2}{4!} x_4^2 = x_4 + \tfrac{1}{12} x_4^2\) so \(e_{\mathbb{C}}(\nu) = \tfrac{1}{12}\) and \(e_{\mathbb{R}}(\nu) = \tfrac{1}{24}\) (Bott realification factor \(2\) in stem \(3 \equiv 3 \pmod 8\), \(|\mathrm{im}\,J_3| = 24\));
+     - \(m = 4\) (\(d = 8\)): \(D_4 = 240\), \(2^4(2^4 - 1)/D_4 = 1\), matching \(e_{\mathbb{C}}(\sigma) = e_{\mathbb{R}}(\sigma) = \tfrac{1}{240}\) (\(|\mathrm{im}\,J_7| = 240\));
+     - **Sharp \(m = 6\) (\(d = 12\)) control:** \(D_6 = 504 = |\mathrm{im}\,J_{11}|\) is nontrivial, yet \(2^6(2^6 - 1)/504 = 8\) is even, forcing \(8 \mid \mu_2\) and strictly even Hopf invariant \(H(f)\) despite the large height-1 \(J\)-image.
+     - **Primitive-root mutation control:** Replacing \(k = 3\) by \(k = 33\) (\(33 - 1 = 2^5\)) falsely allows \(m = 5\) (\(d = 10\)), showing why a \(2\)-adic primitive root \(k = 3\) is load-bearing.
+
+| \(m\) | \(d = 2m\) | \(v_2(3^m - 1)\) | \(D_m = \gcd_k k^m(k^m - 1)\) | Forced divisor \(2^m(2^m - 1)/D_m\) of \(\mu_2\) | Odd \(H(f)\) allowed? | Adams \(e\)-invariant / `im J` match |
+|---:|---:|---:|---:|---:|---|---|
+| 1 | 2 | 1 | 2 | 1 | **Yes** | \(e_{\mathbb{C}}(\eta) = 1/2\) |
+| 2 | 4 | 3 | 12 | 1 | **Yes** | \(e_{\mathbb{C}}(\nu) = 1/12\), \(e_{\mathbb{R}}(\nu) = 1/24\) (`im J_3 = 24`) |
+| 3 | 6 | 1 | 2 | 28 | No | \(28 \mid \mu_2\) |
+| 4 | 8 | 4 | 240 | 1 | **Yes** | \(e_{\mathbb{C}}(\sigma) = e_{\mathbb{R}}(\sigma) = 1/240\) (`im J_7 = 240`) |
+| 5 | 10 | 1 | 2 | 496 | No | \(496 \mid \mu_2\) |
+| 6 | 12 | 3 | 504 | 8 | No | `im J_11 = 504`, yet \(8 \mid \mu_2\) (even \(H\)) |
+| 7 | 14 | 1 | 2 | 8128 | No | \(8128 \mid \mu_2\) |
+| 8 | 16 | 5 | 480 | 136 | No | `im J_15 = 480`, yet \(136 \mid \mu_2\) (even \(H\)) |
+
+3. **Part 2C — Exact \(\mathbb{Q}\) pure-state boundary \(\mathbb{K}P^2 = S^d \cup_{h_{\mathbb{K}}} D^{2d}\) and non-compact \(\mathrm{Spin}_0(d+1, 1)\) Jordan–Lüders boost action (direct `P-01` geometric test & honest conformal nuance):**
+   For every Hurwitz division algebra \(d \in \{1, 2, 4, 8\}\), the rank-1 idempotent manifold \(\mathbb{K}P^2 = \{X \in \mathfrak{h}_3(\mathbb{K}) : X^2 = X, \operatorname{Tr}(X) = 1\}\) admits the exact Peirce chart \(X(u, v) = (1 + |u|^2 + |v|^2)^{-1} \begin{pmatrix} |u|^2 & u v^* & u \\ v u^* & |v|^2 & v \\ u^* & v^* & 1 \end{pmatrix}\) on \(D^{2d} \subset \mathbb{K}^2\), whose radial boundary \(\gamma = 0\) maps unit spinors \(\hat{\psi} = (u, v) \in S^{2d-1}(\mathbb{Q})\) onto the celestial sphere \(S^d = \{X \in \mathbb{K}P^2 : X_{33} = 0\}\) via the exact Hopf map \(h_{\mathbb{K}}(u, v) = (|u|^2 - |v|^2, 2 u v^*)\).
+   Testing both a diagonal boost \(a_{\mathrm{diag}} = \operatorname{diag}(2, \tfrac{1}{2}, 1)\) and a non-real off-diagonal boost \(a_{\mathrm{off}} = \begin{pmatrix} 5/4 & w \\ w^* & 5/4 \end{pmatrix} \oplus e_3\) (with \(w = \tfrac{3}{4} e_4\) at \(d = 8\), certified to have nonzero octonionic associator \((u v) w \neq u (v w)\) alongside direct verification of the Jordan identity \((X^2 \circ Y) \circ X = X^2 \circ (Y \circ X)\) on \(\mathfrak{h}_3(\mathbb{O})\)) proves simultaneously:
+   - **CW cell preservation:** \(P(a)(e_3) = e_3\) and \(P(a)(S^d) \subset S^d\) (after trace normalization, every boosted boundary point stays a rank-1 idempotent with \(\gamma = 0\)).
+   - **Metric Hopf-sphere breaking (confirming `P-01`):** For every \(d \in \{1, 2, 4, 8\}\) and both boosts, \(\|M \hat{\psi}\|^2 \neq 1\) and the round \(S^d\) inner product \(\operatorname{Tr}(X_{\mathrm{bd}} \circ e_1)\) is strictly distorted by the boost — non-compact Lorentz boosts do **not** preserve the metric Hopf sphere \(S^{2d-1}\) or the Riemannian Hopf fibration.
+   - **Honest conformal Middle-Moufang nuance (discovered by exact computation):** Nevertheless, on both the boundary \(S^d\) and the interior \(\mathbb{K}P^2\), the normalized quadratic boost \(P(M \oplus e_3)(X) / \operatorname{Tr}(\dots)\) equals \(X(M(u, v))\) identically over exact \(\mathbb{Q}\) — even for non-associating octonion triples \((u, v, w) = (u, v, \tfrac{3}{4} e_4)\) — because the \((1, 2)\) entry of \(P(M)(z z^\dagger)\) reduces to \(w (v u^*) w = (w v)(u^* w)\) by the **octonionic Middle Moufang identity**. Thus Lorentz boosts break the metric Hopf fibration while acting as exact **conformal** (Möbius) intertwining maps of \(h_{\mathbb{K}}\) on \(S^{2d-1} \to S^d\) via radial renormalization \(\hat{\psi} \mapsto M\hat{\psi} / \|M\hat{\psi}\|\).
+   - **Sedenion \(S_{16}\) false control:** In the 16-dimensional Cayley–Dickson sedenions, the explicit zero divisor \(z_1 = e_3 + e_{10}\), \(z_2 = e_6 - e_{15}\) satisfies \(z_1 z_2 = 0\) with \(|z_1|^2 |z_2|^2 = 4 \neq 0\), collapsing the putative Bloch–Hopf image of \((\tfrac{1}{2} z_1, \tfrac{1}{2} z_2^*) \in S^{31}\) to norm squared \(0 \neq 1\) and breaking both the Hopf map and Middle-Moufang intertwining.
+
+4. **Part 2D — Three exact obstructions blocking any functor from cone automorphisms \(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K}))\) to Adams's \(e\)-invariant or \(\pi_*^s\) (confirming `P-01` & cleanly splitting `OP-11`):**
+   - **Obstruction 1 — Exact \(\mathbb{Q}\) Lie-algebra perfectness of \(\mathfrak{str}_0(\mathfrak{h}_3(\mathbb{K})) = \mathrm{Der}(\mathfrak{h}_3(\mathbb{K})) \oplus L_0\):** Computing exact `BigInt` commutator spans on \(\mathfrak{h}_3(\mathbb{K})\) (verifying \(D(I_3) = 0\), Jordan Leibniz \(D(X \circ Y) = D(X) \circ Y + X \circ D(Y)\) on all basis derivations, and exact closure \([\mathrm{Der}, L_0] = L_0\)) proves
+     \[
+     \dim [\mathfrak{g}, \mathfrak{g}] = \dim \mathfrak{g} = \{8, 16, 35, 78\}
+     \]
+     for \(\mathfrak{sl}(3, \mathbb{R})\), \(\mathfrak{sl}(3, \mathbb{C})\), \(\mathfrak{su}^*(6)\), and \(\mathfrak{e}_{6(-26)}\) respectively. Because every connected simple Lie group \(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K}))\) is algebraically perfect, **every group homomorphism into any abelian target vanishes identically**:
+     \[
+     \mathrm{Hom}_{\mathbf{Grp}}\!\bigl(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K})),\, \mathbb{Q}/\mathbb{Z}\bigr) = \mathrm{Hom}_{\mathbf{Grp}}\!\bigl(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K})),\, \pi_{d-1}^s\bigr) = 0.
+     \]
+     (Even the full cone group \(\mathrm{Aut}(C(\mathfrak{h}_3(\mathbb{K}))) = \mathbb{R}_{>0} \times \mathrm{Str}_0\) adds only a divisible \(\mathbb{R}_{>0}\) scalar factor whose continuous homomorphisms to discrete torsion \(\pi_{d-1}^s\) are also \(0\).)
+   - **Obstruction 2 — Homotopy-group annihilation on \(\pi_{d-1}(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K}))) \cong \pi_{d-1}(K_d)\):** By Cartan polar decomposition, \(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K}))\) deformation retracts onto its maximal compact subgroup \(K_d = \mathrm{Aut}(\mathfrak{h}_3(\mathbb{K})) \in \{\mathrm{SO}(3), \mathrm{PU}(3), \mathrm{PSp}(3), F_4\}\). Comparing \(\pi_{d-1}(K_d)\) against \(\pi_{d-1}^s\) ([Mimura 1967, Table p. 131](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf)):
+     - \(d = 1\): \(\pi_0(\mathrm{SO}(3)) = 0 \implies \mathrm{Hom}(0, \mathbb{Z}) = 0\);
+     - \(d = 2\): \(\pi_1(\mathrm{PU}(3)) = \mathbb{Z}/3\), coprime to \(\pi_1^s = \mathbb{Z}/2 \implies \mathrm{Hom}(\mathbb{Z}/3, \mathbb{Z}/2) = 0\);
+     - \(d = 4\): \(\pi_3(\mathrm{PSp}(3)) = \mathbb{Z}\) (the sole rung admitting a nonzero abelian map \(\mathbb{Z} \to \mathbb{Z}/24\));
+     - \(d = 8\): **\(\pi_7(E_{6(-26)}) = \pi_7(F_4) = 0\)** (certified via exact SNF on the \(\mathbb{O}P^2 = F_4/\mathrm{Spin}(9)\) fibration \(\pi_8(F_4) = \mathbb{Z}/2 \xrightarrow{0} \pi_8(\mathbb{O}P^2) = \mathbb{Z} \xrightarrow{\cong} \pi_7(\mathrm{Spin}(9)) = \mathbb{Z} \to \pi_7(F_4) = 0\)). Thus the entire \(\pi_7\)-generator of \(\mathrm{Spin}_0(9, 1) \simeq \mathrm{Spin}(9)\) is killed upon inclusion into \(E_{6(-26)} \simeq F_4\), forcing \(\mathrm{Hom}(\pi_7(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{O}))), \pi_7^s) = 0\).
+   - **Obstruction 3 — Rank-2 spin-factor control at non-Hurwitz dimensions:** Exact \(\mathbb{Q}\) verification of the Jordan quadratic Lorentz boosts \(P(a) x = 2 a \circ (a \circ x) - a^2 \circ x\) on the rank-2 Euclidean Jordan spin factors \(\mathrm{JSpin}_{n+1} = \mathbb{R} \oplus \mathbb{R}^{n+1}\) at non-Hurwitz \(n \in \{3, 5, 6, 7, 16\}\) proves \(\det(P(a)x) = \det(a)^2 \det(x)\) with full Lorentzian cone group \(\mathrm{SO}_0(n+1, 1)\) — showing that homogeneous self-dual cone dynamics and Lorentzian Jordan–Lüders boosts exist at **every** dimension \(n \ge 1\), completely blind to the Adams Hopf-invariant-one wall at \(d \in \{1, 2, 4, 8\}\).
+
+**Clean resolution of `OP-11`:** The four Hurwitz dimensions \(d \in \{1, 2, 4, 8\}\) share a genuine **object-level root** (normed division multiplication \(\mu_{\mathbb{K}} : \mathbb{K} \times \mathbb{K} \to \mathbb{K}\) constructs simultaneously the rank-3 Euclidean Jordan algebra \(\mathfrak{h}_3(\mathbb{K})\), its pure-state projective plane \(\mathbb{K}P^2 = S^d \cup_{h_{\mathbb{K}}} D^{2d}\), and the Hopf-invariant-one attaching map \(h_{\mathbb{K}}\)), **and zero morphism-level functor** from Jordan cone automorphisms \(\mathrm{Str}_0(\mathfrak{h}_3(\mathbb{K}))\) to Adams's \(e\)-invariant or stable cohomotopy \(\pi_*^s\).
+
+---
+
+## 3. Remaining Track 5 roadmap
+
+- **Ledger discipline:** `wiki/ledger.md` (`P-01`, `P-02`, `P-03`) remains untouched (`unchecked`) until Theorem 4 consolidation after an independent blind two-leg red-leg audit.
+- **Next theorems on this branch (`thread-p/homotopy-bridge-and-stabilization`):**
   - **Theorem 3 (`OP-26` RHH boundary, testing `P-03`):** Exact obstruction comparison between rational Hypothesis H (`RHH`, rational Sullivan \(S^4\) with \(p_1/4\) shift), twisted integral \(K\)-theory / 4-cohomotopy, and the integral Hodge conjecture (`W-0032` / `W-0033`).
   - **Theorem 4 (Consolidation & blind red-leg audit):** Cross-track synthesis promoting `W-0046`, updating `wiki/ledger.md` (`P-01`, `P-02`, `P-03`) and `wiki/rosetta.md` after blind two-leg red-leg audit.
 
 ---
 
-## 3. References
+## 4. References
 
 1. J. F. Adams (1960), "On the non-existence of elements of Hopf invariant one," Annals of Mathematics 72 (1), 20–104: [https://www.jstor.org/stable/1970147](https://www.jstor.org/stable/1970147)
-2. J. F. Adams (1966), "On the groups \(J(X)\) — IV," Topology 5 (1), 21–71: [https://www.sciencedirect.com/science/article/pii/0040938366900048](https://www.sciencedirect.com/science/article/pii/0040938366900048)
-3. A. P. Braun and R. Valandro (2021), "G4 flux, algebraic cycles and rational curves in Calabi–Yau fourfolds," JHEP 01 (2021) 207: [https://arxiv.org/abs/2009.11873](https://arxiv.org/abs/2009.11873)
-4. Y. Félix, S. Halperin, and J.-C. Thomas (2001), Rational Homotopy Theory, Springer GTM 205: [https://link.springer.com/book/10.1007/978-1-4613-0105-9](https://link.springer.com/book/10.1007/978-1-4613-0105-9)
-5. D. Fiorenza, H. Sati, and U. Schreiber (2020), "Twisted cohomotopy implies M-theory anomaly cancellation on 8-manifolds," Comm. Math. Phys. 377, 1961–2025: [https://arxiv.org/abs/1903.02834](https://arxiv.org/abs/1903.02834)
-6. A. Hatcher (2002), Algebraic Topology (§3.C, §4.2, §4.B): [https://pi.math.cornell.edu/~hatcher/AT/AT.pdf](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)
-7. I. M. James (1955), "Reduced product spaces," Annals of Mathematics 62 (1), 170–197: [https://www.jstor.org/stable/1969676](https://www.jstor.org/stable/1969676)
-8. H. Ōshima (2005), "Samelson products in the exceptional Lie group of rank 2," Kyoto J. Math. 45 (2), 411–420: [https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf](https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf)
-9. D. Sullivan (1977), "Infinitesimal computations in topology," Publ. Math. IHÉS 47, 269–331: [https://www.numdam.org/item/PMIHES_1977__47__269_0/](https://www.numdam.org/item/PMIHES_1977__47__269_0/)
-10. H. Toda (1962), Composition Methods in Homotopy Groups of Spheres, Annals of Mathematics Studies 49, Princeton University Press: [https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres](https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres)
-11. Unstable Whitehead-square & Toda-stem cross-references: [arXiv:1210.0995](https://arxiv.org/html/1210.0995v1), [arXiv:2305.06738](https://arxiv.org/html/2305.06738), [arXiv:2412.13931](https://arxiv.org/html/2412.13931), and [Homotopy groups of spheres](https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres)
+2. J. F. Adams (1966), "On the groups \(J(X)\) — IV," Topology 5 (1), 21–71: [https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-JX4.pdf](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-JX4.pdf)
+3. J. F. Adams and M. F. Atiyah (1966), "K-theory and the Hopf invariant," Quarterly Journal of Mathematics 17 (1), 31–38: [https://academic.oup.com/qjmath/article-abstract/17/1/31/1577232](https://academic.oup.com/qjmath/article-abstract/17/1/31/1577232)
+4. M. Andrews, "The Adams Spectral Sequence" (lecture notes): [https://www.math.ucla.edu/~mjandr/ASS.pdf](https://www.math.ucla.edu/~mjandr/ASS.pdf)
+5. A. P. Braun and R. Valandro (2021), "G4 flux, algebraic cycles and rational curves in Calabi–Yau fourfolds," JHEP 01 (2021) 207: [https://arxiv.org/abs/2009.11873](https://arxiv.org/abs/2009.11873)
+6. Y. Félix, S. Halperin, and J.-C. Thomas (2001), Rational Homotopy Theory, Springer GTM 205: [https://link.springer.com/book/10.1007/978-1-4613-0105-9](https://link.springer.com/book/10.1007/978-1-4613-0105-9)
+7. D. Fiorenza, H. Sati, and U. Schreiber (2020), "Twisted cohomotopy implies M-theory anomaly cancellation on 8-manifolds," Comm. Math. Phys. 377, 1961–2025: [https://arxiv.org/abs/1903.02834](https://arxiv.org/abs/1903.02834)
+8. A. Hatcher (2002), Algebraic Topology (§3.C, §4.2, §4.B): [https://pi.math.cornell.edu/~hatcher/AT/AT.pdf](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)
+9. I. M. James (1955), "Reduced product spaces," Annals of Mathematics 62 (1), 170–197: [https://www.jstor.org/stable/1969676](https://www.jstor.org/stable/1969676)
+10. M. Mimura (1967), "The Homotopy groups of Lie groups of low rank," J. Math. Kyoto Univ. 6 (2), 131–176: [https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/mimura.pdf)
+11. H. Ōshima (2005), "Samelson products in the exceptional Lie group of rank 2," Kyoto J. Math. 45 (2), 411–420: [https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf](https://projecteuclid.org/journals/journal-of-mathematics-of-kyoto-university/volume-45/issue-2/Samelson-products-in-the-exceptional-Lie-group-of-rank-2/10.1215/kjm/1250281999.pdf)
+12. J. Rognes (2012), "The Adams Spectral Sequence" (lecture notes): [https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf](https://www.mn.uio.no/math/personer/vit/rognes/papers/notes.050612.pdf)
+13. D. Sullivan (1977), "Infinitesimal computations in topology," Publ. Math. IHÉS 47, 269–331: [https://www.numdam.org/item/PMIHES_1977__47__269_0/](https://www.numdam.org/item/PMIHES_1977__47__269_0/)
+14. H. Toda (1962), Composition Methods in Homotopy Groups of Spheres, Annals of Mathematics Studies 49, Princeton University Press: [https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres](https://press.princeton.edu/books/paperback/9780691095868/composition-methods-in-homotopy-groups-of-spheres)
+15. Adams \(e\)-invariant & Adams differential cross-references: [arXiv:2612.45500](https://arxiv.org/pdf/2612.45500), [arXiv:2602.20184](https://arxiv.org/html/2602.20184), [arXiv:1210.0995](https://arxiv.org/html/1210.0995v1), [arXiv:2305.06738](https://arxiv.org/html/2305.06738), [arXiv:2412.13931](https://arxiv.org/html/2412.13931), and [Homotopy groups of spheres](https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres)
